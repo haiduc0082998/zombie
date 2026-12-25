@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/drawer.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/world/interactable.gd" id="2"]
@@ -9,8 +9,14 @@ albedo_color = Color(0.6, 0.45, 0.28, 1)
 [sub_resource type="StandardMaterial3D" id="metal"]
 albedo_color = Color(0.2, 0.2, 0.22, 1)
 
-[sub_resource type="BoxShape3D" id="shape"]
-size = Vector3(0.72, 0.36, 0.44)
+[sub_resource type="BoxShape3D" id="wide"]
+size = Vector3(0.72, 0.36, 0.03)
+
+[sub_resource type="BoxShape3D" id="side"]
+size = Vector3(0.03, 0.36, 0.44)
+
+[sub_resource type="BoxShape3D" id="bottom"]
+size = Vector3(0.72, 0.16, 0.44)
 
 [node name="Drawer" type="AnimatableBody3D"]
 sync_to_physics = false
@@ -21,7 +27,7 @@ size = Vector3(0.72, 0.36, 0.44)
 material = SubResource("wood")
 
 [node name="Inside" type="CSGBox3D" parent="Box"]
-position = Vector3(0, 0.03, 0)
+position = Vector3(0, 0.16, 0)
 operation = 2
 size = Vector3(0.66, 0.36, 0.38)
 material = SubResource("wood")
@@ -31,8 +37,25 @@ position = Vector3(0, 0.05, 0.235)
 size = Vector3(0.2, 0.03, 0.03)
 material = SubResource("metal")
 
-[node name="Collision" type="CollisionShape3D" parent="."]
-shape = SubResource("shape")
+[node name="Front" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0, 0.205)
+shape = SubResource("wide")
+
+[node name="Back" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0, -0.205)
+shape = SubResource("wide")
+
+[node name="Left" type="CollisionShape3D" parent="."]
+position = Vector3(-0.345, 0, 0)
+shape = SubResource("side")
+
+[node name="Right" type="CollisionShape3D" parent="."]
+position = Vector3(0.345, 0, 0)
+shape = SubResource("side")
+
+[node name="Bottom" type="CollisionShape3D" parent="."]
+position = Vector3(0, -0.1, 0)
+shape = SubResource("bottom")
 
 [node name="Interactable" type="Node" parent="."]
 script = ExtResource("2")

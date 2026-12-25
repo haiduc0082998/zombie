@@ -1,5 +1,5 @@
 extends AnimatableBody3D
-## Ngăn kéo trượt theo trục +Z cục bộ. Giai đoạn 2 sẽ gắn vật phẩm vào đây.
+## Ngăn kéo trượt theo trục +Z cục bộ. Đồ bên trong là các Pickup đặt làm con của ngăn kéo.
 
 @export var slide_distance := 0.35
 @export var duration := 0.3

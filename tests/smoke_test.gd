@@ -1,23 +1,9 @@
-extends SceneTree
-## Kiểm tra nhanh Giai đoạn 1 bằng input giả lập. Chạy:
-##   godot --headless --path . --script res://tests/smoke_test.gd
-## Thoát với mã 0 nếu tất cả đạt.
-
-var _failures := 0
-var _room: Node3D
-var _player: CharacterBody3D
-
-
-func _initialize() -> void:
-	_run()
+extends "res://tests/test_case.gd"
+## Giai đoạn 1: di chuyển và tương tác. Cách chạy: xem README.md.
 
 
 func _run() -> void:
-	_room = load("res://scenes/world/test_room.tscn").instantiate()
-	root.add_child(_room)
-	_player = _room.get_node("Player")
 	var label: Label = _player.get_node("HUD/Prompt")
-	await _frames(30)
 	_check("đứng trên sàn", _player.is_on_floor() and absf(_player.position.y) < 0.05)
 
 	Input.action_press("jump")
@@ -53,42 +39,3 @@ func _run() -> void:
 	await _press_interact()
 	_check("ngăn kéo trượt vào trong phòng", drawer.global_position.x < closed_x - 0.3)
 	_check("ngăn kéo dưới vẫn đóng", not _room.get_node("Cabinet/DrawerBottom").is_open)
-
-	print("KẾT QUẢ: ", "ĐẠT" if _failures == 0 else "%d LỖI" % _failures)
-	quit(mini(_failures, 1))
-
-
-func _check(what: String, ok: bool) -> void:
-	print("  ", "OK   " if ok else "LỖI  ", what)
-	if not ok:
-		_failures += 1
-
-
-func _frames(count: int) -> void:
-	for i in count:
-		await physics_frame
-
-
-func _hold(action: String, count: int) -> void:
-	Input.action_press(action)
-	await _frames(count)
-	Input.action_release(action)
-	await _frames(15)
-
-
-func _look_at(point: Vector3) -> void:
-	var camera: Camera3D = _player.get_node("Camera")
-	var to := point - camera.global_position
-	_player.rotation.y = atan2(-to.x, -to.z)
-	camera.rotation.x = atan2(to.y, Vector2(to.x, to.z).length())
-	await _frames(5)
-
-
-func _press_interact() -> void:
-	for pressed in [true, false]:
-		var event := InputEventKey.new()
-		event.physical_keycode = KEY_E
-		event.pressed = pressed
-		Input.parse_input_event(event)
-		await _frames(2)
-	await _frames(40)

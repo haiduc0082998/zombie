@@ -1,9 +1,18 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/door.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/cabinet.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/light_switch.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/items/pickup.tscn" id="5"]
+[ext_resource type="Resource" path="res://resources/items/water_bottle.tres" id="6"]
+[ext_resource type="Resource" path="res://resources/items/canned_food.tres" id="7"]
+[ext_resource type="Resource" path="res://resources/items/crackers.tres" id="8"]
+[ext_resource type="Resource" path="res://resources/items/pistol.tres" id="9"]
+[ext_resource type="Resource" path="res://resources/items/ammo_9mm.tres" id="10"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/storage_crate.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://scenes/combat/practice_target.tscn" id="12"]
+[ext_resource type="Script" path="res://scripts/inventory/item_data.gd" id="13"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 sky_top_color = Color(0.35, 0.42, 0.5, 1)
@@ -120,3 +129,58 @@ light = NodePath("../Lamp")
 
 [node name="Player" parent="." instance=ExtResource("1")]
 position = Vector3(0, 0.05, 2)
+
+[node name="WaterOnTable" parent="." instance=ExtResource("5")]
+position = Vector3(-2.9, 0.78, -1.5)
+item = ExtResource("6")
+count = 1
+
+[node name="CannedOnTable" parent="." instance=ExtResource("5")]
+position = Vector3(-2.4, 0.78, -1.45)
+item = ExtResource("7")
+count = 1
+
+[node name="CrackersOnFloor" parent="." instance=ExtResource("5")]
+position = Vector3(-1.2, 0, 1.2)
+item = ExtResource("8")
+count = 2
+
+[node name="WaterInDrawer" parent="Cabinet/DrawerTop" instance=ExtResource("5")]
+position = Vector3(-0.15, -0.02, 0)
+item = ExtResource("6")
+count = 2
+
+[node name="CannedInDrawer" parent="Cabinet/DrawerTop" instance=ExtResource("5")]
+position = Vector3(0.15, -0.02, 0)
+item = ExtResource("7")
+count = 1
+
+[node name="CrackersInDrawer" parent="Cabinet/DrawerBottom" instance=ExtResource("5")]
+position = Vector3(0, -0.02, 0)
+item = ExtResource("8")
+count = 3
+
+[node name="PistolOnTable" parent="." instance=ExtResource("5")]
+position = Vector3(-2.65, 0.78, -1.35)
+item = ExtResource("9")
+
+[node name="AmmoOnTable" parent="." instance=ExtResource("5")]
+position = Vector3(-2.15, 0.78, -1.4)
+item = ExtResource("10")
+count = 24
+
+[node name="StorageCrate" parent="." instance=ExtResource("11")]
+position = Vector3(-3.6, 0, 2.2)
+rotation = Vector3(0, 1.5707964, 0)
+starting_items = Array[ExtResource("13")]([ExtResource("10"), ExtResource("10"), ExtResource("6"), ExtResource("7"), ExtResource("8")])
+
+[node name="TargetNear" parent="." instance=ExtResource("12")]
+position = Vector3(0, -0.02, -9)
+
+[node name="TargetMid" parent="." instance=ExtResource("12")]
+position = Vector3(-2.5, -0.02, -13)
+
+[node name="TargetFar" parent="." instance=ExtResource("12")]
+position = Vector3(2.5, -0.02, -18)
+
+[editable path="Cabinet"]

@@ -1,7 +1,11 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/survival/survival_stats.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/inventory/inventory.gd" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/items/pickup.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/combat/weapon_holder.tscn" id="6"]
 
 [sub_resource type="CapsuleShape3D" id="body"]
 radius = 0.35
@@ -10,6 +14,7 @@ height = 1.8
 [node name="Player" type="CharacterBody3D"]
 collision_layer = 2
 script = ExtResource("1")
+pickup_scene = ExtResource("5")
 
 [node name="Collision" type="CollisionShape3D" parent="."]
 position = Vector3(0, 0.9, 0)
@@ -24,7 +29,17 @@ far = 200.0
 
 [node name="InteractionRay" type="RayCast3D" parent="Camera"]
 target_position = Vector3(0, 0, -2.2)
+collision_mask = 5
+
+[node name="Weapon" parent="Camera" instance=ExtResource("6")]
+
+[node name="Stats" type="Node" parent="."]
+script = ExtResource("3")
+
+[node name="Inventory" type="Node" parent="."]
+script = ExtResource("4")
 
 [node name="HUD" parent="." instance=ExtResource("2")]
 
+[connection signal="notified" from="." to="HUD" method="_on_player_notified"]
 [connection signal="prompt_changed" from="." to="HUD" method="_on_player_prompt_changed"]

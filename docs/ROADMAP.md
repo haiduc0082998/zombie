@@ -2,19 +2,22 @@
 
 Làm lần lượt. Xong và chơi thử ổn một giai đoạn mới sang giai đoạn sau.
 
-## 1. Prototype (chờ chơi thử)
+## 1. Prototype (xong)
 - [x] Project Godot, renderer Compatibility
 - [x] Di chuyển, chạy, nhảy
 - [x] Camera góc nhìn thứ nhất
 - [x] Tương tác: cửa, ngăn kéo, công tắc đèn
 - [x] Căn phòng mẫu
-- [ ] Người làm game chơi thử, chỉnh tốc độ và độ nhạy chuột
+- [x] Người làm game chơi thử, chỉnh tốc độ và độ nhạy chuột
 
-## 2. Sinh tồn
-- [ ] Đói, khát, sức khỏe
-- [ ] Inventory
-- [ ] Nhặt vật phẩm
-- [ ] Nước và thực phẩm
+## 2. Sinh tồn (chờ chơi thử)
+- [x] Đói, khát, sức khỏe
+- [x] Inventory
+- [x] Nhặt vật phẩm
+- [x] Nước và thực phẩm
+- [x] Rương kho dạng lưới ô có icon (làm sớm theo yêu cầu)
+- [x] Súng lục, đạn, bia tập bắn (làm sớm theo yêu cầu)
+- [ ] Người làm game chơi thử, chỉnh tốc độ đói/khát
 
 ## 3. Zombie
 - [ ] AI cơ bản

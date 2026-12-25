@@ -1,0 +1,23 @@
+class_name ItemData
+extends Resource
+## Định nghĩa một loại vật phẩm. Mỗi loại là một file .tres trong resources/items/.
+
+@export var id: StringName
+@export var display_name := ""
+@export_multiline var description := ""
+@export_range(1, 99) var max_stack := 5
+## Hình 3D của vật phẩm khi nằm ngoài thế giới.
+@export var mesh: Mesh
+## Góc xoay khi nằm trên mặt phẳng, ví dụ súng nằm nghiêng.
+@export var rest_rotation_degrees := Vector3.ZERO
+
+@export_group("Khi dùng")
+@export var hunger_restore := 0.0
+## Có thể âm: đồ khô làm khát thêm.
+@export var thirst_restore := 0.0
+
+
+## Trả về bản dùng cho một món cụ thể. Đồ thường dùng chung một định nghĩa;
+## đồ có trạng thái riêng (như súng còn bao nhiêu đạn) thì ghi đè để tạo bản sao.
+func make_instance() -> ItemData:
+	return self
