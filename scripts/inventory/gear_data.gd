@@ -10,3 +10,5 @@ extends ItemData
 @export var speed_bonus := 0.0
 ## Giảm thời gian nạp đạn, 0.2 = nhanh hơn 20%.
 @export_range(0.0, 0.8) var reload_bonus := 0.0
+## Tỉ lệ hơi lạnh được cản, 0.2 = bớt lạnh 20%.
+@export_range(0.0, 0.8) var warmth := 0.0

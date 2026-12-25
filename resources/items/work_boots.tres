@@ -7,9 +7,10 @@
 script = ExtResource("1")
 id = &"work_boots"
 display_name = "Giày mũi thép"
-description = "Giảm 5% sát thương, đi nhanh hơn 4%."
+description = "Giảm 5% sát thương, đi nhanh hơn 4%. Giữ ấm 8%."
 max_stack = 1
 mesh = ExtResource("2")
 kind = 11
 speed_bonus = 0.04
 protection = 0.05
+warmth = 0.08

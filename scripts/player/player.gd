@@ -165,6 +165,7 @@ func _physics_process(delta: float) -> void:
 	if grapple.is_active():
 		_face_attacker(delta)
 	climber.update_hint(delta)
+	stats.is_near_fire = Campfire.is_warm_at(self)
 	_update_focus()
 
 
@@ -308,6 +309,7 @@ func _set_equipped(slot: Equipment.Slot, item: ItemData) -> bool:
 	if not fits:
 		equipment.put(slot, old)
 	stats.protection = equipment.protection()
+	stats.insulation = equipment.warmth()
 	_hud.inventory_panel.refresh_sections()
 	return fits
 

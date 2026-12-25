@@ -7,9 +7,10 @@
 script = ExtResource("1")
 id = &"cap"
 display_name = "Mũ lưỡi trai"
-description = "Giảm 3% sát thương, đi nhanh hơn 2%."
+description = "Giảm 3% sát thương, đi nhanh hơn 2%. Giữ ấm 4%."
 max_stack = 1
 mesh = ExtResource("2")
 kind = 4
 protection = 0.03
 speed_bonus = 0.02
+warmth = 0.04

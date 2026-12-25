@@ -15,6 +15,8 @@ const MAX_VALUE := 100.0
 @export var thirst := 60.0
 ## Dùng để chạy và tông cửa, tự hồi khi nghỉ.
 @export var stamina := 100.0
+## Thân nhiệt: 100 là ấm.
+@export var warmth := 100.0
 
 @export_group("Tốc độ mỗi giây")
 @export var hunger_drain := 0.17
@@ -27,12 +29,21 @@ const MAX_VALUE := 100.0
 @export var bleed_damage := 1.0
 @export var stamina_drain := 12.0
 @export var stamina_regen := 14.0
+## Thân nhiệt mất mỗi giây khi `chill` = 1 và không mặc gì ấm.
+@export var warmth_drain := 0.55
+@export var warmth_regen := 1.2
+@export var fire_warmth_regen := 8.0
+@export var freezing_damage := 1.0
 
 @export_group("Ngưỡng")
 ## Máu chỉ hồi khi cả đói và khát trên mức này.
 @export var regen_threshold := 50.0
 ## Khát dưới mức này thì đi chậm dần.
 @export var slow_threshold := 25.0
+## Lạnh dưới mức này thì run: thể lực hồi chậm, máu không tự hồi.
+@export var shiver_threshold := 35.0
+## Hơi lạnh còn lại dưới mức này thì cơ thể tự ấm lên được.
+@export var comfortable_chill := 0.25
 @export var min_speed_multiplier := 0.6
 ## Nghỉ chừng này giây sau khi gắng sức thì thể lực mới bắt đầu hồi.
 @export var stamina_regen_delay := 0.8
@@ -47,6 +58,11 @@ var is_exhausted := false
 var bleed_left := 0.0
 ## Tỉ lệ sát thương đòn đánh được giáp chặn.
 var protection := 0.0
+## Trời lạnh cỡ nào ở chỗ đang đứng, do WorldClock đặt. 0 = không lạnh, 1 = đêm ngoài trời.
+var chill := 0.0
+## Tỉ lệ hơi lạnh được quần áo cản.
+var insulation := 0.0
+var is_near_fire := false
 
 var _rest_time := 0.0
 
@@ -64,13 +80,16 @@ func advance(delta: float) -> void:
 	thirst = maxf(thirst - thirst_drain * drain, 0.0)
 
 	_advance_stamina(delta)
+	_advance_warmth(delta)
 
 	var health_rate := 0.0
 	if hunger <= 0.0:
 		health_rate -= starving_damage
 	if thirst <= 0.0:
 		health_rate -= starving_damage
-	if hunger > regen_threshold and thirst > regen_threshold:
+	if warmth <= 0.0:
+		health_rate -= freezing_damage
+	if hunger > regen_threshold and thirst > regen_threshold and not is_shivering():
 		health_rate = health_regen
 	# Đang chảy máu thì không hồi được.
 	if is_bleeding():
@@ -89,14 +108,29 @@ func is_bleeding() -> bool:
 	return bleed_left > 0.0
 
 
+func is_shivering() -> bool:
+	return warmth < shiver_threshold
+
+
+func _advance_warmth(delta: float) -> void:
+	var felt := chill * (1.0 - insulation)
+	if is_near_fire:
+		warmth += fire_warmth_regen * delta
+	elif felt <= comfortable_chill:
+		warmth += warmth_regen * delta
+	else:
+		warmth -= warmth_drain * felt * delta
+	warmth = clampf(warmth, 0.0, MAX_VALUE)
+
+
 func _advance_stamina(delta: float) -> void:
 	if is_sprinting:
 		_use_stamina(stamina_drain * delta)
 		return
 	_rest_time += delta
 	if _rest_time >= stamina_regen_delay:
-		# Đói hoặc khát thì hồi chậm một nửa.
-		var weak := hunger < slow_threshold or thirst < slow_threshold
+		# Đói, khát hoặc lạnh thì hồi chậm một nửa.
+		var weak := hunger < slow_threshold or thirst < slow_threshold or is_shivering()
 		stamina = minf(stamina + stamina_regen * (0.5 if weak else 1.0) * delta, MAX_VALUE)
 	if stamina >= recovered_stamina:
 		is_exhausted = false

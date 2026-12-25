@@ -7,8 +7,9 @@
 script = ExtResource("1")
 id = &"gloves"
 display_name = "Găng tay"
-description = "Nạp đạn nhanh hơn 20%."
+description = "Nạp đạn nhanh hơn 20%. Giữ ấm 6%."
 max_stack = 1
 mesh = ExtResource("2")
 kind = 9
 reload_bonus = 0.2
+warmth = 0.06

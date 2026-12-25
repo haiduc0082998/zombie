@@ -27,6 +27,7 @@ var _notice_tween: Tween
 @onready var _hunger_bar: ProgressBar = $Stats/HungerBar
 @onready var _thirst_bar: ProgressBar = $Stats/ThirstBar
 @onready var _stamina_bar: ProgressBar = $Stats/StaminaBar
+@onready var _warmth_bar: ProgressBar = $Stats/WarmthBar
 
 
 func bind(player: Player) -> void:
@@ -71,6 +72,9 @@ func _refresh_stats() -> void:
 	_hunger_bar.value = _stats.hunger
 	_thirst_bar.value = _stats.thirst
 	_stamina_bar.value = _stats.stamina
+	_warmth_bar.value = _stats.warmth
+	_warmth_bar.modulate = Color(0.55, 0.75, 1.0) if _stats.is_shivering() else Color.WHITE
+	($Stats/WarmthLabel as Label).text = "Lạnh cóng" if _stats.warmth <= 0.0 else "Thân nhiệt"
 	$Bleeding.visible = _stats.is_bleeding()
 	# Nhấp nháy theo nhịp mất máu.
 	$Bleeding.modulate.a = 0.65 + 0.35 * sin(_stats.bleed_left * 6.0)

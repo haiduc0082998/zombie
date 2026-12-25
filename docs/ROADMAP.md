@@ -74,7 +74,7 @@ Làm lần lượt. Xong và chơi thử ổn một giai đoạn mới sang giai
 - [x] Ngày đêm (3 phút / 2 phút), sương mù, bão cát, mưa, bão; ảnh hưởng tới mắt, tai và tốc độ zombie; đèn pin
 - [x] Sự kiện: bầy zombie ban đêm, thùng tiếp tế thả dù, radio buổi sáng
 - [ ] Người làm game chơi thử, chỉnh độ dài ngày đêm, độ tối và cỡ bầy
-- [ ] Trời lạnh và nhiệt độ cơ thể
+- [x] Trời lạnh và thân nhiệt: đồ mặc giữ ấm, trú trong nhà, đống lửa đốt gỗ
 
 ## 7. Nội dung hoàn chỉnh
 - [ ] Hệ thống Sinh – Hóa

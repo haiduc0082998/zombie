@@ -101,6 +101,11 @@ func reload_bonus() -> float:
 	return minf(_sum(func(gear: GearData) -> float: return gear.reload_bonus), 0.8)
 
 
+## Tổng tỉ lệ hơi lạnh được cản.
+func warmth() -> float:
+	return minf(_sum(func(gear: GearData) -> float: return gear.warmth), 0.8)
+
+
 func _sum(getter: Callable) -> float:
 	var total := 0.0
 	for item: ItemData in _items.values():

@@ -7,9 +7,10 @@
 script = ExtResource("1")
 id = &"bandana"
 display_name = "Khăn rằn"
-description = "Giảm 2% sát thương, đi nhanh hơn 3%."
+description = "Giảm 2% sát thương, đi nhanh hơn 3%. Giữ ấm 5%."
 max_stack = 1
 mesh = ExtResource("2")
 kind = 8
 protection = 0.02
 speed_bonus = 0.03
+warmth = 0.05

@@ -8,10 +8,11 @@
 [ext_resource type="Resource" path="res://resources/buildings/generator.tres" id="6"]
 [ext_resource type="Resource" path="res://resources/buildings/lamp.tres" id="7"]
 [ext_resource type="Resource" path="res://resources/buildings/bed.tres" id="8"]
+[ext_resource type="Resource" path="res://resources/buildings/campfire.tres" id="9"]
 
 [node name="Builder" type="Node3D"]
 script = ExtResource("1")
-catalog = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8")])
+catalog = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9")])
 
 [node name="Ghost" type="MeshInstance3D" parent="."]
 visible = false

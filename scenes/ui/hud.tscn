@@ -23,6 +23,9 @@ bg_color = Color(0.87, 0.58, 0.2, 1)
 [sub_resource type="StyleBoxFlat" id="blue"]
 bg_color = Color(0.25, 0.58, 0.88, 1)
 
+[sub_resource type="StyleBoxFlat" id="warm"]
+bg_color = Color(0.92, 0.72, 0.5, 1)
+
 [sub_resource type="StyleBoxFlat" id="green"]
 bg_color = Color(0.5, 0.78, 0.32, 1)
 
@@ -74,7 +77,7 @@ horizontal_alignment = 1
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 20.0
-offset_top = -138.0
+offset_top = -165.0
 offset_right = 320.0
 offset_bottom = -16.0
 grow_vertical = 0
@@ -140,6 +143,21 @@ size_flags_vertical = 4
 mouse_filter = 2
 theme_override_styles/background = SubResource("back")
 theme_override_styles/fill = SubResource("green")
+show_percentage = false
+
+[node name="WarmthLabel" type="Label" parent="Stats"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+text = "Thân nhiệt"
+
+[node name="WarmthBar" type="ProgressBar" parent="Stats"]
+custom_minimum_size = Vector2(200, 14)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/background = SubResource("back")
+theme_override_styles/fill = SubResource("warm")
 show_percentage = false
 
 [node name="Compass" type="Control" parent="."]
@@ -210,9 +228,9 @@ stretch_mode = 5
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 20.0
-offset_top = -170.0
+offset_top = -197.0
 offset_right = 200.0
-offset_bottom = -138.0
+offset_bottom = -165.0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 22
@@ -222,9 +240,9 @@ visible = false
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 130.0
-offset_top = -168.0
+offset_top = -195.0
 offset_right = 420.0
-offset_bottom = -140.0
+offset_bottom = -167.0
 theme_override_colors/font_color = Color(1, 0.3, 0.25, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 5

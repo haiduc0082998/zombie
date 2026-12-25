@@ -7,10 +7,11 @@
 script = ExtResource("1")
 id = &"camo_jacket"
 display_name = "Áo lính rằn ri"
-description = "Giảm 9% sát thương, nạp đạn nhanh hơn 5%."
+description = "Giảm 9% sát thương, nạp đạn nhanh hơn 5%. Giữ ấm 25%."
 max_stack = 1
 mesh = ExtResource("2")
 rest_rotation_degrees = Vector3(0, 0, 90)
 kind = 13
 protection = 0.09
 reload_bonus = 0.05
+warmth = 0.25

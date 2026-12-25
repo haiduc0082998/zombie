@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/buildings/campfire_mesh.tres" id="m"]
+[ext_resource type="Script" path="res://scripts/combat/damageable.gd" id="d"]
+[ext_resource type="Script" path="res://scripts/building/building_piece.gd" id="p"]
+[ext_resource type="Script" path="res://scripts/building/campfire.gd" id="s"]
+[ext_resource type="Script" path="res://scripts/world/interactable.gd" id="i"]
+
+[sub_resource type="CylinderShape3D" id="shape"]
+height = 0.3
+radius = 0.45
+
+[sub_resource type="StandardMaterial3D" id="fire"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="flame"]
+material = SubResource("fire")
+size = Vector2(0.2, 0.2)
+
+[sub_resource type="Gradient" id="colors"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(1, 0.85, 0.35, 0.95, 1, 0.42, 0.1, 0.8, 0.35, 0.1, 0.06, 0)
+
+[node name="Campfire" type="StaticBody3D"]
+script = ExtResource("s")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = ExtResource("m")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.15, 0)
+shape = SubResource("shape")
+
+[node name="Damageable" type="Node" parent="."]
+script = ExtResource("d")
+
+[node name="BuildingPiece" type="Node" parent="."]
+script = ExtResource("p")
+max_health = 60.0
+
+[node name="Interactable" type="Node" parent="."]
+script = ExtResource("i")
+
+[node name="Light" type="OmniLight3D" parent="."]
+position = Vector3(0, 0.7, 0)
+light_color = Color(1, 0.62, 0.3, 1)
+light_energy = 2.4
+omni_range = 9.0
+
+[node name="Flames" type="CPUParticles3D" parent="."]
+position = Vector3(0, 0.18, 0)
+cast_shadow = 0
+amount = 22
+lifetime = 0.7
+mesh = SubResource("flame")
+emission_shape = 1
+emission_sphere_radius = 0.16
+direction = Vector3(0, 1, 0)
+spread = 8.0
+gravity = Vector3(0, 0.6, 0)
+initial_velocity_min = 0.6
+initial_velocity_max = 1.1
+angle_max = 90.0
+scale_amount_min = 0.6
+scale_amount_max = 1.2
+color_ramp = SubResource("colors")

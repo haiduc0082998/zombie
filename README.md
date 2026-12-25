@@ -51,6 +51,8 @@ Trong thành phố còn có: kẻ cướp (đeo khăn đỏ) giữ tiệm súng,
 
 Ngày dài 3 phút, đêm 2 phút. Ban đêm zombie nhìn kém hơn nhưng chạy nhanh hơn, và 22 giờ có một bầy kéo tới chỗ bạn, đông dần theo ngày. Bật đèn pin thì trời tối hay sương mù không giấu được bạn nữa. Sương mù (ở nửa sa mạc là bão cát) che mắt zombie, mưa và bão át tiếng động. Radio báo tin lúc 7 giờ; cứ hai ngày một lần, 10 giờ có thùng tiếp tế thả dù, tìm cột khói đỏ hoặc chấm đỏ trên bản đồ.
 
+Đêm và mưa bão làm bạn mất thân nhiệt. Lạnh quá thì run (thể lực hồi chậm, máu không tự hồi), cạn hẳn thì mất máu. Giữ ấm bằng áo khoác, quần dài, giày, vào trong nhà, hoặc dựng đống lửa (B, 3 gỗ) và thêm gỗ cho cháy tiếp; mưa làm lửa ngoài trời mau tàn.
+
 Muốn thử nhanh từng hệ thống: mở `scenes/world/test_room.tscn` và nhấn F6.
 
 ## Chạy test
@@ -69,6 +71,7 @@ godot --headless --fixed-fps 60 --path . --script res://tests/weapon_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/attachment_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/opening_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/weather_test.gd
+godot --headless --fixed-fps 60 --path . --script res://tests/warmth_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/zombie_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/equipment_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/building_test.gd

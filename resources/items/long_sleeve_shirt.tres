@@ -7,9 +7,10 @@
 script = ExtResource("1")
 id = &"long_sleeve_shirt"
 display_name = "Áo dài tay"
-description = "Giảm 5% sát thương."
+description = "Giảm 5% sát thương. Giữ ấm 18%."
 max_stack = 1
 mesh = ExtResource("2")
 rest_rotation_degrees = Vector3(0, 0, 90)
 kind = 13
 protection = 0.05
+warmth = 0.18

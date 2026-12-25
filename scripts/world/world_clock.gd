@@ -17,12 +17,12 @@ const NAMES: Dictionary[Weather, String] = {
 const SANDSTORM := "Bão cát"
 ## Tỉ lệ gặp từng loại, theo thứ tự Weather.
 const ODDS: Array[float] = [5.0, 2.0, 2.0, 1.0]
-## Mỗi loại: mây che, mật độ sương, lượng mưa, hệ số mắt zombie, hệ số tai zombie.
+## Mỗi loại: mây che, mật độ sương, lượng mưa, hệ số mắt zombie, hệ số tai zombie, độ lạnh thêm khi ở ngoài trời.
 const LOOKS: Dictionary[Weather, Array] = {
-	Weather.CLEAR: [0.0, 0.006, 0.0, 1.0, 1.0],
-	Weather.FOG: [0.6, 0.05, 0.0, 0.55, 1.0],
-	Weather.RAIN: [0.65, 0.014, 0.6, 0.85, 0.65],
-	Weather.STORM: [0.95, 0.024, 1.0, 0.7, 0.4],
+	Weather.CLEAR: [0.0, 0.006, 0.0, 1.0, 1.0, 0.0],
+	Weather.FOG: [0.6, 0.05, 0.0, 0.55, 1.0, 0.2],
+	Weather.RAIN: [0.65, 0.014, 0.6, 0.85, 0.65, 0.6],
+	Weather.STORM: [0.95, 0.024, 1.0, 0.7, 0.4, 1.0],
 }
 const BLEND_SECONDS := 6.0
 const NIGHT_SIGHT := 0.65
@@ -33,6 +33,8 @@ const MOON_ENERGY := 0.3
 const SKY_INTERVAL := 0.5
 const ROOF_INTERVAL := 0.2
 const RAIN_HEIGHT := 7.0
+## Trong nhà ban đêm vẫn lạnh, nhưng ít hơn và không bị ướt.
+const INDOOR_CHILL := 0.4
 
 const NIGHT_TOP := Color(0.05, 0.07, 0.14)
 const NIGHT_HORIZON := Color(0.13, 0.16, 0.25)
@@ -134,6 +136,23 @@ func clock_text() -> String:
 	return "Ngày %d   %02d:%02d" % [day, int(hour), int(fmod(hour, 1.0) * 6.0) * 10]
 
 
+## Độ lạnh ở một chỗ, xem SurvivalStats.chill.
+func chill(is_roofed: bool) -> float:
+	var night := 1.0 - daylight()
+	return night * INDOOR_CHILL if is_roofed else night + LOOKS[weather][5]
+
+
+func is_raining() -> bool:
+	return _rain > 0.3
+
+
+## Có mái hay tán cây che phía trên không.
+static func has_roof(node: Node3D, height := 1.7) -> bool:
+	var from := node.global_position + Vector3.UP * height
+	return not node.get_world_3d().direct_space_state.intersect_ray(
+			PhysicsRayQueryParameters3D.create(from, from + Vector3.UP * 60.0, 1)).is_empty()
+
+
 func advance(seconds: float) -> void:
 	var left := seconds
 	while left > 0.0:
@@ -204,8 +223,10 @@ func _follow_camera(delta: float) -> void:
 	if _roof_left <= 0.0:
 		_roof_left = ROOF_INTERVAL
 		_is_in_desert = Vector2(eye.x, eye.z).dot(_desert) > 0.0
-		_is_roofed = not get_world_3d().direct_space_state.intersect_ray(
-				PhysicsRayQueryParameters3D.create(eye, eye + Vector3.UP * 60.0, 1)).is_empty()
+		_is_roofed = has_roof(camera, 0.0)
+		var player: Player = get_tree().get_first_node_in_group("player")
+		if player:
+			player.stats.chill = chill(_is_roofed)
 	_drops.emitting = _rain > 0.1 and not _is_roofed
 	_drops.visible = not _is_roofed
 

@@ -7,9 +7,10 @@
 script = ExtResource("1")
 id = &"motorcycle_helmet"
 display_name = "Mũ bảo hiểm xe máy"
-description = "Giảm 20% sát thương, đi chậm hơn 3%."
+description = "Giảm 20% sát thương, đi chậm hơn 3%. Giữ ấm 10%."
 max_stack = 1
 mesh = ExtResource("2")
 kind = 4
 protection = 0.2
 speed_bonus = -0.03
+warmth = 0.1
