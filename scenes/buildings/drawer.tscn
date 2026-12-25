@@ -1,0 +1,38 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/drawer.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/world/interactable.gd" id="2"]
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.6, 0.45, 0.28, 1)
+
+[sub_resource type="StandardMaterial3D" id="metal"]
+albedo_color = Color(0.2, 0.2, 0.22, 1)
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(0.72, 0.36, 0.44)
+
+[node name="Drawer" type="AnimatableBody3D"]
+sync_to_physics = false
+script = ExtResource("1")
+
+[node name="Box" type="CSGBox3D" parent="."]
+size = Vector3(0.72, 0.36, 0.44)
+material = SubResource("wood")
+
+[node name="Inside" type="CSGBox3D" parent="Box"]
+position = Vector3(0, 0.03, 0)
+operation = 2
+size = Vector3(0.66, 0.36, 0.38)
+material = SubResource("wood")
+
+[node name="Handle" type="CSGBox3D" parent="."]
+position = Vector3(0, 0.05, 0.235)
+size = Vector3(0.2, 0.03, 0.03)
+material = SubResource("metal")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("shape")
+
+[node name="Interactable" type="Node" parent="."]
+script = ExtResource("2")

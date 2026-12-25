@@ -1,0 +1,20 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/buildings/drawer.tscn" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.42, 0.3, 0.18, 1)
+
+[node name="Cabinet" type="Node3D"]
+
+[node name="Frame" type="CSGBox3D" parent="."]
+position = Vector3(0, 0.45, 0)
+use_collision = true
+size = Vector3(0.8, 0.9, 0.5)
+material = SubResource("wood")
+
+[node name="DrawerTop" parent="." instance=ExtResource("1")]
+position = Vector3(0, 0.67, 0.05)
+
+[node name="DrawerBottom" parent="." instance=ExtResource("1")]
+position = Vector3(0, 0.24, 0.05)
