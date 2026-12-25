@@ -15,10 +15,14 @@
 - Vật phẩm mới: thêm file `.tres` kiểu `ItemData` trong `resources/items/`, đặt ra thế giới bằng `scenes/items/pickup.tscn`.
 - Súng mới: file `.tres` kiểu `WeaponData`. Vật nhận sát thương: thêm node `Damageable` làm con trực tiếp của physics body ở lớp `world` hoặc `enemy`.
 - Icon vật phẩm tự render từ `mesh`, không cần vẽ riêng.
-- Bản đồ đi lại của zombie là navmesh nướng sẵn. Đổi tường hay đồ đạc: thêm vật mới vào group `nav_source`, chọn node `Navigation` rồi nhấn Bake NavigationMesh.
+- Bản đồ đi lại của zombie là navmesh nướng sẵn; vật cản mới phải vào group `nav_source`. Phòng mẫu: chọn node `Navigation` rồi nhấn Bake NavigationMesh. Thành phố: chạy lại `tools/build_city.gd`, mỗi ô một navmesh.
 - Đồ mặc mới: `.tres` kiểu `GearData`, đặt `kind` theo `ItemData.Kind`. Đổi trang bị luôn qua `Player` để số ô túi và giáp được cập nhật.
 - Công trình mới: scene có body gốc kèm `Mesh`, `Damageable`, `BuildingPiece`; file `.tres` kiểu `BuildingData` trong `resources/buildings/`; thêm vào `catalog` trong `scenes/player/builder.tscn`.
 - Thành phố do `tools/build_city.gd` sinh ra. Chạy lại sẽ ghi đè mọi chỉnh tay trong `scenes/city/` và `assets/city/`; muốn đổi bố cục thì sửa script.
+- Thành phố chia ô 34 m (`ChunkStreamer`), scene ở `scenes/city/chunks/`. Ô ở xa bị gỡ khỏi cây cảnh nhưng không giải phóng: đừng đọc `global_position` của node có thể nằm trong ô đã cất. Thứ phải luôn chạy thì đặt trực tiếp dưới `City`.
+- Tường phá được: `Kit.wall()` với `wall_kind` (`BreakableWalls.Kind`, hoặc `Kit.SOLID` nếu không cho phá). Sức phá của vũ khí: `wall_damage`, `breaks_brick`; của zombie: `wall_damage`.
+- Trang trí thành phố dùng `_decor_random`, không dùng `_random`, để không làm đổi vị trí nhà cửa.
+- Máy chủ đường đi nối ô ở luồng phụ theo giờ thật; test cần chờ bằng điều kiện, không đếm khung hình.
 - Không đặt sẵn đồ ngoài đường trong thành phố: mọi thứ phải nằm trong chỗ lục được, dùng bảng đồ ở `resources/loot/`.
 - Kẻ cướp: `scenes/raiders/raider.tscn`, đổi `weapon` để đổi súng cầm và súng rơi ra. Zombie rơi đồ: đặt `drops` và `drop_counts`.
 - Leo trèo dò bằng tia trong `scripts/player/climber.gd`, bản đồ không cần đánh dấu gì. Cửa sổ phải có khe cao ít nhất 0,8 m.

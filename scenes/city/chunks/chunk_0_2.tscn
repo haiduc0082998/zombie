@@ -1,0 +1,381 @@
+[gd_scene format=4]
+
+[ext_resource type="PackedScene" path="res://scenes/city/containers/military_crate.tscn" id="1_8t30y"]
+[ext_resource type="Resource" path="res://resources/loot/military.tres" id="2_0cxbb"]
+[ext_resource type="PackedScene" path="res://scenes/city/containers/gun_rack.tscn" id="3_t5q18"]
+[ext_resource type="Resource" path="res://resources/loot/guns.tres" id="4_4j6hu"]
+[ext_resource type="PackedScene" path="res://scenes/city/containers/box.tscn" id="5_8fbb2"]
+[ext_resource type="Resource" path="res://resources/loot/food.tres" id="6_it2si"]
+[ext_resource type="PackedScene" path="res://scenes/city/containers/medical_cabinet.tscn" id="7_m4r2o"]
+[ext_resource type="Resource" path="res://resources/loot/medical.tres" id="8_masbf"]
+[ext_resource type="PackedScene" path="res://scenes/city/containers/car_2.tscn" id="9_6nljj"]
+[ext_resource type="Resource" path="res://resources/loot/garage.tres" id="10_08abo"]
+[ext_resource type="ArrayMesh" path="res://assets/city/props_2_4.res" id="11_p4bu0"]
+[ext_resource type="Script" path="res://scripts/world/breakable_walls.gd" id="12_m1n0k"]
+[ext_resource type="Resource" path="res://assets/city/props_2_4_walls.res" id="13_kjoi0"]
+[ext_resource type="Material" path="res://assets/city/vertex_color.tres" id="14_4yyro"]
+[ext_resource type="Script" path="res://scripts/combat/damageable.gd" id="15_7p36l"]
+[ext_resource type="PackedScene" path="res://scenes/city/containers/car_0.tscn" id="16_yk0yh"]
+[ext_resource type="Resource" path="res://resources/loot/street.tres" id="17_0fr0d"]
+[ext_resource type="PackedScene" path="res://scenes/city/containers/car_1.tscn" id="18_vaap7"]
+[ext_resource type="PackedScene" path="res://scenes/raiders/raider.tscn" id="19_7sh0n"]
+[ext_resource type="Resource" path="res://resources/items/ammo_762.tres" id="20_7neru"]
+[ext_resource type="ArrayMesh" path="res://assets/items/rifle_mesh.tres" id="21_32n36"]
+[ext_resource type="Script" path="res://scripts/combat/weapon_data.gd" id="22_f5i5m"]
+[ext_resource type="Resource" path="res://resources/items/ammo_9mm.tres" id="23_dfsgw"]
+[ext_resource type="ArrayMesh" path="res://assets/items/smg_mesh.tres" id="24_rf7tb"]
+[ext_resource type="ArrayMesh" path="res://assets/items/pistol_mesh.tres" id="25_bsdmt"]
+[ext_resource type="Resource" path="res://resources/items/ammo_12g.tres" id="26_vyuye"]
+[ext_resource type="ArrayMesh" path="res://assets/items/shotgun_mesh.tres" id="27_nwwuo"]
+[ext_resource type="ArrayMesh" path="res://assets/items/axe_mesh.tres" id="28_humlt"]
+[ext_resource type="ArrayMesh" path="res://assets/city/decor_0_2.res" id="29_qgipn"]
+[ext_resource type="ArrayMesh" path="res://assets/city/grass_0_2.res" id="30_lwhw7"]
+[ext_resource type="NavigationMesh" path="res://assets/city/nav_0_2.res" id="31_lg3ix"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_uuajs"]
+size = Vector3(2.4, 0.08, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cilbm"]
+size = Vector3(2.4, 0.08, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pswjo"]
+size = Vector3(2.4, 0.08, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_b38dw"]
+size = Vector3(2.4, 0.08, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4oyef"]
+size = Vector3(2.8, 1.1, 0.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dtl7p"]
+size = Vector3(2.8, 1.1, 0.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tub33"]
+size = Vector3(0.18, 6.5, 0.18)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cyime"]
+size = Vector3(0.18, 6.5, 0.18)
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_rwuon"]
+_surfaces = [{
+"aabb": AABB(-11.1, 0, -9.1, 22.2, 2.1, 18.2),
+"attribute_data": PackedByteArray("TjQm/040Jv9yTDj/TjQm/3JMOP9yTDj/TjQm/040Jv9yTDj/TjQm/3JMOP9yTDj/Vjkq/1Y5Kv9WOSr/Vjkq/1Y5Kv9WOSr/eVE7/3lRO/95UTv/eVE7/3lRO/95UTv/ckw4/040Jv9ONCb/ckw4/040Jv9yTDj/TjQm/3JMOP9yTDj/TjQm/3JMOP9ONCb/TjQm/040Jv9yTDj/TjQm/3JMOP9yTDj/TjQm/040Jv9yTDj/TjQm/3JMOP9yTDj/Vjkq/1Y5Kv9WOSr/Vjkq/1Y5Kv9WOSr/eVE7/3lRO/95UTv/eVE7/3lRO/95UTv/ckw4/040Jv9ONCb/ckw4/040Jv9yTDj/TjQm/3JMOP9yTDj/TjQm/3JMOP9ONCb/TjQm/040Jv9yTDj/TjQm/3JMOP9yTDj/TjQm/040Jv9yTDj/TjQm/3JMOP9yTDj/Vjkq/1Y5Kv9WOSr/Vjkq/1Y5Kv9WOSr/eVE7/3lRO/95UTv/eVE7/3lRO/95UTv/ckw4/040Jv9ONCb/ckw4/040Jv9yTDj/TjQm/3JMOP9yTDj/TjQm/3JMOP9ONCb/TjQm/040Jv9yTDj/TjQm/3JMOP9yTDj/TjQm/040Jv9yTDj/TjQm/3JMOP9yTDj/Vjkq/1Y5Kv9WOSr/Vjkq/1Y5Kv9WOSr/eVE7/3lRO/95UTv/eVE7/3lRO/95UTv/ckw4/040Jv9ONCb/ckw4/040Jv9yTDj/TjQm/3JMOP9yTDj/TjQm/3JMOP9ONCb/Ri4i/0YuIv9nRDL/Ri4i/2dEMv9nRDL/Ri4i/0YuIv9nRDL/Ri4i/2dEMv9nRDL/TTMl/00zJf9NMyX/TTMl/00zJf9NMyX/bUg1/21INf9tSDX/bUg1/21INf9tSDX/Z0Qy/0YuIv9GLiL/Z0Qy/0YuIv9nRDL/Ri4i/2dEMv9nRDL/Ri4i/2dEMv9GLiL/Ri4i/0YuIv9nRDL/Ri4i/2dEMv9nRDL/Ri4i/0YuIv9nRDL/Ri4i/2dEMv9nRDL/TTMl/00zJf9NMyX/TTMl/00zJf9NMyX/bUg1/21INf9tSDX/bUg1/21INf9tSDX/Z0Qy/0YuIv9GLiL/Z0Qy/0YuIv9nRDL/Ri4i/2dEMv9nRDL/Ri4i/2dEMv9GLiL/Ri4i/0YuIv9nRDL/Ri4i/2dEMv9nRDL/Ri4i/0YuIv9nRDL/Ri4i/2dEMv9nRDL/TTMl/00zJf9NMyX/TTMl/00zJf9NMyX/bUg1/21INf9tSDX/bUg1/21INf9tSDX/Z0Qy/0YuIv9GLiL/Z0Qy/0YuIv9nRDL/Ri4i/2dEMv9nRDL/Ri4i/2dEMv9GLiL/"),
+"format": 34359738383,
+"material": ExtResource("14_4yyro"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 252,
+"vertex_data": PackedByteArray("AAAwwQAAAACamRFBAAAwwQAAAABmZg5BAAAwwWZmBkBmZg5BAAAwwQAAAACamRFBAAAwwWZmBkBmZg5BAAAwwWZmBkCamRFB0MzMvwAAAABmZg5B0MzMvwAAAACamRFB0MzMv2ZmBkCamRFB0MzMvwAAAABmZg5B0MzMv2ZmBkCamRFB0MzMv2ZmBkBmZg5B0MzMvwAAAABmZg5BAAAwwQAAAABmZg5BAAAwwQAAAACamRFB0MzMvwAAAABmZg5BAAAwwQAAAACamRFB0MzMvwAAAACamRFBAAAwwWZmBkBmZg5B0MzMv2ZmBkBmZg5B0MzMv2ZmBkCamRFBAAAwwWZmBkBmZg5B0MzMv2ZmBkCamRFBAAAwwWZmBkCamRFBAAAwwWZmBkBmZg5BAAAwwQAAAABmZg5B0MzMvwAAAABmZg5BAAAwwWZmBkBmZg5B0MzMvwAAAABmZg5B0MzMv2ZmBkBmZg5BAAAwwQAAAACamRFBAAAwwWZmBkCamRFB0MzMv2ZmBkCamRFBAAAwwQAAAACamRFB0MzMv2ZmBkCamRFB0MzMvwAAAACamRFByMzMPwAAAACamRFByMzMPwAAAABmZg5ByMzMP2ZmBkBmZg5ByMzMPwAAAACamRFByMzMP2ZmBkBmZg5ByMzMP2ZmBkCamRFB//8vQQAAAABmZg5B//8vQQAAAACamRFB//8vQWZmBkCamRFB//8vQQAAAABmZg5B//8vQWZmBkCamRFB//8vQWZmBkBmZg5B//8vQQAAAABmZg5ByMzMPwAAAABmZg5ByMzMPwAAAACamRFB//8vQQAAAABmZg5ByMzMPwAAAACamRFB//8vQQAAAACamRFByMzMP2ZmBkBmZg5B//8vQWZmBkBmZg5B//8vQWZmBkCamRFByMzMP2ZmBkBmZg5B//8vQWZmBkCamRFByMzMP2ZmBkCamRFByMzMP2ZmBkBmZg5ByMzMPwAAAABmZg5B//8vQQAAAABmZg5ByMzMP2ZmBkBmZg5B//8vQQAAAABmZg5B//8vQWZmBkBmZg5ByMzMPwAAAACamRFByMzMP2ZmBkCamRFB//8vQWZmBkCamRFByMzMPwAAAACamRFB//8vQWZmBkCamRFB//8vQQAAAACamRFBAAAwwQAAAABmZg7BAAAwwQAAAACamRHBAAAwwWZmBkCamRHBAAAwwQAAAABmZg7BAAAwwWZmBkCamRHBAAAwwWZmBkBmZg7BZ2bmwAAAAACamRHBZ2bmwAAAAABmZg7BZ2bmwGZmBkBmZg7BZ2bmwAAAAACamRHBZ2bmwGZmBkBmZg7BZ2bmwGZmBkCamRHBZ2bmwAAAAACamRHBAAAwwQAAAACamRHBAAAwwQAAAABmZg7BZ2bmwAAAAACamRHBAAAwwQAAAABmZg7BZ2bmwAAAAABmZg7BAAAwwWZmBkCamRHBZ2bmwGZmBkCamRHBZ2bmwGZmBkBmZg7BAAAwwWZmBkCamRHBZ2bmwGZmBkBmZg7BAAAwwWZmBkBmZg7BAAAwwWZmBkCamRHBAAAwwQAAAACamRHBZ2bmwAAAAACamRHBAAAwwWZmBkCamRHBZ2bmwAAAAACamRHBZ2bmwGZmBkCamRHBAAAwwQAAAABmZg7BAAAwwWZmBkBmZg7BZ2bmwGZmBkBmZg7BAAAwwQAAAABmZg7BZ2bmwGZmBkBmZg7BZ2bmwAAAAABmZg7BmZmZwAAAAABmZg7BmZmZwAAAAACamRHBmZmZwGZmBkCamRHBmZmZwAAAAABmZg7BmZmZwGZmBkCamRHBmZmZwGZmBkBmZg7BAAAwQQAAAACamRHBAAAwQQAAAABmZg7BAAAwQWZmBkBmZg7BAAAwQQAAAACamRHBAAAwQWZmBkBmZg7BAAAwQWZmBkCamRHBAAAwQQAAAACamRHBmZmZwAAAAACamRHBmZmZwAAAAABmZg7BAAAwQQAAAACamRHBmZmZwAAAAABmZg7BAAAwQQAAAABmZg7BmZmZwGZmBkCamRHBAAAwQWZmBkCamRHBAAAwQWZmBkBmZg7BmZmZwGZmBkCamRHBAAAwQWZmBkBmZg7BmZmZwGZmBkBmZg7BmZmZwGZmBkCamRHBmZmZwAAAAACamRHBAAAwQQAAAACamRHBmZmZwGZmBkCamRHBAAAwQQAAAACamRHBAAAwQWZmBkCamRHBmZmZwAAAAABmZg7BmZmZwGZmBkBmZg7BAAAwQWZmBkBmZg7BmZmZwAAAAABmZg7BAAAwQWZmBkBmZg7BAAAwQQAAAABmZg7BmpkxwQAAAAAAABBBmpkxwQAAAAAAABDBmpkxwWZmBkAAABDBmpkxwQAAAAAAABBBmpkxwWZmBkAAABDBmpkxwWZmBkAAABBBZmYuwQAAAAAAABDBZmYuwQAAAAAAABBBZmYuwWZmBkAAABBBZmYuwQAAAAAAABDBZmYuwWZmBkAAABBBZmYuwWZmBkAAABDBZmYuwQAAAAAAABDBmpkxwQAAAAAAABDBmpkxwQAAAAAAABBBZmYuwQAAAAAAABDBmpkxwQAAAAAAABBBZmYuwQAAAAAAABBBmpkxwWZmBkAAABDBZmYuwWZmBkAAABDBZmYuwWZmBkAAABBBmpkxwWZmBkAAABDBZmYuwWZmBkAAABBBmpkxwWZmBkAAABBBmpkxwWZmBkAAABDBmpkxwQAAAAAAABDBZmYuwQAAAAAAABDBmpkxwWZmBkAAABDBZmYuwQAAAAAAABDBZmYuwWZmBkAAABDBmpkxwQAAAAAAABBBmpkxwWZmBkAAABBBZmYuwWZmBkAAABBBmpkxwQAAAAAAABBBZmYuwWZmBkAAABBBZmYuwQAAAAAAABBBZmYuQQAAAACYmZm/ZmYuQQAAAAAAABDBZmYuQWZmBkAAABDBZmYuQQAAAACYmZm/ZmYuQWZmBkAAABDBZmYuQWZmBkCYmZm/mpkxQQAAAAAAABDBmpkxQQAAAACYmZm/mpkxQWZmBkCYmZm/mpkxQQAAAAAAABDBmpkxQWZmBkCYmZm/mpkxQWZmBkAAABDBmpkxQQAAAAAAABDBZmYuQQAAAAAAABDBZmYuQQAAAACYmZm/mpkxQQAAAAAAABDBZmYuQQAAAACYmZm/mpkxQQAAAACYmZm/ZmYuQWZmBkAAABDBmpkxQWZmBkAAABDBmpkxQWZmBkCYmZm/ZmYuQWZmBkAAABDBmpkxQWZmBkCYmZm/ZmYuQWZmBkCYmZm/ZmYuQWZmBkAAABDBZmYuQQAAAAAAABDBmpkxQQAAAAAAABDBZmYuQWZmBkAAABDBmpkxQQAAAAAAABDBmpkxQWZmBkAAABDBZmYuQQAAAACYmZm/ZmYuQWZmBkCYmZm/mpkxQWZmBkCYmZm/ZmYuQQAAAACYmZm/mpkxQWZmBkCYmZm/mpkxQQAAAACYmZm/ZmYuQQAAAAAAABBBZmYuQQAAAACcmZk/ZmYuQWZmBkCcmZk/ZmYuQQAAAAAAABBBZmYuQWZmBkCcmZk/ZmYuQWZmBkAAABBBmpkxQQAAAACcmZk/mpkxQQAAAAAAABBBmpkxQWZmBkAAABBBmpkxQQAAAACcmZk/mpkxQWZmBkAAABBBmpkxQWZmBkCcmZk/mpkxQQAAAACcmZk/ZmYuQQAAAACcmZk/ZmYuQQAAAAAAABBBmpkxQQAAAACcmZk/ZmYuQQAAAAAAABBBmpkxQQAAAAAAABBBZmYuQWZmBkCcmZk/mpkxQWZmBkCcmZk/mpkxQWZmBkAAABBBZmYuQWZmBkCcmZk/mpkxQWZmBkAAABBBZmYuQWZmBkAAABBBZmYuQWZmBkCcmZk/ZmYuQQAAAACcmZk/mpkxQQAAAACcmZk/ZmYuQWZmBkCcmZk/mpkxQQAAAACcmZk/mpkxQWZmBkCcmZk/ZmYuQQAAAAAAABBBZmYuQWZmBkAAABBBmpkxQWZmBkAAABBBZmYuQQAAAAAAABBBmpkxQWZmBkAAABBBmpkxQQAAAAAAABBBAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA")
+}]
+
+[sub_resource type="Resource" id="Resource_u115s"]
+script = ExtResource("22_f5i5m")
+ammo = ExtResource("20_7neru")
+magazine_size = 30
+damage = 34.0
+max_range = 90.0
+fire_interval = 0.11
+reload_time = 2.2
+recoil_degrees = 1.1
+hip_spread_degrees = 3.0
+aim_fov = 45.0
+automatic = true
+grip_position = Vector3(0, -0.08, 0.09)
+support_position = Vector3(0, -0.03, -0.24)
+sight_height = 0.062
+muzzle_position = Vector3(0, 0.008, -0.6)
+noise_radius = 40.0
+id = &"rifle"
+display_name = "Súng trường"
+description = "Bắn liên thanh, băng 30 viên, dùng đạn 7.62."
+max_stack = 1
+mesh = ExtResource("21_32n36")
+rest_rotation_degrees = Vector3(0, 0, 90)
+kind = 1
+
+[sub_resource type="Resource" id="Resource_opv82"]
+script = ExtResource("22_f5i5m")
+ammo = ExtResource("23_dfsgw")
+magazine_size = 25
+damage = 20.0
+max_range = 50.0
+fire_interval = 0.075
+reload_time = 1.8
+recoil_degrees = 0.8
+hip_spread_degrees = 3.0
+automatic = true
+support_position = Vector3(0, -0.06, -0.12)
+sight_height = 0.047
+muzzle_position = Vector3(0, 0, -0.29)
+id = &"smg"
+display_name = "Tiểu liên"
+description = "Bắn rất nhanh, băng 25 viên, dùng đạn 9mm."
+max_stack = 1
+mesh = ExtResource("24_rf7tb")
+rest_rotation_degrees = Vector3(0, 0, 90)
+kind = 1
+
+[sub_resource type="Resource" id="Resource_ukks7"]
+script = ExtResource("22_f5i5m")
+ammo = ExtResource("23_dfsgw")
+support_position = Vector3(-0.02, -0.09, 0.02)
+id = &"pistol"
+display_name = "Súng lục"
+description = "Bán tự động, băng 12 viên, dùng đạn 9mm."
+max_stack = 1
+mesh = ExtResource("25_bsdmt")
+rest_rotation_degrees = Vector3(0, 0, 90)
+kind = 2
+
+[sub_resource type="Resource" id="Resource_jcudt"]
+script = ExtResource("22_f5i5m")
+ammo = ExtResource("26_vyuye")
+magazine_size = 6
+damage = 16.0
+max_range = 25.0
+fire_interval = 0.8
+reload_time = 2.6
+recoil_degrees = 5.0
+hip_spread_degrees = 4.0
+pellets = 8
+support_position = Vector3(0, -0.04, -0.26)
+sight_height = 0.037
+muzzle_position = Vector3(0, 0.014, -0.56)
+noise_radius = 45.0
+id = &"shotgun"
+display_name = "Súng săn"
+description = "Bắn chùm 8 viên, mạnh ở gần. Dùng đạn 12."
+max_stack = 1
+mesh = ExtResource("27_nwwuo")
+rest_rotation_degrees = Vector3(0, 0, 90)
+kind = 1
+
+[sub_resource type="Resource" id="Resource_iow4t"]
+script = ExtResource("22_f5i5m")
+damage = 75.0
+max_range = 2.2
+fire_interval = 0.95
+recoil_degrees = 0.0
+hip_spread_degrees = 0.0
+aim_fov = 75.0
+is_melee = true
+strike_delay = 0.28
+is_overhead = true
+breaks_brick = true
+grip_position = Vector3(0, -0.01, 0.1)
+support_position = Vector3(0, -0.01, -0.08)
+noise_radius = 0.0
+id = &"axe"
+display_name = "Rìu cứu hỏa"
+description = "Bổ chậm nhưng mạnh. Phá được vách và cả tường gạch (lâu)."
+max_stack = 1
+mesh = ExtResource("28_humlt")
+rest_rotation_degrees = Vector3(0, 0, 90)
+kind = 3
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8e68r"]
+size = Vector3(0.24, 8.2, 0.24)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dmtlb"]
+size = Vector3(0.24, 8.2, 0.24)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hoihx"]
+size = Vector3(0.16, 5.2, 0.16)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6s3j2"]
+size = Vector3(0.24, 0.6, 0.24)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_coved"]
+size = Vector3(0.5, 0.95, 0.5)
+
+[node name="Chunk_0_2" type="Node3D" unique_id=723580993]
+
+[node name="MilitaryCrate6" parent="." unique_id=740930549 instance=ExtResource("1_8t30y")]
+transform = Transform3D(0.99026805, 0, 0.1391731, 0, 1, 0, -0.1391731, 0, 0.99026805, -1.6, 0, 61.4)
+table = ExtResource("2_0cxbb")
+
+[node name="GunRack" parent="." unique_id=1543325352 instance=ExtResource("3_t5q18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0, 59.8)
+table = ExtResource("4_4j6hu")
+
+[node name="Box3" parent="." unique_id=562593282 instance=ExtResource("5_8fbb2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.4, 0, 60.4)
+table = ExtResource("6_it2si")
+
+[node name="MedicalCabinet3" parent="." unique_id=1876440121 instance=ExtResource("7_m4r2o")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -9.8, 0, 74)
+table = ExtResource("8_masbf")
+
+[node name="Car2" parent="." unique_id=1000582479 instance=ExtResource("9_6nljj")]
+transform = Transform3D(0.20791166, 0, 0.9781476, 0, 1, 0, -0.9781476, 0, 0.20791166, 7.8, 0, 74.6)
+table = ExtResource("10_08abo")
+
+[node name="Props23" type="Node3D" parent="." unique_id=639840040]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 68)
+
+[node name="Mesh" type="MeshInstance3D" parent="Props23" unique_id=1347350260]
+mesh = ExtResource("11_p4bu0")
+
+[node name="Body" type="StaticBody3D" parent="Props23" unique_id=635578496 groups=["nav_source"]]
+
+[node name="Shape" type="CollisionShape3D" parent="Props23/Body" unique_id=1097466810]
+transform = Transform3D(0.7431448, -0.6691306, 0, 0.6691306, 0.7431448, 0, 0, 0, 1, -7.45, 1.15, -5)
+shape = SubResource("BoxShape3D_uuajs")
+
+[node name="Shape2" type="CollisionShape3D" parent="Props23/Body" unique_id=20126202]
+transform = Transform3D(0.7431448, 0.6691306, 0, -0.6691306, 0.7431448, 0, 0, 0, 1, -5.55, 1.15, -5)
+shape = SubResource("BoxShape3D_cilbm")
+
+[node name="Shape3" type="CollisionShape3D" parent="Props23/Body" unique_id=1568964523]
+transform = Transform3D(0.7431448, -0.6691306, 0, 0.6691306, 0.7431448, 0, 0, 0, 1, 5.05, 1.15, -5)
+shape = SubResource("BoxShape3D_pswjo")
+
+[node name="Shape4" type="CollisionShape3D" parent="Props23/Body" unique_id=212480143]
+transform = Transform3D(0.7431448, 0.6691306, 0, -0.6691306, 0.7431448, 0, 0, 0, 1, 6.95, 1.15, -5)
+shape = SubResource("BoxShape3D_b38dw")
+
+[node name="Shape5" type="CollisionShape3D" parent="Props23/Body" unique_id=1574834526]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0.55, 1)
+shape = SubResource("BoxShape3D_4oyef")
+
+[node name="Shape6" type="CollisionShape3D" parent="Props23/Body" unique_id=1259857641]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.55, 4)
+shape = SubResource("BoxShape3D_dtl7p")
+
+[node name="Shape7" type="CollisionShape3D" parent="Props23/Body" unique_id=985803572]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.6, 3.25, 12.6)
+shape = SubResource("BoxShape3D_tub33")
+
+[node name="Shape8" type="CollisionShape3D" parent="Props23/Body" unique_id=389623798]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.6, 3.25, 12.6)
+shape = SubResource("BoxShape3D_cyime")
+
+[node name="Walls" type="StaticBody3D" parent="Props23" unique_id=1984879702 groups=["nav_source"]]
+script = ExtResource("12_m1n0k")
+data = ExtResource("13_kjoi0")
+
+[node name="Mesh" type="MeshInstance3D" parent="Props23/Walls" unique_id=36534946]
+mesh = SubResource("ArrayMesh_rwuon")
+
+[node name="Damageable" type="Node" parent="Props23/Walls" unique_id=389040774]
+script = ExtResource("15_7p36l")
+shows_hit_marker = false
+
+[node name="Car15" parent="." unique_id=59014440 instance=ExtResource("16_yk0yh")]
+transform = Transform3D(0.8671548, 0, -0.49803877, 0, 1, 0, 0.49803877, 0, 0.8671548, -15.285834, 0, 66.13761)
+table = ExtResource("17_0fr0d")
+
+[node name="Car22" parent="." unique_id=1701688523 instance=ExtResource("18_vaap7")]
+transform = Transform3D(0.9748373, 0, 0.22291753, 0, 1, 0, -0.22291753, 0, 0.9748373, 16.394438, 0, 68.35383)
+table = ExtResource("17_0fr0d")
+
+[node name="Car30" parent="." unique_id=1996375123 instance=ExtResource("16_yk0yh")]
+transform = Transform3D(-0.0347005, 0, 0.99939775, 0, 1, 0, -0.99939775, 0, -0.0347005, -5.562934, 0, 82.85145)
+table = ExtResource("17_0fr0d")
+
+[node name="Raider5" parent="." unique_id=1761027131 instance=ExtResource("19_7sh0n")]
+transform = Transform3D(-0.9817709, 0, -0.19006817, 0, 1, 0, 0.19006817, 0, -0.9817709, -2, 0.05, 70)
+weapon = SubResource("Resource_u115s")
+ammo_dropped = 24
+shirt_color = Color(0.36, 0.22, 0.18, 1)
+walk_speed = 1.3
+run_speed = 3.4
+patrol_radius = 4.0
+preferred_distance = 10.0
+accuracy = 0.6
+damage_scale = 0.4
+reaction_seconds = 0.8
+melee_damage = 20.0
+
+[node name="Raider6" parent="." unique_id=1638307845 instance=ExtResource("19_7sh0n")]
+transform = Transform3D(-0.4001242, 0, 0.91646093, 0, 1, 0, -0.91646093, 0, -0.4001242, 2.5, 0.05, 69)
+weapon = SubResource("Resource_opv82")
+ammo_dropped = 25
+shirt_color = Color(0.32, 0.27, 0.2, 1)
+walk_speed = 1.3
+run_speed = 3.4
+patrol_radius = 4.0
+preferred_distance = 10.0
+accuracy = 0.6
+damage_scale = 0.4
+reaction_seconds = 0.8
+melee_damage = 20.0
+
+[node name="Raider7" parent="." unique_id=279943574 instance=ExtResource("19_7sh0n")]
+transform = Transform3D(0.46054882, 0, -0.8876344, 0, 1, 0, 0.8876344, 0, 0.46054882, 0, 0.05, 74)
+weapon = SubResource("Resource_ukks7")
+ammo_dropped = 14
+shirt_color = Color(0.26, 0.3, 0.22, 1)
+walk_speed = 1.3
+run_speed = 3.4
+patrol_radius = 3.0
+preferred_distance = 10.0
+accuracy = 0.6
+damage_scale = 0.4
+reaction_seconds = 0.8
+melee_damage = 20.0
+
+[node name="Raider8" parent="." unique_id=2072643114 instance=ExtResource("19_7sh0n")]
+transform = Transform3D(-0.98200816, 0, -0.18883844, 0, 1, 0, 0.18883844, 0, -0.98200816, -7, 0.05, 73)
+weapon = SubResource("Resource_jcudt")
+ammo_dropped = 8
+shirt_color = Color(0.36, 0.22, 0.18, 1)
+walk_speed = 1.3
+run_speed = 3.4
+patrol_radius = 3.0
+preferred_distance = 10.0
+accuracy = 0.6
+damage_scale = 0.4
+reaction_seconds = 0.8
+melee_damage = 20.0
+
+[node name="Raider9" parent="." unique_id=451749829 instance=ExtResource("19_7sh0n")]
+transform = Transform3D(0.4650941, 0, 0.88526124, 0, 1, 0, -0.88526124, 0, 0.4650941, 3, 0.05, 64)
+weapon = SubResource("Resource_iow4t")
+ammo_dropped = 0
+shirt_color = Color(0.32, 0.27, 0.2, 1)
+walk_speed = 1.3
+run_speed = 3.4
+patrol_radius = 3.0
+preferred_distance = 10.0
+accuracy = 0.6
+damage_scale = 0.4
+reaction_seconds = 0.8
+melee_damage = 20.0
+
+[node name="Decor" type="Node3D" parent="." unique_id=529884076]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 68)
+
+[node name="Mesh" type="MeshInstance3D" parent="Decor" unique_id=1913395685]
+mesh = ExtResource("29_qgipn")
+
+[node name="Body" type="StaticBody3D" parent="Decor" unique_id=95963130 groups=["nav_source"]]
+
+[node name="Shape" type="CollisionShape3D" parent="Decor/Body" unique_id=1323045256]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 4.1, -12.700001)
+shape = SubResource("BoxShape3D_8e68r")
+
+[node name="Shape2" type="CollisionShape3D" parent="Decor/Body" unique_id=1165049155]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 4.1, -12.700001)
+shape = SubResource("BoxShape3D_dmtlb")
+
+[node name="Shape3" type="CollisionShape3D" parent="Decor/Body" unique_id=7073125]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.7, 2.6, -12.200001)
+shape = SubResource("BoxShape3D_hoihx")
+
+[node name="Shape4" type="CollisionShape3D" parent="Decor/Body" unique_id=64252325]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.6, 0.3, -2.3358383)
+shape = SubResource("BoxShape3D_6s3j2")
+
+[node name="Shape5" type="CollisionShape3D" parent="Decor/Body" unique_id=1152835477]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.6, 0.475, 3.8626099)
+shape = SubResource("BoxShape3D_coved")
+
+[node name="Grass" type="MeshInstance3D" parent="." unique_id=2095651690]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 68)
+cast_shadow = 0
+visibility_range_end = 62.0
+mesh = ExtResource("30_lwhw7")
+
+[node name="Navigation" type="NavigationRegion3D" parent="." unique_id=1477301834]
+navigation_mesh = ExtResource("31_lg3ix")

@@ -21,6 +21,10 @@ const STRIKE_SECONDS := 0.3
 const GRAB_DISTANCE := 0.85
 const SHOVE_SPEED := 4.5
 const SHOVE_SECONDS := 1.3
+## Đường vòng dài hơn đường thẳng chừng này thì con biết phá tường sẽ đập xuyên qua.
+const DETOUR_RATIO := 2.0
+const DETOUR_EXTRA := 4.0
+const SMASH_LOOKAHEAD := 12.0
 
 @export var max_health := 100.0
 @export var wander_speed := 0.8
@@ -56,6 +60,8 @@ const SHOVE_SECONDS := 1.3
 @export_group("Tấn công")
 @export var player_damage := 12.0
 @export var obstacle_damage := 20.0
+## Sức phá tường, kể cả gạch. 0 = không biết phá tường.
+@export var wall_damage := 0.0
 @export var attack_range := 1.2
 @export var attack_windup := 0.45
 @export var attack_cooldown := 0.8
@@ -76,6 +82,8 @@ var _wait_left := 0.0
 var _windup_left := 0.0
 var _cooldown_left := 0.0
 var _attack_target: Node3D
+var _attack_point := Vector3.ZERO
+var _is_smashing := false
 var _walk_phase := 0.0
 var _model_rest: Vector3
 var _model_rest_pitch := 0.0
@@ -114,7 +122,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if state == State.DEAD:
 		return
-	if not is_instance_valid(_target):
+	if not is_instance_valid(_target) or not _target.is_inside_tree():
 		_target = null
 	if _is_grabbing or _shoved_left > 0.0:
 		_struggle(delta)
@@ -130,7 +138,8 @@ func _physics_process(delta: float) -> void:
 	if _windup_left > 0.0:
 		_windup_left -= delta
 		if is_instance_valid(_attack_target):
-			_turn_toward(_attack_target.global_position - global_position, delta)
+			var aim := _attack_point if _attack_target is BreakableWalls else _attack_target.global_position
+			_turn_toward(aim - global_position, delta)
 		if _windup_left <= 0.0:
 			_land_attack()
 	elif state == State.CHASE and _can_reach(_target, attack_range):
@@ -183,7 +192,8 @@ func shove_away(from: Vector3) -> void:
 
 ## Gọi qua group "zombies" khi có tiếng động.
 func hear_noise(origin: Vector3, radius: float) -> void:
-	if state in [State.WANDER, State.SEARCH] and global_position.distance_to(origin) <= radius:
+	# Đang đập tường thì tiếng ồn là do chính nó.
+	if not _is_smashing and state in [State.WANDER, State.SEARCH] and global_position.distance_to(origin) <= radius:
 		_investigate(origin)
 
 
@@ -281,6 +291,10 @@ func _go_to(point: Vector3) -> void:
 func _next_direction(delta: float) -> Vector3:
 	if NavigationServer3D.map_get_iteration_id(_agent.get_navigation_map()) == 0:
 		return Vector3.ZERO
+	var through := _smash_direction() if wall_damage > 0.0 and state != State.WANDER else Vector3.ZERO
+	_is_smashing = through != Vector3.ZERO
+	if _is_smashing:
+		return through
 	if _agent.is_navigation_finished():
 		_wait_left -= delta
 		if _wait_left <= 0.0:
@@ -289,6 +303,34 @@ func _next_direction(delta: float) -> Vector3:
 	var direction := _agent.get_next_path_position() - global_position
 	direction.y = 0.0
 	return direction.normalized()
+
+
+## Hướng thẳng tới đích nếu chỉ có tường phá được chắn giữa và đi vòng quá xa; Vector3.ZERO nếu nên đi vòng.
+func _smash_direction() -> Vector3:
+	var goal := _agent.target_position
+	var straight := goal - global_position
+	if absf(straight.y) > 1.5:
+		return Vector3.ZERO
+	straight.y = 0.0
+	var distance := straight.length()
+	if distance < 1.0 or distance > SMASH_LOOKAHEAD:
+		return Vector3.ZERO
+	var path := _agent.get_current_navigation_path()
+	var length := 0.0
+	var from := global_position
+	for i in range(_agent.get_current_navigation_path_index(), path.size()):
+		length += from.distance_to(path[i])
+		from = path[i]
+	var is_reachable := not path.is_empty() and path[-1].distance_to(goal) < 1.0
+	if is_reachable and length < distance * DETOUR_RATIO + DETOUR_EXTRA:
+		return Vector3.ZERO
+	var eye := global_position + Vector3.UP * chest_height
+	var hit := get_world_3d().direct_space_state.intersect_ray(
+			PhysicsRayQueryParameters3D.create(eye, eye + straight, WORLD_MASK))
+	# Đã đập thủng thì tia không trúng gì nữa: cứ đi thẳng qua lỗ.
+	if hit and not hit.collider is BreakableWalls:
+		return Vector3.ZERO
+	return straight / distance
 
 
 func _pick_wander_point() -> void:
@@ -327,6 +369,11 @@ func _attack_blocking_obstacle(direction: Vector3) -> void:
 		var body := hit.get_collider() as Node3D
 		if body is Zombie or hit.get_normal().dot(direction) > -0.6:
 			continue
+		if body is BreakableWalls:
+			# Đâm thẳng vào tường nghĩa là đường đi tưởng ở đó không có gì; sượt qua thì bỏ qua.
+			if not _is_smashing and (wall_damage <= 0.0 or hit.get_normal().dot(direction) > -0.9):
+				continue
+			_attack_point = (body as BreakableWalls).best_target(hit.get_position(), global_position.y)
 		if Damageable.find_on(body):
 			_start_attack(body)
 			return
@@ -360,7 +407,9 @@ func _land_attack() -> void:
 				(_attack_target as Survivor).take_damage(player_damage)
 	else:
 		var damageable := Damageable.find_on(_attack_target)
-		if damageable:
+		if damageable and _attack_target is BreakableWalls:
+			damageable.apply_damage_at(_attack_point, obstacle_damage, self, wall_damage, true)
+		elif damageable:
 			damageable.apply_damage(obstacle_damage, self)
 
 

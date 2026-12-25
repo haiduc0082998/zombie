@@ -235,8 +235,9 @@ func _shoot_ray() -> void:
 		_add_bullet_hole(hit.collider, hit.position)
 	var damageable := Damageable.find_on(hit.collider)
 	if damageable:
-		damageable.apply_damage_at(hit.position, equipped.damage, _shooter)
-		hit_target.emit()
+		damageable.apply_damage_at(hit.position, equipped.damage, _shooter, equipped.wall_damage, equipped.breaks_brick)
+		if damageable.shows_hit_marker:
+			hit_target.emit()
 
 
 func _add_bullet_hole(body: Node3D, point: Vector3) -> void:

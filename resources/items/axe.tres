@@ -7,7 +7,7 @@
 script = ExtResource("1")
 id = &"axe"
 display_name = "Rìu cứu hỏa"
-description = "Bổ chậm nhưng mạnh, không gây tiếng động."
+description = "Bổ chậm nhưng mạnh. Phá được vách và cả tường gạch (lâu)."
 max_stack = 1
 mesh = ExtResource("2")
 kind = 3
@@ -16,6 +16,7 @@ is_melee = true
 strike_delay = 0.28
 is_overhead = true
 damage = 75.0
+breaks_brick = true
 max_range = 2.2
 fire_interval = 0.95
 recoil_degrees = 0.0

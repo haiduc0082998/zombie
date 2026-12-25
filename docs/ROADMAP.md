@@ -52,6 +52,12 @@ Làm lần lượt. Xong và chơi thử ổn một giai đoạn mới sang giai
 - [x] Căn hộ khởi đầu rộng gấp đôi, có sẵn balo, áo dài tay và túi đeo chéo; thêm ô trang bị áo và túi đeo chéo
 - [x] Phe cướp (The Raiders): trại riêng, tiệm súng, ngân hàng; chết thì rơi vũ khí
 - [x] Cao ốc, công viên, ngân hàng, tiệm súng, tạp hóa
+- [x] Chia thế giới thành ô 34 x 34 m, chỉ giữ ô quanh người chơi; ô cất đi vẫn nhớ mọi thay đổi (chưa lưu ra đĩa)
+- [x] Phá tường từng mảng, búa tạ, brute đập tường, đường đi tính lại qua lỗ mới
+- [x] Dấu vết chiến tranh: xe tăng, xe buýt, hố bom, nửa máy bay rơi, zombie lính
+- [x] Dây điện, đèn giao thông, cây cỏ, biển quảng cáo, tháp đồng hồ, tháp phát sóng; chỉnh ánh sáng
+- [x] 6 súng mới, tối đa 28 zombie quanh người chơi
+- [ ] Mở rộng bản đồ ra 510 x 510 m: rừng và nông trại trước, rồi 6 vùng còn lại
 - [ ] Các phe còn lại, nhiệm vụ
 - [ ] Sự kiện, thời tiết
 

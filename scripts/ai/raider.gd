@@ -83,7 +83,7 @@ func _physics_process(delta: float) -> void:
 	if (state == State.PATROL and is_instance_valid(_player)
 			and global_position.distance_to(_player.global_position) > SLEEP_DISTANCE):
 		return
-	if not is_instance_valid(_target):
+	if not is_instance_valid(_target) or not _target.is_inside_tree():
 		_target = null
 	_perception_left -= delta
 	if _perception_left <= 0.0:

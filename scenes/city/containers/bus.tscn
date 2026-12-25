@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/loot/loot_container.gd" id="1_bn7ik"]
+[ext_resource type="ArrayMesh" path="res://assets/city/bus.res" id="2_3bmqj"]
+[ext_resource type="Script" path="res://scripts/world/interactable.gd" id="3_gtn0t"]
+[ext_resource type="Script" path="res://scripts/inventory/inventory.gd" id="4_qs8cg"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3gh6w"]
+size = Vector3(2.5, 2.7, 9)
+
+[node name="Bus" type="StaticBody3D" unique_id=1320368175 groups=["nav_source"]]
+script = ExtResource("1_bn7ik")
+display_name = "xe buýt"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=529625360]
+visibility_range_end = 80.0
+mesh = ExtResource("2_3bmqj")
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=341327060]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0)
+shape = SubResource("BoxShape3D_3gh6w")
+
+[node name="Interactable" type="Node" parent="." unique_id=107699672]
+script = ExtResource("3_gtn0t")
+
+[node name="Inventory" type="Node" parent="." unique_id=355994982]
+script = ExtResource("4_qs8cg")
+capacity = 18

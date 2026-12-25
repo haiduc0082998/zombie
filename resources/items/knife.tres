@@ -14,6 +14,7 @@ kind = 3
 rest_rotation_degrees = Vector3(0, 0, 90)
 is_melee = true
 damage = 40.0
+wall_damage = 8.0
 max_range = 1.9
 fire_interval = 0.5
 recoil_degrees = 0.0

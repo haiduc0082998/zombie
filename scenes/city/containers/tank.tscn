@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/loot/loot_container.gd" id="1_yxooi"]
+[ext_resource type="ArrayMesh" path="res://assets/city/tank.res" id="2_f72ll"]
+[ext_resource type="Script" path="res://scripts/world/interactable.gd" id="3_h6d4w"]
+[ext_resource type="Script" path="res://scripts/inventory/inventory.gd" id="4_3wn3b"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_r6ero"]
+size = Vector3(3.6, 1.12, 6.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_nvcq3"]
+size = Vector3(2.2, 1, 2.7)
+
+[node name="Tank" type="StaticBody3D" unique_id=1030826793 groups=["nav_source"]]
+script = ExtResource("1_yxooi")
+display_name = "xe tăng"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1770695178]
+visibility_range_end = 80.0
+mesh = ExtResource("2_f72ll")
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=558893078]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, 0)
+shape = SubResource("BoxShape3D_r6ero")
+
+[node name="Shape2" type="CollisionShape3D" parent="." unique_id=1574815947]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 1.6, 0.4)
+shape = SubResource("BoxShape3D_nvcq3")
+
+[node name="Interactable" type="Node" parent="." unique_id=1621173145]
+script = ExtResource("3_h6d4w")
+
+[node name="Inventory" type="Node" parent="." unique_id=1482729962]
+script = ExtResource("4_3wn3b")
+capacity = 18

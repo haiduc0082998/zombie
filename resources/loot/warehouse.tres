@@ -9,6 +9,7 @@
 [ext_resource type="Resource" path="res://resources/items/boots.tres" id="boots"]
 [ext_resource type="Resource" path="res://resources/items/backpack.tres" id="backpack"]
 [ext_resource type="Resource" path="res://resources/items/axe.tres" id="axe"]
+[ext_resource type="Resource" path="res://resources/items/sledgehammer.tres" id="sledgehammer"]
 [ext_resource type="Resource" path="res://resources/items/shotgun.tres" id="shotgun"]
 
 [sub_resource type="Resource" id="r_wood"]
@@ -67,9 +68,16 @@ weight = 0.4
 min_count = 1
 max_count = 1
 
+[sub_resource type="Resource" id="r_sledgehammer"]
+script = ExtResource("e")
+item = ExtResource("sledgehammer")
+weight = 1.2
+min_count = 1
+max_count = 1
+
 [resource]
 script = ExtResource("t")
-entries = Array[ExtResource("e")]([SubResource("r_wood"), SubResource("r_scrap"), SubResource("r_gas_can"), SubResource("r_canned_food"), SubResource("r_boots"), SubResource("r_backpack"), SubResource("r_axe"), SubResource("r_shotgun")])
+entries = Array[ExtResource("e")]([SubResource("r_wood"), SubResource("r_scrap"), SubResource("r_gas_can"), SubResource("r_canned_food"), SubResource("r_boots"), SubResource("r_backpack"), SubResource("r_axe"), SubResource("r_sledgehammer"), SubResource("r_shotgun")])
 min_rolls = 1
 max_rolls = 3
 empty_chance = 0.15

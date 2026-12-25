@@ -24,6 +24,10 @@ extends ItemData
 @export var is_overhead := false
 ## Số viên mỗi phát, súng săn bắn chùm nhiều viên.
 @export var pellets := 1
+## Sức phá tường mỗi phát; âm = bằng `damage`.
+@export var wall_damage := -1.0
+## Đập được tường gạch.
+@export var breaks_brick := false
 @export var grip_position := Vector3(0.0, -0.08, 0.04)
 ## Vị trí tay trái; Vector3.ZERO = chỉ cầm một tay.
 @export var support_position := Vector3.ZERO

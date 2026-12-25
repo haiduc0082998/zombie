@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/zombies/zombie.tscn" id="1"]
+[ext_resource type="Resource" path="res://resources/items/ammo_762.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/inventory/item_data.gd" id="3"]
+
+[sub_resource type="StandardMaterial3D" id="olive"]
+albedo_color = Color(0.24, 0.28, 0.17, 1)
+
+[sub_resource type="StandardMaterial3D" id="dark"]
+albedo_color = Color(0.14, 0.16, 0.11, 1)
+
+[sub_resource type="BoxMesh" id="helmet"]
+material = SubResource("olive")
+size = Vector3(0.33, 0.15, 0.36)
+
+[sub_resource type="BoxMesh" id="rim"]
+material = SubResource("dark")
+size = Vector3(0.37, 0.03, 0.4)
+
+[sub_resource type="BoxMesh" id="vest"]
+material = SubResource("dark")
+size = Vector3(0.5, 0.42, 0.34)
+
+[sub_resource type="BoxMesh" id="pouches"]
+material = SubResource("olive")
+size = Vector3(0.38, 0.13, 0.08)
+
+[sub_resource type="BoxMesh" id="pack"]
+material = SubResource("olive")
+size = Vector3(0.36, 0.4, 0.18)
+
+[node name="SoldierZombie" instance=ExtResource("1")]
+max_health = 170.0
+chase_speed = 3.2
+player_damage = 16.0
+sight_range = 17.0
+shirt_color = Color(0.3, 0.33, 0.21, 1)
+pants_color = Color(0.25, 0.27, 0.18, 1)
+drops = Array[ExtResource("3")]([ExtResource("2")])
+drop_counts = PackedInt32Array(9)
+
+[node name="Damageable" parent="."]
+head_multiplier = 2.0
+
+[node name="Helmet" type="MeshInstance3D" parent="Model"]
+position = Vector3(0, 1.8, 0)
+mesh = SubResource("helmet")
+
+[node name="Rim" type="MeshInstance3D" parent="Model"]
+position = Vector3(0, 1.73, -0.01)
+cast_shadow = 0
+mesh = SubResource("rim")
+
+[node name="Vest" type="MeshInstance3D" parent="Model"]
+position = Vector3(0, 1.2, 0)
+cast_shadow = 0
+mesh = SubResource("vest")
+
+[node name="Pouches" type="MeshInstance3D" parent="Model"]
+position = Vector3(0, 1.05, -0.19)
+cast_shadow = 0
+mesh = SubResource("pouches")
+
+[node name="Pack" type="MeshInstance3D" parent="Model"]
+position = Vector3(0, 1.22, 0.24)
+cast_shadow = 0
+mesh = SubResource("pack")

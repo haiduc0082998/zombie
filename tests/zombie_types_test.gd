@@ -5,11 +5,12 @@ extends "res://tests/test_case.gd"
 func _run() -> void:
 	await _test_types()
 	await _test_gear()
+	await _test_guns()
 
 
 func _test_types() -> void:
 	var times: Dictionary[String, int] = {}
-	for type: String in ["zombie", "runner", "brute", "screamer", "crawler"]:
+	for type: String in ["zombie", "runner", "brute", "screamer", "crawler", "soldier_zombie"]:
 		_player.position = Vector3(8, 0, -4)
 		_player.stats.health = 100.0
 		var zombie := await _spawn(type, Vector3(8, 0, -12))
@@ -38,6 +39,24 @@ func _test_types() -> void:
 	_check("brute chịu được nhiều đạn", brute.state != Zombie.State.DEAD)
 	damageable.apply_damage_at(brute.global_position + Vector3.UP * 2.0, 120.0, _player)
 	_check("bắn đầu hạ được brute", brute.state == Zombie.State.DEAD)
+
+
+func _test_guns() -> void:
+	var wall: Array[String] = []
+	for id: String in ["revolver", "machine_pistol", "carbine", "sniper_rifle", "machine_gun", "auto_shotgun"]:
+		var gun := _item(id) as WeaponData
+		var slot := _player.equipment.slot_for(gun) as Equipment.Slot
+		_player.weapon.holster()
+		_player.equipment.put(slot, gun)
+		_player.weapon.toggle(gun)
+		_player.inventory.add(gun.ammo, 5)
+		_player.weapon.start_reload()
+		await _frames(ceili(gun.reload_time * 60.0) + 5)
+		var loaded := gun.rounds_loaded
+		if loaded != mini(5, gun.magazine_size) or not _player.weapon.try_fire() or gun.rounds_loaded != loaded - 1:
+			wall.append(id)
+		_player.inventory.take(gun.ammo, 99)
+	_check("6 súng mới đều nạp và bắn được, lỗi: %s" % [wall], wall.is_empty())
 
 
 func _test_gear() -> void:

@@ -11,6 +11,10 @@
 [ext_resource type="Resource" path="res://resources/items/smg.tres" id="smg"]
 [ext_resource type="Resource" path="res://resources/items/ammo_9mm.tres" id="ammo_9mm"]
 [ext_resource type="Resource" path="res://resources/items/shotgun.tres" id="shotgun"]
+[ext_resource type="Resource" path="res://resources/items/carbine.tres" id="carbine"]
+[ext_resource type="Resource" path="res://resources/items/sniper_rifle.tres" id="sniper_rifle"]
+[ext_resource type="Resource" path="res://resources/items/machine_gun.tres" id="machine_gun"]
+[ext_resource type="Resource" path="res://resources/items/auto_shotgun.tres" id="auto_shotgun"]
 
 [sub_resource type="Resource" id="r_ammo_762"]
 script = ExtResource("e")
@@ -75,9 +79,37 @@ weight = 1.5
 min_count = 1
 max_count = 1
 
+[sub_resource type="Resource" id="r_carbine"]
+script = ExtResource("e")
+item = ExtResource("carbine")
+weight = 2
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_sniper_rifle"]
+script = ExtResource("e")
+item = ExtResource("sniper_rifle")
+weight = 1.2
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_machine_gun"]
+script = ExtResource("e")
+item = ExtResource("machine_gun")
+weight = 1.2
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_auto_shotgun"]
+script = ExtResource("e")
+item = ExtResource("auto_shotgun")
+weight = 1
+min_count = 1
+max_count = 1
+
 [resource]
 script = ExtResource("t")
-entries = Array[ExtResource("e")]([SubResource("r_ammo_762"), SubResource("r_rifle"), SubResource("r_armor"), SubResource("r_helmet"), SubResource("r_tactical_rig"), SubResource("r_medkit"), SubResource("r_smg"), SubResource("r_ammo_9mm"), SubResource("r_shotgun")])
+entries = Array[ExtResource("e")]([SubResource("r_ammo_762"), SubResource("r_rifle"), SubResource("r_armor"), SubResource("r_helmet"), SubResource("r_tactical_rig"), SubResource("r_medkit"), SubResource("r_smg"), SubResource("r_ammo_9mm"), SubResource("r_shotgun"), SubResource("r_carbine"), SubResource("r_sniper_rifle"), SubResource("r_machine_gun"), SubResource("r_auto_shotgun")])
 min_rolls = 2
 max_rolls = 4
 empty_chance = 0

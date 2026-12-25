@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/weapon_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/machine_pistol_mesh.tres" id="2"]
+[ext_resource type="Resource" path="res://resources/items/ammo_9mm.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"machine_pistol"
+display_name = "Tiểu liên mini"
+description = "Bắn cực nhanh nhưng tản, băng 32 viên. Dùng đạn 9mm."
+max_stack = 1
+mesh = ExtResource("2")
+kind = 2
+rest_rotation_degrees = Vector3(0, 0, 90)
+ammo = ExtResource("3")
+magazine_size = 32
+damage = 17.0
+max_range = 40.0
+fire_interval = 0.055
+reload_time = 1.7
+recoil_degrees = 0.9
+hip_spread_degrees = 4.2
+automatic = true
+sight_height = 0.046
+muzzle_position = Vector3(0, 0.004, -0.2)
+noise_radius = 28.0
+support_position = Vector3(-0.02, -0.09, 0.02)

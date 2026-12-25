@@ -12,6 +12,7 @@ wander_speed = 0.7
 chase_speed = 2.3
 player_damage = 30.0
 obstacle_damage = 60.0
+wall_damage = 180.0
 attack_range = 1.5
 attack_windup = 0.7
 attack_cooldown = 1.1

@@ -27,7 +27,11 @@ Khi mở rương: chuột trái chuyển cả ô giữa túi và kho, chuột ph
 
 ## Cách chơi
 
-Bắt đầu với một con dao trong căn hộ rộng ở tầng 4; trên bàn có balo (20 ô), áo dài tay và túi đeo chéo (4 ô). Ngoài hành lang có một cảnh sát zombie: hạ nó để lấy súng lục, hoặc trèo cửa sổ ra ban công rồi buông xuống từng tầng. Lục nhà, tủ, xe hỏng để tìm đồ; thùng quân sự ở góc tây nam thành phố có súng tốt nhất nhưng đông zombie. Kẻ cướp (đeo khăn đỏ) giữ tiệm súng, ngân hàng và một trại ở phía nam; hạ họ thì lấy được vũ khí họ cầm. Xây giường và rương kho, rồi tìm 5 người sống sót (chấm xanh dương trên bản đồ) để lập căn cứ.
+Bắt đầu với một con dao trong căn hộ rộng ở tầng 4; trên bàn có balo (20 ô), áo dài tay và túi đeo chéo (4 ô). Ngoài hành lang có một cảnh sát zombie: hạ nó để lấy súng lục, hoặc trèo cửa sổ ra ban công rồi buông xuống từng tầng. Lục nhà, tủ, xe hỏng để tìm đồ; thùng quân sự ở góc tây nam, xác xe tăng và nửa chiếc máy bay rơi có súng tốt nhất nhưng zombie lính canh dày. Tháp đồng hồ (giữa thành phố) và tháp phát sóng (đông nam) giúp định hướng.
+
+Tường phá được từng mảng: vách trong nhà dùng dao (rất lâu), rìu hoặc súng; tường gạch ngoài cần rìu hoặc búa tạ. Tiếng đập gọi zombie tới, và con to (brute) cũng biết đập tường.
+
+Trong thành phố còn có: kẻ cướp (đeo khăn đỏ) giữ tiệm súng, ngân hàng và một trại ở phía nam; hạ họ thì lấy được vũ khí họ cầm. Xây giường và rương kho, rồi tìm 5 người sống sót (chấm xanh dương trên bản đồ) để lập căn cứ.
 
 Muốn thử nhanh từng hệ thống: mở `scenes/world/test_room.tscn` và nhấn F6.
 
@@ -41,6 +45,8 @@ godot --headless --fixed-fps 60 --path . --script res://tests/melee_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/grapple_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/climb_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/raider_test.gd
+godot --headless --fixed-fps 60 --path . --script res://tests/wall_test.gd
+godot --headless --fixed-fps 60 --path . --script res://tests/chunk_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/weapon_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/zombie_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/equipment_test.gd

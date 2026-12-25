@@ -11,11 +11,14 @@ func _scene_path() -> String:
 
 
 func _run() -> void:
+	# Các kiểm tra dưới đây xét cả thành phố nên mở hết mọi ô; chunk_test lo phần tải và cất ô.
+	(_room.get_node("Chunks") as ChunkStreamer).load_everything()
 	_map = _player.get_world_3d().navigation_map
-	var waited := 0
-	while _path(START, START + Vector3(4, 0, 4)).is_empty() and waited < 300:
+	# Máy chủ đường đi nối các ô ở luồng phụ, theo giờ thật chứ không theo khung hình.
+	var gate := Time.get_ticks_msec() + 20000
+	while not _is_connected() and Time.get_ticks_msec() < gate:
 		await physics_frame
-		waited += 1
+		OS.delay_msec(5)
 	await _test_start()
 	_test_jammed_doors()
 	_test_places()
@@ -37,13 +40,13 @@ func _test_start() -> void:
 	_check("chỉ có balo, áo và túi nằm sẵn, đều trong căn hộ", pickups.size() == 3
 			and pickups.all(func(pickup: Node3D) -> bool: return pickup.global_position.distance_to(_player.global_position) < 4.0))
 
-	var tower: Vector3 = _room.get_node("HomeTower").global_position
+	var tower: Vector3 = _find("HomeTower").global_position
 	var query := PhysicsRayQueryParameters3D.create(tower + Vector3(-7.0, 11.4, 3.2), tower + Vector3(7.0, 11.4, 3.2), 1)
 	_check("căn hộ rộng suốt 14 m", _player.get_world_3d().direct_space_state.intersect_ray(query).is_empty())
 
 	var start := _player.transform
 	for id: String in ["Backpack", "LongSleeveShirt", "SlingBag"]:
-		var pickup: Node3D = _room.get_node(id)
+		var pickup: Node3D = _find(id)
 		_player.global_position = Vector3(pickup.global_position.x, tower.y + 9.65, tower.z + 2.7)
 		await _look_at((pickup.get_node("Collision") as Node3D).global_position)
 		await _press_key(KEY_E)
@@ -58,14 +61,14 @@ func _test_start() -> void:
 
 
 func _test_places() -> void:
-	var police: Node3D = _room.get_node("PoliceZombie")
+	var police: Node3D = _find("PoliceZombie")
 	_check("bắt đầu trong căn hộ trên cao, cảnh sát zombie ở hành lang cùng tầng", _player.position.y > 9.0
 			and absf(police.global_position.y - _player.global_position.y) < 0.3
 			and police.global_position.distance_to(_player.global_position) < 8.0)
 	var up := _path(START, _player.global_position)
 	_check("có đường cầu thang từ phố lên tận căn hộ", not up.is_empty() and up[-1].distance_to(_player.global_position) < 0.8)
 	var counts: Dictionary[String, int] = {}
-	for child in _room.get_children():
+	for child in _placed():
 		var id := child.scene_file_path.get_file().get_basename().rstrip("_0123456789")
 		counts[id] = counts.get(id, 0) + 1
 	var missing: PackedStringArray = []
@@ -74,12 +77,18 @@ func _test_places() -> void:
 			missing.append(id)
 	_check("đủ các công trình, thiếu: [%s]" % " ".join(missing), missing.is_empty())
 	_check("nhiều cao ốc (%d)" % counts["skyscraper"], counts["skyscraper"] >= 8)
+	for id: String in ["tank", "bus"]:
+		_check("có xác %s" % id, counts.get(id, 0) >= 2)
+	_check("zombie lính canh xác xe tăng, máy bay và chốt quân sự (%d)" % counts.get("soldier_zombie", 0), counts.get("soldier_zombie", 0) >= 10)
+	_check("mỗi ô đều có cỏ và đồ đường phố", (_room.get_node("Chunks") as ChunkStreamer).cells.all(func(cell: Vector2i) -> bool:
+		var chunk := (_room.get_node("Chunks") as ChunkStreamer).chunk_at(cell)
+		return chunk.has_node("Grass") and chunk.has_node("Decor")))
 	_check("phe cướp có mặt (%d người)" % get_nodes_in_group("raiders").size(), get_nodes_in_group("raiders").size() == 10)
 
 
 # Trèo cửa sổ căn hộ ra ban công rồi buông xuống từng tầng tới đất.
 func _test_escape() -> void:
-	var tower: Node3D = _room.get_node("HomeTower")
+	var tower: Node3D = _find("HomeTower")
 	var start := _player.transform
 	_player.global_position = tower.global_position + Vector3(4.4, 9.65, 5.75)
 	_player.rotation.y = PI
@@ -90,7 +99,7 @@ func _test_escape() -> void:
 	Input.action_release("jump")
 	await _frames(80)
 	var height := _player.position.y
-	_check("trèo cửa sổ ra ban công tầng 4 (%.1f)" % height, absf(height - 9.6) < 0.2 and _player.position.z > tower.position.z + 6.6)
+	_check("trèo cửa sổ ra ban công tầng 4 (%.1f)" % height, absf(height - 9.6) < 0.2 and _player.position.z > tower.global_position.z + 6.6)
 	var levels: Array[float] = [height]
 	for angle: float in [PI / 2.0, -PI / 2.0, PI / 2.0]:
 		_player.rotation.y = angle
@@ -115,7 +124,7 @@ func _test_reachability() -> void:
 	var stuck: PackedStringArray = []
 	for container in containers:
 		var best := INF
-		for offset: Vector3 in [Vector3(0, 0, 1.1), Vector3(0, 0, -1.1), Vector3(1.5, 0, 0), Vector3(-1.5, 0, 0)]:
+		for offset: Vector3 in [Vector3(0, 0, 1.1), Vector3(0, 0, -1.1), Vector3(1.5, 0, 0), Vector3(-1.5, 0, 0), Vector3(2.3, 0, 0), Vector3(-2.3, 0, 0)]:
 			var goal: Vector3 = container.global_transform * offset
 			var path := _path(START, goal)
 			if not path.is_empty():
@@ -179,7 +188,7 @@ func _test_spawner() -> void:
 func _test_zombie_enters_house() -> void:
 	# Thả zombie ngoài đường, người chơi nấp trong nhà đóng cửa.
 	var house: Node3D = null
-	for child in _room.get_children():
+	for child in _placed():
 		if child.scene_file_path.contains("house_"):
 			house = child
 			break
@@ -193,6 +202,28 @@ func _test_zombie_enters_house() -> void:
 	zombie.hear_noise(_player.position, 60.0)
 	await _frames(1000)
 	_check("zombie phá cửa vào nhà", house.get_node("Door").is_broken and _player.stats.health < 100.0)
+
+
+## Mọi ô đều đi tới được từ chỗ bắt đầu.
+func _is_connected() -> bool:
+	for cell in (_room.get_node("Chunks") as ChunkStreamer).cells:
+		var corner := Vector3(cell.x * 34 + 14.8, 0.05, cell.y * 34 + 13.5)
+		var path := _path(START, corner)
+		if path.is_empty() or path[-1].distance_to(corner) > 0.8:
+			return false
+	return true
+
+
+func _find(node_name: String) -> Node3D:
+	return _room.find_child(node_name, true, false)
+
+
+## Mọi thứ được đặt trong các ô.
+func _placed() -> Array[Node]:
+	var result: Array[Node] = []
+	for chunk in _room.get_node("Chunks").get_children():
+		result.append_array(chunk.get_children())
+	return result
 
 
 func _containers() -> Array[Node3D]:
