@@ -14,6 +14,7 @@ const ROWS: Array[Array] = [
 	[Equipment.Slot.SIDEARM, Equipment.Slot.MELEE],
 	[Equipment.Slot.HELMET, Equipment.Slot.MASK, Equipment.Slot.ARMOR],
 	[Equipment.Slot.GLOVES, Equipment.Slot.PANTS, Equipment.Slot.BOOTS],
+	[Equipment.Slot.SHIRT, Equipment.Slot.SLING],
 	[Equipment.Slot.RIG, Equipment.Slot.BELT, Equipment.Slot.BACKPACK],
 ]
 const PLACEHOLDERS: Dictionary[Equipment.Slot, String] = {
@@ -30,6 +31,8 @@ const PLACEHOLDERS: Dictionary[Equipment.Slot, String] = {
 	Equipment.Slot.PANTS: "Quần",
 	Equipment.Slot.BOOTS: "Giày",
 	Equipment.Slot.BELT: "Đai lưng",
+	Equipment.Slot.SHIRT: "Áo",
+	Equipment.Slot.SLING: "Túi đeo chéo",
 }
 
 var held: ItemData:

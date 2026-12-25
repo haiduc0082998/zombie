@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="GearData" format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/gear_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/long_sleeve_shirt_mesh.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"long_sleeve_shirt"
+display_name = "Áo dài tay"
+description = "Giảm 5% sát thương."
+max_stack = 1
+mesh = ExtResource("2")
+rest_rotation_degrees = Vector3(0, 0, 90)
+kind = 13
+protection = 0.05

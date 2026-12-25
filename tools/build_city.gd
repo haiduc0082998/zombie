@@ -32,6 +32,8 @@ const ROCK := Color(0.47, 0.37, 0.27)
 const PALM := Color(0.27, 0.38, 0.17)
 const GRASS := Color(0.33, 0.42, 0.2)
 const LEAF := Color(0.26, 0.4, 0.18)
+## Tâm mặt bàn để đồ khởi đầu, tính từ sàn căn hộ tầng 4.
+const HOME_TABLE := Vector3(4.4, 0.75, 1.5)
 const GLASS := Color(0.2, 0.3, 0.38)
 
 var _material: StandardMaterial3D
@@ -533,6 +535,7 @@ func _build_skyscraper(index: int) -> void:
 
 
 ## Tòa nhà khởi đầu: 4 tầng đi lại được, nối bằng cầu thang; ban công so le trước mặt để trèo xuống.
+## Tầng 4 mặt trước là một căn hộ lớn (chỗ bắt đầu), chỉ có một cửa ra hành lang.
 ## Hành lang chạy dọc trục X ở giữa, cầu thang ở góc sau bên phải.
 func _build_home_tower() -> void:
 	var paint := Color(0.7, 0.67, 0.62)
@@ -550,17 +553,22 @@ func _build_home_tower() -> void:
 		kit.wall(Vector2(-7.4, -6.4), Vector2(7.4, -6.4), STOREY, paint, [[2.4, 1.4, 1.0, 2.1], [6.4, 1.4, 1.0, 2.1]])
 		kit.wall(Vector2(-7.4, -6.4), Vector2(-7.4, 6.4), STOREY, paint.darkened(0.06), [[2.7, 1.4, 1.0, 2.1], [10.1, 1.4, 1.0, 2.1]])
 		kit.wall(Vector2(7.4, -6.4), Vector2(7.4, 6.4), STOREY, paint.darkened(0.06), [[10.4, 1.4, 1.0, 2.1]])
-		kit.wall(Vector2(-7.3, 1), Vector2(7.3, 1), STOREY, inside,
-				[[3.6, 2.4, 0.0, 2.4] if level == 0 else [3.3, 1.0, 0.0, 2.1], [9.3, 1.0, 0.0, 2.1]])
-		kit.wall(Vector2(0, 1), Vector2(0, 6.3), STOREY, inside)
+		var is_home := level == 3
+		var hall_doors := [[9.3, 1.0, 0.0, 2.1]]
+		if not is_home:
+			hall_doors.append([3.6, 2.4, 0.0, 2.4] if level == 0 else [3.3, 1.0, 0.0, 2.1])
+			# Thấp hơn mặt sàn tầng trên để không lộ vệt giữa căn hộ lớn.
+			kit.wall(Vector2(0, 1), Vector2(0, 6.3), STOREY - 0.1, inside)
+		kit.wall(Vector2(-7.3, 1), Vector2(7.3, 1), STOREY, inside, hall_doors)
 		kit.wall(Vector2(-7.3, -1), Vector2(3.6, -1), STOREY, inside, [[5.3, 1.0, 0.0, 2.1]])
 		kit.wall(Vector2(3.6, -6.3), Vector2(3.6, -1), STOREY, inside)
 		if level > 0:
-			doors.append([-4.0, 1.0, 0, y])
+			if not is_home:
+				doors.append([-4.0, 1.0, 0, y])
 			var slab := inside.darkened(0.4)
 			kit.box(Vector3(11.0, 0.2, 12.8), Vector3(-1.9, y - 0.1, 0), slab)
 			kit.box(Vector3(3.8, 0.2, 8.0), Vector3(5.5, y - 0.1, 2.4), slab)
-		doors.append([2.0, 1.0, 0, y, level != 3])
+		doors.append([2.0, 1.0, 0, y, not is_home])
 		doors.append([-2.0, -1.0, 0, y])
 		if level < 3:
 			_stairs(kit, y)
@@ -568,9 +576,16 @@ func _build_home_tower() -> void:
 		kit.box(Vector3(1.4, 0.45, 2.0), Vector3(6.5, y + 0.225, 5.2), Color(0.35, 0.42, 0.52))
 		kit.box(Vector3(1.4, 0.12, 0.5), Vector3(6.5, y + 0.5, 5.9), Color(0.85, 0.83, 0.78), false)
 		contents.append_array([
-			["fridge", 0.55, 2.0, 90, "food", y], ["counter", 0.5, 3.6, 90, "food", y], ["wardrobe", 6.95, 2.2, -90, "home", y],
+			["wardrobe", 6.95, 2.2, -90, "home", y],
 			["wardrobe", -6.95, -4.8, 90, "home", y], ["desk", 1.6, -5.9, 0, "home", y], ["box", 2.8, -2.0, 15, "home", y],
 		])
+		if is_home:
+			_furnish_home(kit, y)
+			contents.append_array([
+				["fridge", -0.2, 1.55, 0, "food", y], ["counter", -1.8, 1.5, 0, "food", y], ["wardrobe", -4.2, 1.4, 0, "home", y],
+			])
+			continue
+		contents.append_array([["fridge", 0.55, 2.0, 90, "food", y], ["counter", 0.5, 3.6, 90, "food", y]])
 		if level > 0:
 			kit.box(Vector3(1.4, 0.45, 2.0), Vector3(-6.4, y + 0.225, 5.2), Color(0.5, 0.36, 0.34))
 			contents.append_array([["counter", -0.5, 4.4, -90, "food", y], ["wardrobe", -1.2, 1.4, 0, "home", y]])
@@ -591,6 +606,15 @@ func _build_home_tower() -> void:
 	kit.box(Vector3(14.8, 0.2, 12.8), Vector3(0, 4 * STOREY - 0.1, 0), inside.darkened(0.2))
 	_glass_body(kit, Vector2(15, 13), 4 * STOREY, 9, paint, GLASS)
 	_save_building(kit, "home_tower", contents, doors)
+
+
+## Bàn để đồ khởi đầu, bàn ăn, ghế dài và thảm của căn hộ người chơi.
+func _furnish_home(kit: Kit, y: float) -> void:
+	kit.box(Vector3(2.0, HOME_TABLE.y, 0.7), Vector3(HOME_TABLE.x, y + HOME_TABLE.y / 2.0, HOME_TABLE.z), WOOD)
+	kit.box(Vector3(1.6, 0.75, 0.9), Vector3(-2.4, y + 0.375, 4.4), WOOD.lightened(0.1))
+	kit.box(Vector3(0.9, 0.45, 2.2), Vector3(-6.8, y + 0.225, 3.8), Color(0.5, 0.36, 0.34))
+	kit.box(Vector3(0.25, 0.45, 2.2), Vector3(-7.15, y + 0.65, 3.8), Color(0.44, 0.31, 0.29), false)
+	kit.box(Vector3(2.0, 0.02, 2.6), Vector3(-5.2, y + 0.04, 3.8), Color(0.55, 0.45, 0.33), false)
 
 
 ## Hai vế thang ngược chiều, chiếu nghỉ ở giữa. Va chạm là mặt dốc trơn, bậc thang chỉ để nhìn.
@@ -799,6 +823,14 @@ func _add_home_plaza(city: Node3D, props: Kit, center: Vector3) -> void:
 	var tower := center + Vector3(0, 0, -4)
 	var top := 3 * STOREY + 0.03
 	_start = Transform3D(Basis(Vector3.UP, deg_to_rad(42)), tower + Vector3(4.6, top, 4.0))
+	var offset := -0.65
+	for id: String in ["backpack", "long_sleeve_shirt", "sling_bag"]:
+		var pickup := _instance("res://scenes/items/pickup.tscn")
+		pickup.set("item", load("res://resources/items/%s.tres" % id))
+		pickup.position = tower + HOME_TABLE + Vector3(offset, 3 * STOREY, 0)
+		pickup.rotation_degrees.y = -90.0
+		_add(city, pickup, id.to_pascal_case(), city)
+		offset += 0.65
 	var guards: Array[Array] = [
 		["police_zombie", Vector3(-0.6, top, 0), 90.0], ["zombie", Vector3(-5.0, STOREY + 0.03, 0), -90.0], ["crawler", Vector3(-3.0, 0.05, 3.4), 180.0],
 	]

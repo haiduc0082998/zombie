@@ -123,6 +123,18 @@ layout_mode = 2
 columns = 5
 script = ExtResource("2")
 
+[node name="SlingTitle" type="Label" parent="Center/Panel/Rows/Sides/BagScroll/BagSide"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "Túi đeo chéo"
+
+[node name="SlingGrid" type="GridContainer" parent="Center/Panel/Rows/Sides/BagScroll/BagSide"]
+unique_name_in_owner = true
+layout_mode = 2
+columns = 5
+script = ExtResource("2")
+
 [node name="BackpackTitle" type="Label" parent="Center/Panel/Rows/Sides/BagScroll/BagSide"]
 unique_name_in_owner = true
 layout_mode = 2

@@ -24,12 +24,14 @@ var _storage: Inventory
 	Equipment.Slot.RIG: %RigGrid,
 	Equipment.Slot.BELT: %BeltGrid,
 	Equipment.Slot.PANTS: %PantsGrid,
+	Equipment.Slot.SLING: %SlingGrid,
 	Equipment.Slot.BACKPACK: %BackpackGrid,
 }
 @onready var _gear_titles: Dictionary[Equipment.Slot, Label] = {
 	Equipment.Slot.RIG: %RigTitle,
 	Equipment.Slot.BELT: %BeltTitle,
 	Equipment.Slot.PANTS: %PantsTitle,
+	Equipment.Slot.SLING: %SlingTitle,
 	Equipment.Slot.BACKPACK: %BackpackTitle,
 }
 @onready var _storage_side: Control = %StorageSide

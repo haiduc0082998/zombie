@@ -49,6 +49,7 @@ Làm lần lượt. Xong và chơi thử ổn một giai đoạn mới sang giai
 - [x] 5 loại zombie, chỉ thả quanh người chơi (làm sớm theo yêu cầu)
 - [x] Leo tường, trèo mái, chui cửa sổ; ngã cao thì đau
 - [x] Khởi đầu trong căn hộ tầng 4, cảnh sát zombie giữ súng ngoài cửa
+- [x] Căn hộ khởi đầu rộng gấp đôi, có sẵn balo, áo dài tay và túi đeo chéo; thêm ô trang bị áo và túi đeo chéo
 - [x] Phe cướp (The Raiders): trại riêng, tiệm súng, ngân hàng; chết thì rơi vũ khí
 - [x] Cao ốc, công viên, ngân hàng, tiệm súng, tạp hóa
 - [ ] Các phe còn lại, nhiệm vụ

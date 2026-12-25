@@ -16,7 +16,7 @@ func _run() -> void:
 	while _path(START, START + Vector3(4, 0, 4)).is_empty() and waited < 300:
 		await physics_frame
 		waited += 1
-	_test_start()
+	await _test_start()
 	_test_jammed_doors()
 	_test_places()
 	_test_reachability()
@@ -33,7 +33,28 @@ func _test_start() -> void:
 		carried += 1 if gear.item_in(slot) else 0
 	_check("chỉ có một con dao", carried == 1 and gear.item_in(Equipment.Slot.MELEE).id == &"knife"
 			and _player.inventory.is_empty() and _player.weapon.equipped.is_melee)
-	_check("không có đồ nằm sẵn ngoài đường", _room.find_children("*", "Pickup", true, false).is_empty())
+	var pickups := _room.find_children("*", "Pickup", true, false)
+	_check("chỉ có balo, áo và túi nằm sẵn, đều trong căn hộ", pickups.size() == 3
+			and pickups.all(func(pickup: Node3D) -> bool: return pickup.global_position.distance_to(_player.global_position) < 4.0))
+
+	var tower: Vector3 = _room.get_node("HomeTower").global_position
+	var query := PhysicsRayQueryParameters3D.create(tower + Vector3(-7.0, 11.4, 3.2), tower + Vector3(7.0, 11.4, 3.2), 1)
+	_check("căn hộ rộng suốt 14 m", _player.get_world_3d().direct_space_state.intersect_ray(query).is_empty())
+
+	var start := _player.transform
+	for id: String in ["Backpack", "LongSleeveShirt", "SlingBag"]:
+		var pickup: Node3D = _room.get_node(id)
+		_player.global_position = Vector3(pickup.global_position.x, tower.y + 9.65, tower.z + 2.7)
+		await _look_at((pickup.get_node("Collision") as Node3D).global_position)
+		await _press_key(KEY_E)
+		_check("nhặt được " + id, not is_instance_valid(pickup))
+	_check("mặc cả ba món, túi đeo chéo thêm 4 ô, balo 20 ô", gear.item_in(Equipment.Slot.SHIRT) != null
+			and gear.extra_slots_in(Equipment.Slot.SLING) == 4 and gear.extra_slots_in(Equipment.Slot.BACKPACK) == 20
+			and _player.inventory.capacity == 29)
+	_check("áo dài tay giảm 5% sát thương", is_equal_approx(_player.stats.protection, 0.05))
+	_check("bảng đồ hiện ô túi đeo chéo", _player.get_node("HUD/InventoryPanel").get_node("%SlingGrid").get_child_count() == 4)
+	_player.transform = start
+	await _frames(3)
 
 
 func _test_places() -> void:

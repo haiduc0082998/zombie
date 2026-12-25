@@ -1,12 +1,12 @@
 class_name Equipment
 extends Node
-## Trang bị trên người: 4 ô vũ khí và 9 ô đồ mặc.
+## Trang bị trên người: 4 ô vũ khí và 11 ô đồ mặc.
 
 signal changed
 
 enum Slot {
 	PRIMARY_1, PRIMARY_2, SIDEARM, MELEE, HELMET, ARMOR, RIG, BACKPACK,
-	MASK, GLOVES, PANTS, BOOTS, BELT,
+	MASK, GLOVES, PANTS, BOOTS, BELT, SHIRT, SLING,
 }
 
 const SLOT_KINDS: Dictionary[Slot, ItemData.Kind] = {
@@ -23,10 +23,12 @@ const SLOT_KINDS: Dictionary[Slot, ItemData.Kind] = {
 	Slot.PANTS: ItemData.Kind.PANTS,
 	Slot.BOOTS: ItemData.Kind.BOOTS,
 	Slot.BELT: ItemData.Kind.BELT,
+	Slot.SHIRT: ItemData.Kind.SHIRT,
+	Slot.SLING: ItemData.Kind.SLING,
 }
 
 ## Các món thêm ô đồ, theo thứ tự hiện trong túi.
-const CONTAINER_SLOTS: Array[Slot] = [Slot.RIG, Slot.BELT, Slot.PANTS, Slot.BACKPACK]
+const CONTAINER_SLOTS: Array[Slot] = [Slot.RIG, Slot.BELT, Slot.PANTS, Slot.SLING, Slot.BACKPACK]
 
 var _items: Dictionary[Slot, ItemData] = {}
 

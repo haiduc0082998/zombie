@@ -11,25 +11,25 @@ size = Vector3(1.8, 0.9, 4.1)
 [sub_resource type="BoxShape3D" id="BoxShape3D_6dhpi"]
 size = Vector3(1.6, 0.55, 2)
 
-[node name="Car1" type="StaticBody3D" unique_id=1622272187 groups=["nav_source"]]
+[node name="Car1" type="StaticBody3D" unique_id=1072393925 groups=["nav_source"]]
 script = ExtResource("1_gyay6")
 display_name = "xe hỏng"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1655921650]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1373179336]
 visibility_range_end = 80.0
 mesh = ExtResource("2_03hjf")
 
-[node name="Shape" type="CollisionShape3D" parent="." unique_id=1182812575]
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=296443426]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
 shape = SubResource("BoxShape3D_6xlsp")
 
-[node name="Shape2" type="CollisionShape3D" parent="." unique_id=1919069445]
+[node name="Shape2" type="CollisionShape3D" parent="." unique_id=578593247]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.13, 0.25)
 shape = SubResource("BoxShape3D_6dhpi")
 
-[node name="Interactable" type="Node" parent="." unique_id=1132039378]
+[node name="Interactable" type="Node" parent="." unique_id=809029084]
 script = ExtResource("3_mellj")
 
-[node name="Inventory" type="Node" parent="." unique_id=1288521532]
+[node name="Inventory" type="Node" parent="." unique_id=1677776424]
 script = ExtResource("4_h1k1p")
 capacity = 18

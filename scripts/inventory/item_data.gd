@@ -4,7 +4,7 @@ extends Resource
 
 enum Kind {
 	NORMAL, PRIMARY, SIDEARM, MELEE, HELMET, ARMOR, RIG, BACKPACK,
-	MASK, GLOVES, PANTS, BOOTS, BELT,
+	MASK, GLOVES, PANTS, BOOTS, BELT, SHIRT, SLING,
 }
 
 @export var id: StringName

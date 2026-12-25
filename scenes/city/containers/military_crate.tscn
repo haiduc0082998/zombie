@@ -8,21 +8,21 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_hd2cn"]
 size = Vector3(1.1, 0.45, 0.6)
 
-[node name="MilitaryCrate" type="StaticBody3D" unique_id=250996892 groups=["nav_source"]]
+[node name="MilitaryCrate" type="StaticBody3D" unique_id=556108581 groups=["nav_source"]]
 script = ExtResource("1_odvhi")
 display_name = "thùng quân sự"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=825209824]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=990556899]
 visibility_range_end = 45.0
 mesh = ExtResource("2_4o6ws")
 
-[node name="Shape" type="CollisionShape3D" parent="." unique_id=465615982]
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=204950168]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, 0)
 shape = SubResource("BoxShape3D_hd2cn")
 
-[node name="Interactable" type="Node" parent="." unique_id=1495507657]
+[node name="Interactable" type="Node" parent="." unique_id=1658574693]
 script = ExtResource("3_k3tdg")
 
-[node name="Inventory" type="Node" parent="." unique_id=845613438]
+[node name="Inventory" type="Node" parent="." unique_id=483648313]
 script = ExtResource("4_swhn6")
 capacity = 18
