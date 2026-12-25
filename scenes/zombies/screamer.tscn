@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/zombies/zombie.tscn" id="1"]
+
+[node name="Screamer" instance=ExtResource("1")]
+max_health = 70.0
+chase_speed = 2.6
+sight_range = 20.0
+scream_radius = 40.0
+player_damage = 8.0
+skin_color = Color(0.78, 0.76, 0.7, 1)
+shirt_color = Color(0.7, 0.68, 0.62, 1)
+pants_color = Color(0.55, 0.53, 0.5, 1)
+
+[node name="Model" parent="."]
+scale = Vector3(0.8, 1.05, 0.8)

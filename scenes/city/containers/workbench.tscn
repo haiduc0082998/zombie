@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/loot/loot_container.gd" id="1_18lig"]
+[ext_resource type="ArrayMesh" path="res://assets/city/workbench.res" id="2_m1amj"]
+[ext_resource type="Script" path="res://scripts/world/interactable.gd" id="3_3ii8j"]
+[ext_resource type="Script" path="res://scripts/inventory/inventory.gd" id="4_s62th"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dljvt"]
+size = Vector3(1.8, 0.95, 0.7)
+
+[node name="Workbench" type="StaticBody3D" unique_id=2111865977 groups=["nav_source"]]
+script = ExtResource("1_18lig")
+display_name = "bàn dụng cụ"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1289009471]
+visibility_range_end = 45.0
+mesh = ExtResource("2_m1amj")
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=1826833762]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.475, 0)
+shape = SubResource("BoxShape3D_dljvt")
+
+[node name="Interactable" type="Node" parent="." unique_id=1088948892]
+script = ExtResource("3_3ii8j")
+
+[node name="Inventory" type="Node" parent="." unique_id=2001187620]
+script = ExtResource("4_s62th")
+capacity = 18

@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/zombies/zombie.tscn" id="1"]
+
+[sub_resource type="SphereShape3D" id="low"]
+radius = 0.3
+
+[node name="Crawler" instance=ExtResource("1")]
+max_health = 45.0
+wander_speed = 0.5
+chase_speed = 2.0
+sight_range = 9.0
+player_damage = 10.0
+eye_height = 0.4
+chest_height = 0.4
+is_crawling = true
+bite_chance = 0.0
+skin_color = Color(0.5, 0.45, 0.33, 1)
+shirt_color = Color(0.3, 0.33, 0.4, 1)
+
+[node name="Collision" parent="."]
+position = Vector3(0, 0.3, 0)
+shape = SubResource("low")
+
+[node name="Damageable" parent="."]
+head_height = 0.0
+
+[node name="Model" parent="."]
+position = Vector3(0, 0.22, 0.9)
+rotation = Vector3(-1.4, 0, 0)

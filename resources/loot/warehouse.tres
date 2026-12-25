@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/loot/loot_table.gd" id="t"]
+[ext_resource type="Script" path="res://scripts/loot/loot_entry.gd" id="e"]
+[ext_resource type="Resource" path="res://resources/items/wood.tres" id="wood"]
+[ext_resource type="Resource" path="res://resources/items/scrap.tres" id="scrap"]
+[ext_resource type="Resource" path="res://resources/items/gas_can.tres" id="gas_can"]
+[ext_resource type="Resource" path="res://resources/items/canned_food.tres" id="canned_food"]
+[ext_resource type="Resource" path="res://resources/items/boots.tres" id="boots"]
+[ext_resource type="Resource" path="res://resources/items/backpack.tres" id="backpack"]
+[ext_resource type="Resource" path="res://resources/items/axe.tres" id="axe"]
+[ext_resource type="Resource" path="res://resources/items/shotgun.tres" id="shotgun"]
+
+[sub_resource type="Resource" id="r_wood"]
+script = ExtResource("e")
+item = ExtResource("wood")
+weight = 8
+min_count = 5
+max_count = 14
+
+[sub_resource type="Resource" id="r_scrap"]
+script = ExtResource("e")
+item = ExtResource("scrap")
+weight = 7
+min_count = 4
+max_count = 12
+
+[sub_resource type="Resource" id="r_gas_can"]
+script = ExtResource("e")
+item = ExtResource("gas_can")
+weight = 2
+min_count = 1
+max_count = 2
+
+[sub_resource type="Resource" id="r_canned_food"]
+script = ExtResource("e")
+item = ExtResource("canned_food")
+weight = 2
+min_count = 1
+max_count = 3
+
+[sub_resource type="Resource" id="r_boots"]
+script = ExtResource("e")
+item = ExtResource("boots")
+weight = 1
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_backpack"]
+script = ExtResource("e")
+item = ExtResource("backpack")
+weight = 1
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_axe"]
+script = ExtResource("e")
+item = ExtResource("axe")
+weight = 0.8
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_shotgun"]
+script = ExtResource("e")
+item = ExtResource("shotgun")
+weight = 0.4
+min_count = 1
+max_count = 1
+
+[resource]
+script = ExtResource("t")
+entries = Array[ExtResource("e")]([SubResource("r_wood"), SubResource("r_scrap"), SubResource("r_gas_can"), SubResource("r_canned_food"), SubResource("r_boots"), SubResource("r_backpack"), SubResource("r_axe"), SubResource("r_shotgun")])
+min_rolls = 1
+max_rolls = 3
+empty_chance = 0.15

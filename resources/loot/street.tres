@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/loot/loot_table.gd" id="t"]
+[ext_resource type="Script" path="res://scripts/loot/loot_entry.gd" id="e"]
+[ext_resource type="Resource" path="res://resources/items/scrap.tres" id="scrap"]
+[ext_resource type="Resource" path="res://resources/items/gas_can.tres" id="gas_can"]
+[ext_resource type="Resource" path="res://resources/items/water_bottle.tres" id="water_bottle"]
+[ext_resource type="Resource" path="res://resources/items/crackers.tres" id="crackers"]
+[ext_resource type="Resource" path="res://resources/items/ammo_9mm.tres" id="ammo_9mm"]
+
+[sub_resource type="Resource" id="r_scrap"]
+script = ExtResource("e")
+item = ExtResource("scrap")
+weight = 8
+min_count = 2
+max_count = 6
+
+[sub_resource type="Resource" id="r_gas_can"]
+script = ExtResource("e")
+item = ExtResource("gas_can")
+weight = 3
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_water_bottle"]
+script = ExtResource("e")
+item = ExtResource("water_bottle")
+weight = 2
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_crackers"]
+script = ExtResource("e")
+item = ExtResource("crackers")
+weight = 1
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_ammo_9mm"]
+script = ExtResource("e")
+item = ExtResource("ammo_9mm")
+weight = 1
+min_count = 3
+max_count = 8
+
+[resource]
+script = ExtResource("t")
+entries = Array[ExtResource("e")]([SubResource("r_scrap"), SubResource("r_gas_can"), SubResource("r_water_bottle"), SubResource("r_crackers"), SubResource("r_ammo_9mm")])
+min_rolls = 1
+max_rolls = 2
+empty_chance = 0.3

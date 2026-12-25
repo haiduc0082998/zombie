@@ -26,3 +26,5 @@ automatic = true
 sight_height = 0.062
 muzzle_position = Vector3(0, 0.008, -0.6)
 noise_radius = 40.0
+support_position = Vector3(0, -0.03, -0.24)
+grip_position = Vector3(0, -0.08, 0.09)

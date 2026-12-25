@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/loot/loot_container.gd" id="1_qn6na"]
+[ext_resource type="ArrayMesh" path="res://assets/city/fridge.res" id="2_a0sk0"]
+[ext_resource type="Script" path="res://scripts/world/interactable.gd" id="3_r1jqp"]
+[ext_resource type="Script" path="res://scripts/inventory/inventory.gd" id="4_tpena"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_h1s42"]
+size = Vector3(0.7, 1.75, 0.65)
+
+[node name="Fridge" type="StaticBody3D" unique_id=1734922663 groups=["nav_source"]]
+script = ExtResource("1_qn6na")
+display_name = "tủ lạnh"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=472165247]
+visibility_range_end = 45.0
+mesh = ExtResource("2_a0sk0")
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=142464679]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.875, 0)
+shape = SubResource("BoxShape3D_h1s42")
+
+[node name="Interactable" type="Node" parent="." unique_id=298009096]
+script = ExtResource("3_r1jqp")
+
+[node name="Inventory" type="Node" parent="." unique_id=773176240]
+script = ExtResource("4_tpena")
+capacity = 18

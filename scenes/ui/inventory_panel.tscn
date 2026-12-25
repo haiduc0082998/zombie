@@ -68,39 +68,68 @@ unique_name_in_owner = true
 layout_mode = 2
 script = ExtResource("4")
 
-[node name="BagSide" type="VBoxContainer" parent="Center/Panel/Rows/Sides"]
+[node name="BagScroll" type="ScrollContainer" parent="Center/Panel/Rows/Sides"]
+custom_minimum_size = Vector2(276, 440)
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="BagSide" type="VBoxContainer" parent="Center/Panel/Rows/Sides/BagScroll"]
 layout_mode = 2
 
-[node name="Title" type="Label" parent="Center/Panel/Rows/Sides/BagSide"]
+[node name="Title" type="Label" parent="Center/Panel/Rows/Sides/BagScroll/BagSide"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
 text = "Túi quần"
 
-[node name="Grid" type="GridContainer" parent="Center/Panel/Rows/Sides/BagSide"]
+[node name="Grid" type="GridContainer" parent="Center/Panel/Rows/Sides/BagScroll/BagSide"]
 unique_name_in_owner = true
 layout_mode = 2
 columns = 5
 script = ExtResource("2")
 
-[node name="RigTitle" type="Label" parent="Center/Panel/Rows/Sides/BagSide"]
+[node name="RigTitle" type="Label" parent="Center/Panel/Rows/Sides/BagScroll/BagSide"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
 text = "Áo chiến thuật"
 
-[node name="RigGrid" type="GridContainer" parent="Center/Panel/Rows/Sides/BagSide"]
+[node name="RigGrid" type="GridContainer" parent="Center/Panel/Rows/Sides/BagScroll/BagSide"]
 unique_name_in_owner = true
 layout_mode = 2
 columns = 5
 script = ExtResource("2")
 
-[node name="BackpackTitle" type="Label" parent="Center/Panel/Rows/Sides/BagSide"]
+[node name="BeltTitle" type="Label" parent="Center/Panel/Rows/Sides/BagScroll/BagSide"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "Đai lưng"
+
+[node name="BeltGrid" type="GridContainer" parent="Center/Panel/Rows/Sides/BagScroll/BagSide"]
+unique_name_in_owner = true
+layout_mode = 2
+columns = 5
+script = ExtResource("2")
+
+[node name="PantsTitle" type="Label" parent="Center/Panel/Rows/Sides/BagScroll/BagSide"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "Quần"
+
+[node name="PantsGrid" type="GridContainer" parent="Center/Panel/Rows/Sides/BagScroll/BagSide"]
+unique_name_in_owner = true
+layout_mode = 2
+columns = 5
+script = ExtResource("2")
+
+[node name="BackpackTitle" type="Label" parent="Center/Panel/Rows/Sides/BagScroll/BagSide"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
 text = "Balo"
 
-[node name="BackpackGrid" type="GridContainer" parent="Center/Panel/Rows/Sides/BagSide"]
+[node name="BackpackGrid" type="GridContainer" parent="Center/Panel/Rows/Sides/BagScroll/BagSide"]
 unique_name_in_owner = true
 layout_mode = 2
 columns = 5
@@ -111,13 +140,14 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
-[node name="Title" type="Label" parent="Center/Panel/Rows/Sides/StorageSide"]
+[node name="StorageTitle" type="Label" parent="Center/Panel/Rows/Sides/StorageSide"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
 text = "Kho"
 
 [node name="Scroll" type="ScrollContainer" parent="Center/Panel/Rows/Sides/StorageSide"]
-custom_minimum_size = Vector2(488, 423)
+custom_minimum_size = Vector2(488, 410)
 layout_mode = 2
 horizontal_scroll_mode = 0
 

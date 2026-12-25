@@ -1,8 +1,11 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/ui/inventory_panel.tscn" id="2"]
 [ext_resource type="Script" path="res://scripts/ui/build_menu.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/ui/compass.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/ui/minimap.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/ui/community_panel.gd" id="6"]
 
 [sub_resource type="StyleBoxFlat" id="back"]
 bg_color = Color(0, 0, 0, 0.55)
@@ -15,6 +18,9 @@ bg_color = Color(0.87, 0.58, 0.2, 1)
 
 [sub_resource type="StyleBoxFlat" id="blue"]
 bg_color = Color(0.25, 0.58, 0.88, 1)
+
+[sub_resource type="StyleBoxFlat" id="green"]
+bg_color = Color(0.5, 0.78, 0.32, 1)
 
 [node name="HUD" type="CanvasLayer"]
 script = ExtResource("1")
@@ -56,7 +62,7 @@ horizontal_alignment = 1
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 20.0
-offset_top = -110.0
+offset_top = -138.0
 offset_right = 320.0
 offset_bottom = -16.0
 grow_vertical = 0
@@ -109,6 +115,105 @@ theme_override_styles/background = SubResource("back")
 theme_override_styles/fill = SubResource("blue")
 show_percentage = false
 
+[node name="StaminaLabel" type="Label" parent="Stats"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+text = "Thể lực"
+
+[node name="StaminaBar" type="ProgressBar" parent="Stats"]
+custom_minimum_size = Vector2(200, 14)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/background = SubResource("back")
+theme_override_styles/fill = SubResource("green")
+show_percentage = false
+
+[node name="Compass" type="Control" parent="."]
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -220.0
+offset_top = 8.0
+offset_right = 220.0
+offset_bottom = 40.0
+mouse_filter = 2
+script = ExtResource("4")
+
+[node name="Minimap" type="Control" parent="."]
+visible = false
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 176.0
+offset_bottom = 176.0
+mouse_filter = 2
+script = ExtResource("5")
+
+[node name="WeaponIcon" type="TextureRect" parent="."]
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -164.0
+offset_top = -122.0
+offset_right = -24.0
+offset_bottom = -58.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HealthValue" type="Label" parent="."]
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -170.0
+offset_right = 200.0
+offset_bottom = -138.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 22
+
+[node name="Bleeding" type="Label" parent="."]
+visible = false
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 130.0
+offset_top = -168.0
+offset_right = 420.0
+offset_bottom = -140.0
+theme_override_colors/font_color = Color(1, 0.3, 0.25, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "Đang chảy máu"
+
+[node name="Grapple" type="VBoxContainer" parent="."]
+visible = false
+anchor_left = 0.5
+anchor_top = 0.66
+anchor_right = 0.5
+anchor_bottom = 0.66
+offset_left = -170.0
+offset_right = 170.0
+offset_bottom = 60.0
+mouse_filter = 2
+
+[node name="Hint" type="Label" parent="Grapple"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 22
+text = "Nhấn [F] liên tục để gạt ra!"
+horizontal_alignment = 1
+
+[node name="Bar" type="ProgressBar" parent="Grapple"]
+custom_minimum_size = Vector2(340, 14)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("back")
+theme_override_styles/fill = SubResource("orange")
+show_percentage = false
+
 [node name="Ammo" type="Label" parent="."]
 anchor_left = 1.0
 anchor_top = 1.0
@@ -144,8 +249,8 @@ horizontal_alignment = 1
 [node name="BuildHint" type="Label" parent="."]
 anchors_preset = 10
 anchor_right = 1.0
-offset_top = 24.0
-offset_bottom = 52.0
+offset_top = 48.0
+offset_bottom = 76.0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 18
@@ -173,6 +278,36 @@ text = "Xây dựng   (B: đóng)"
 horizontal_alignment = 1
 
 [node name="List" type="VBoxContainer" parent="BuildMenu/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="CommunityPanel" type="PanelContainer" parent="."]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("6")
+
+[node name="Rows" type="VBoxContainer" parent="CommunityPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="CommunityPanel/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Cộng đồng   (N: đóng)"
+horizontal_alignment = 1
+
+[node name="Summary" type="Label" parent="CommunityPanel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="Members" type="VBoxContainer" parent="CommunityPanel/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
 

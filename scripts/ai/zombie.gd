@@ -1,6 +1,6 @@
 class_name Zombie
 extends CharacterBody3D
-## Zombie cơ bản: đi lang thang, phát hiện người chơi bằng mắt và tai, đuổi theo, phá vật cản.
+## Zombie cơ bản: đi lang thang, phát hiện người chơi và thành viên cộng đồng, đuổi theo, phá vật cản.
 
 enum State { WANDER, CHASE, SEARCH, DEAD }
 
@@ -10,14 +10,31 @@ const PERCEPTION_INTERVAL := 0.2
 const STEER_INTERVAL := 0.1
 ## Chỉ tìm đường lại khi mục tiêu dời quá khoảng này.
 const REPATH_DISTANCE := 0.4
-const EYE_HEIGHT := 1.6
-const CHEST_HEIGHT := 1.1
+const PREY_EYE_HEIGHT := 1.6
+const PREY_CHEST_HEIGHT := 1.1
+## Con mồi khác phải gần hơn chừng này mét thì mới đổi mục tiêu.
+const TARGET_STICKINESS := 2.0
 const WORLD_MASK := 1
+## Thời gian tay bổ xuống và ghì lại sau khi đánh.
+const STRIKE_SECONDS := 0.3
+## Khoảng cách khi đang ghì tay người chơi để cắn.
+const GRAB_DISTANCE := 0.85
+const SHOVE_SPEED := 4.5
+const SHOVE_SECONDS := 1.3
 
 @export var max_health := 100.0
 @export var wander_speed := 0.8
 @export var chase_speed := 3.0
 @export var turn_speed := 6.0
+@export var eye_height := 1.6
+@export var chest_height := 1.1
+
+@export_group("Ngoại hình")
+@export var skin_color := Color(0.45, 0.55, 0.38)
+@export var shirt_color := Color(0.36, 0.3, 0.3)
+@export var pants_color := Color(0.2, 0.22, 0.27)
+## Bò sát đất thay vì đi.
+@export var is_crawling := false
 
 @export_group("Phát hiện")
 @export var sight_range := 14.0
@@ -27,6 +44,9 @@ const WORLD_MASK := 1
 ## Thời gian quanh quẩn ở chỗ cuối cùng thấy hoặc nghe trước khi bỏ cuộc.
 @export var search_seconds := 6.0
 @export var wander_radius := 4.0
+## Khi thấy người chơi thì hét, gọi zombie trong bán kính này. 0 = không hét.
+@export var scream_radius := 0.0
+@export var scream_cooldown := 12.0
 
 @export_group("Tấn công")
 @export var player_damage := 12.0
@@ -34,6 +54,9 @@ const WORLD_MASK := 1
 @export var attack_range := 1.2
 @export var attack_windup := 0.45
 @export var attack_cooldown := 0.8
+## Tỉ lệ đòn đánh là chộp tay người chơi để cắn thay vì vồ. 0 = không cắn.
+@export_range(0.0, 1.0) var bite_chance := 0.35
+@export var bite_damage := 15.0
 
 var state := State.WANDER
 
@@ -41,12 +64,24 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _health := 0.0
 var _home: Vector3
 var _player: Player
+## Con mồi đang đuổi: người chơi hoặc một Survivor.
+var _target: Node3D
 var _perception_left := randf() * PERCEPTION_INTERVAL
 var _wait_left := 0.0
 var _windup_left := 0.0
 var _cooldown_left := 0.0
 var _attack_target: Node3D
 var _walk_phase := 0.0
+var _model_rest: Vector3
+var _model_rest_pitch := 0.0
+var _strike_left := 0.0
+var _is_bite := false
+var _is_grabbing := false
+var _shoved_left := 0.0
+var _shove_velocity := Vector3.ZERO
+## Tay vung chính của đòn này: -1 trái, 1 phải; đổi bên sau mỗi đòn.
+var _strike_side := 1.0
+var _scream_left := 0.0
 var _steer_left := 0.0
 var _steer_direction := Vector3.ZERO
 
@@ -62,16 +97,25 @@ func _ready() -> void:
 	add_to_group(GROUP)
 	_health = max_health
 	_home = global_position
+	_model_rest = _model.position
+	_model_rest_pitch = _model.rotation.x
 	_agent.target_position = global_position
 	_wait_left = randf_range(1.0, 4.0)
 	_player = get_tree().get_first_node_in_group("player")
 	$Damageable.damaged.connect(_on_damaged)
+	_apply_colors()
 
 
 func _physics_process(delta: float) -> void:
 	if state == State.DEAD:
 		return
+	if not is_instance_valid(_target):
+		_target = null
+	if _is_grabbing or _shoved_left > 0.0:
+		_struggle(delta)
+		return
 	_cooldown_left -= delta
+	_scream_left -= delta
 	_perception_left -= delta
 	if _perception_left <= 0.0:
 		_perception_left = PERCEPTION_INTERVAL
@@ -84,9 +128,9 @@ func _physics_process(delta: float) -> void:
 			_turn_toward(_attack_target.global_position - global_position, delta)
 		if _windup_left <= 0.0:
 			_land_attack()
-	elif state == State.CHASE and _can_reach_player(attack_range):
-		_start_attack(_player)
-		_turn_toward(_player.global_position - global_position, delta)
+	elif state == State.CHASE and _can_reach(_target, attack_range):
+		_start_attack(_target)
+		_turn_toward(_target.global_position - global_position, delta)
 	else:
 		_steer_left -= delta
 		if _steer_left <= 0.0:
@@ -97,46 +141,120 @@ func _physics_process(delta: float) -> void:
 	_animate(delta)
 
 
+# Đang ghì người chơi thì áp sát; vừa bị gạt ra thì loạng choạng lùi lại.
+func _struggle(delta: float) -> void:
+	var push := Vector3.ZERO
+	if _is_grabbing:
+		if not is_instance_valid(_player) or _player.grapple.attacker != self:
+			release_grab()
+			return
+		var to_player := _player.global_position - global_position
+		to_player.y = 0.0
+		_turn_toward(to_player, delta)
+		push = to_player.normalized() * clampf((to_player.length() - GRAB_DISTANCE) * 8.0, -2.0, 2.0)
+	else:
+		_shoved_left -= delta
+		_shove_velocity = _shove_velocity.move_toward(Vector3.ZERO, 7.0 * delta)
+		push = _shove_velocity
+	velocity = Vector3(push.x, 0.0 if is_on_floor() else velocity.y - _gravity * delta, push.z)
+	move_and_slide()
+	_animate(delta)
+
+
+## Cắn xong hoặc bị buộc phải buông.
+func release_grab() -> void:
+	_is_grabbing = false
+	_cooldown_left = attack_cooldown
+
+
+## Bị người chơi gạt ra.
+func shove_away(from: Vector3) -> void:
+	release_grab()
+	_shoved_left = SHOVE_SECONDS
+	var away := global_position - from
+	away.y = 0.0
+	_shove_velocity = away.normalized() * SHOVE_SPEED
+
+
 ## Gọi qua group "zombies" khi có tiếng động.
 func hear_noise(origin: Vector3, radius: float) -> void:
 	if state in [State.WANDER, State.SEARCH] and global_position.distance_to(origin) <= radius:
 		_investigate(origin)
 
 
+## Con mồi đang bị đuổi; null nếu không đuổi ai.
+func prey() -> Node3D:
+	return _target if state == State.CHASE and is_instance_valid(_target) else null
+
+
 func _perceive() -> void:
-	if _sees_player():
+	var seen := _find_prey()
+	if seen:
+		_target = seen
 		state = State.CHASE
-		_go_to(_player.global_position)
+		_go_to(_target.global_position)
+		_scream()
 	elif state == State.CHASE:
-		_investigate(_player.global_position)
+		_investigate(_target.global_position if _target else _agent.target_position)
 
 
-func _sees_player() -> bool:
-	if not is_instance_valid(_player) or _player.stats.is_dead:
+## Con mồi gần nhất đang nhìn thấy: người chơi hoặc thành viên cộng đồng. null nếu không có.
+func _find_prey() -> Node3D:
+	var candidates: Array[Node3D] = []
+	if is_instance_valid(_player):
+		candidates.append(_player)
+	candidates.append_array(get_tree().get_nodes_in_group(Community.MEMBERS))
+	var best: Node3D = null
+	var best_distance := INF
+	for candidate in candidates:
+		var distance := global_position.distance_to(candidate.global_position)
+		if state == State.CHASE and candidate == _target:
+			distance -= TARGET_STICKINESS
+		if distance < best_distance and _sees(candidate):
+			best = candidate
+			best_distance = distance
+	return best
+
+
+func _is_prey(body: Node3D) -> bool:
+	if body is Player:
+		return not (body as Player).stats.is_dead
+	return body is Survivor and (body as Survivor).is_member()
+
+
+func _sees(body: Node3D) -> bool:
+	if not _is_prey(body):
 		return false
-	var to_player := _player.global_position - global_position
-	var distance := to_player.length()
+	var to_body := body.global_position - global_position
+	var distance := to_body.length()
 	if distance > sight_range:
 		return false
-	# Khi đã đuổi thì không mất dấu chỉ vì người chơi vòng sang bên.
+	# Khi đã đuổi thì không mất dấu chỉ vì con mồi vòng sang bên.
 	if state != State.CHASE and distance > close_range:
-		to_player.y = 0.0
-		if (-global_basis.z).angle_to(to_player) > deg_to_rad(sight_angle_degrees / 2.0):
+		to_body.y = 0.0
+		if (-global_basis.z).angle_to(to_body) > deg_to_rad(sight_angle_degrees / 2.0):
 			return false
-	return _is_clear(EYE_HEIGHT)
+	return _is_clear(body, eye_height, PREY_EYE_HEIGHT)
 
 
-func _is_clear(height: float) -> bool:
-	var from := global_position + Vector3.UP * height
-	var to := _player.global_position + Vector3.UP * height
+func _is_clear(body: Node3D, own_height: float, body_height: float) -> bool:
+	var from := global_position + Vector3.UP * own_height
+	var to := body.global_position + Vector3.UP * body_height
 	return get_world_3d().direct_space_state.intersect_ray(
 			PhysicsRayQueryParameters3D.create(from, to, WORLD_MASK)).is_empty()
 
 
-func _can_reach_player(reach: float) -> bool:
-	return (is_instance_valid(_player) and not _player.stats.is_dead
-			and global_position.distance_to(_player.global_position) <= reach
-			and _is_clear(CHEST_HEIGHT))
+func _can_reach(body: Node3D, reach: float) -> bool:
+	return (_is_prey(body) and global_position.distance_to(body.global_position) <= reach
+			and _is_clear(body, chest_height, PREY_CHEST_HEIGHT))
+
+
+func _scream() -> void:
+	if scream_radius <= 0.0 or _scream_left > 0.0:
+		return
+	_scream_left = scream_cooldown
+	get_tree().call_group(GROUP, "hear_noise", _target.global_position, scream_radius)
+	_player.notified.emit("Có con vừa hét gọi bầy!")
 
 
 func _investigate(point: Vector3) -> void:
@@ -211,15 +329,25 @@ func _start_attack(target: Node3D) -> void:
 		return
 	_attack_target = target
 	_windup_left = attack_windup
+	_is_bite = target is Player and randf() < bite_chance
+	_strike_side = -_strike_side
 	_cooldown_left = attack_windup + attack_cooldown
 
 
 func _land_attack() -> void:
+	if (_is_bite and is_instance_valid(_attack_target) and _can_reach(_attack_target, attack_range + 0.3)
+			and _player.grapple.try_start(self)):
+		_is_grabbing = true
+		return
+	_strike_left = STRIKE_SECONDS
 	if not is_instance_valid(_attack_target):
 		return
-	if _attack_target == _player:
-		if _can_reach_player(attack_range + 0.3):
-			_player.stats.take_damage(player_damage)
+	if _attack_target is Player or _attack_target is Survivor:
+		if _can_reach(_attack_target, attack_range + 0.3):
+			if _attack_target is Player:
+				(_attack_target as Player).stats.take_damage(player_damage)
+			else:
+				(_attack_target as Survivor).take_damage(player_damage)
 	else:
 		var damageable := Damageable.find_on(_attack_target)
 		if damageable:
@@ -242,23 +370,97 @@ func _die() -> void:
 	set_deferred("collision_layer", 0)
 	set_deferred("collision_mask", 0)
 	var tween := create_tween()
-	tween.tween_property(_model, "rotation:x", PI / 2.0, 0.45).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	tween.tween_property(_model, "rotation:x", _model.rotation.x if is_crawling else PI / 2.0, 0.45).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 	tween.parallel().tween_property(_model, "position:y", 0.15, 0.45)
 	tween.tween_interval(20.0)
 	tween.tween_callback(queue_free)
 
 
 func _animate(delta: float) -> void:
+	_strike_left -= delta
 	var speed := Vector2(velocity.x, velocity.z).length()
 	_walk_phase += speed * delta * 3.5
-	var swing := sin(_walk_phase) * minf(speed * 0.3, 0.6)
+	var is_running := state != State.WANDER and speed > 0.5
+	var stride := minf(speed * 0.4, 1.0)
+	var step := sin(_walk_phase)
+	var swing := step * minf(speed * 0.3, 0.85 if is_running else 0.5)
 	_leg_left.rotation.x = swing
 	_leg_right.rotation.x = -swing
 
-	# Tay giơ ra trước khi săn mồi, vung lên rồi bổ xuống khi đánh.
-	var arms := PI * 0.45 if state != State.WANDER else 0.15
-	if _windup_left > 0.0:
-		arms = PI * 0.8
+	# Chạy thì chúi người theo tốc độ; ngửa ra lấy đà rồi chồm tới khi vồ.
+	var lean := minf(speed * 0.07, 0.32) if is_running else 0.0
+	var offset := Vector3(0.0, -absf(step) * (0.07 if is_running else 0.04) * stride, 0.0)
+	var twist := step * 0.12 * stride
 	var weight := 1.0 - exp(-12.0 * delta)
-	_arm_left.rotation.x = lerpf(_arm_left.rotation.x, arms + swing * 0.3, weight)
-	_arm_right.rotation.x = lerpf(_arm_right.rotation.x, arms - swing * 0.3, weight)
+	if _windup_left > 0.0:
+		var windup := 1.0 - _windup_left / attack_windup
+		lean = -0.15 * windup
+		twist = -0.35 * _strike_side * windup
+	elif _strike_left > 0.0:
+		lean = 0.12
+		twist = 0.4 * _strike_side
+		offset = Vector3(0.0, -0.06, 0.0)
+		weight = 1.0 - exp(-28.0 * delta)
+	if _is_grabbing:
+		# Rướn đầu cắn, giật qua giật lại.
+		var gnaw := Time.get_ticks_msec() / 1000.0 * 11.0
+		lean = 0.1 + sin(gnaw) * 0.05
+		twist = sin(gnaw * 0.7) * 0.14
+	elif _shoved_left > 0.0:
+		lean = -0.4 * minf(_shoved_left / SHOVE_SECONDS * 1.6, 1.0)
+		twist = 0.3 * _strike_side
+	if is_crawling:
+		lean *= 0.3
+		twist = 0.0
+	_model.position = _model.position.lerp(_model_rest + offset, weight)
+	_model.rotation = _model.rotation.lerp(
+			Vector3(_model_rest_pitch - lean, twist, cos(_walk_phase) * 0.07 * stride), weight)
+
+	# Tay: buông khi lang thang, với tới trước khi đuổi, giơ cao lấy đà rồi bổ xuống.
+	var left := 0.15 - swing * 0.5
+	var right := 0.15 + swing * 0.5
+	if _windup_left > 0.0:
+		# Tay chính giơ cao hơn, tay kia với ra để túm.
+		left = PI * (0.88 if _strike_side < 0.0 else 0.6)
+		right = PI * (0.88 if _strike_side > 0.0 else 0.6)
+	elif _strike_left > 0.0:
+		left = PI * (0.16 if _strike_side < 0.0 else 0.36)
+		right = PI * (0.16 if _strike_side > 0.0 else 0.36)
+	elif _shoved_left > 0.0:
+		# Hai tay văng lên khi mất thăng bằng.
+		left = PI * 0.62
+		right = PI * 0.5
+	elif state != State.WANDER:
+		left = PI * 0.42 - swing * 0.45
+		right = PI * 0.42 + swing * 0.45
+	if is_crawling:
+		left = PI * 0.95 - swing * 0.5
+		right = PI * 0.95 + swing * 0.5
+		if _windup_left > 0.0:
+			left = PI * 1.15
+			right = PI * 1.15
+		elif _strike_left > 0.0:
+			left = PI * 0.7
+			right = PI * 0.7
+	_arm_left.rotation.x = lerpf(_arm_left.rotation.x, left, weight)
+	_arm_right.rotation.x = lerpf(_arm_right.rotation.x, right, weight)
+
+
+# Các con cùng loại dùng chung vật liệu để không tốn thêm bộ nhớ.
+func _apply_colors() -> void:
+	for part: MeshInstance3D in [$Model/Head, $Model/ArmLeft/Mesh, $Model/ArmRight/Mesh]:
+		part.material_override = _shared_material(skin_color)
+	$Model/Torso.material_override = _shared_material(shirt_color)
+	$Model/LegLeft/Mesh.material_override = _shared_material(pants_color)
+	$Model/LegRight/Mesh.material_override = _shared_material(pants_color)
+
+
+static var _materials: Dictionary[Color, StandardMaterial3D] = {}
+
+
+static func _shared_material(color: Color) -> StandardMaterial3D:
+	if not _materials.has(color):
+		var material := StandardMaterial3D.new()
+		material.albedo_color = color
+		_materials[color] = material
+	return _materials[color]

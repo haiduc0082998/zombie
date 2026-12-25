@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/loot/loot_table.gd" id="t"]
+[ext_resource type="Script" path="res://scripts/loot/loot_entry.gd" id="e"]
+[ext_resource type="Resource" path="res://resources/items/scrap.tres" id="scrap"]
+[ext_resource type="Resource" path="res://resources/items/gas_can.tres" id="gas_can"]
+[ext_resource type="Resource" path="res://resources/items/wood.tres" id="wood"]
+[ext_resource type="Resource" path="res://resources/items/gloves.tres" id="gloves"]
+[ext_resource type="Resource" path="res://resources/items/axe.tres" id="axe"]
+
+[sub_resource type="Resource" id="r_scrap"]
+script = ExtResource("e")
+item = ExtResource("scrap")
+weight = 8
+min_count = 3
+max_count = 9
+
+[sub_resource type="Resource" id="r_gas_can"]
+script = ExtResource("e")
+item = ExtResource("gas_can")
+weight = 4
+min_count = 1
+max_count = 2
+
+[sub_resource type="Resource" id="r_wood"]
+script = ExtResource("e")
+item = ExtResource("wood")
+weight = 3
+min_count = 2
+max_count = 6
+
+[sub_resource type="Resource" id="r_gloves"]
+script = ExtResource("e")
+item = ExtResource("gloves")
+weight = 2
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_axe"]
+script = ExtResource("e")
+item = ExtResource("axe")
+weight = 1.5
+min_count = 1
+max_count = 1
+
+[resource]
+script = ExtResource("t")
+entries = Array[ExtResource("e")]([SubResource("r_scrap"), SubResource("r_gas_can"), SubResource("r_wood"), SubResource("r_gloves"), SubResource("r_axe")])
+min_rolls = 1
+max_rolls = 3
+empty_chance = 0.1

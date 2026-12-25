@@ -1,10 +1,27 @@
 extends AnimatableBody3D
 ## Cửa bản lề. Gốc tọa độ của node là trục bản lề; cửa mở ra xa người chơi.
-## Zombie hoặc đạn có thể phá sập cửa.
+## Zombie hoặc đạn có thể phá sập cửa. Cửa kẹt thì người chơi phải đạp (E) hoặc chạy lấy đà húc vào.
+
+const GROUP := "doors"
+const IMPACT_NOISE_RADIUS := 12.0
+## Mỗi cú làm giảm chừng này độ kẹt: húc 2 lần hoặc đạp 3 lần thì bung.
+const RAM_FORCE := 3
+const KICK_FORCE := 2
 
 @export var open_angle_degrees := 90.0
 @export var duration := 0.45
 @export var health := 100.0
+
+@export_group("Kẹt cửa")
+@export var is_jammed := false:
+	set(value):
+		is_jammed = value
+		if is_node_ready():
+			_update_prompt()
+## Độ kẹt còn lại, về 0 thì cửa bung.
+@export var jam_strength := 6
+@export var ram_stamina_cost := 25.0
+@export var kick_stamina_cost := 18.0
 
 var is_open := false
 var is_broken := false
@@ -17,6 +34,7 @@ var _tween: Tween
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	_closed_transform = global_transform
 	_closed_rotation_y = rotation.y
 	_interactable.interacted.connect(_on_interacted)
@@ -25,16 +43,86 @@ func _ready() -> void:
 
 
 func _on_interacted(by: Node3D) -> void:
+	if is_jammed:
+		if by is Player:
+			_try_kick(by)
+		return
 	is_open = not is_open
+	_turn_handle()
 	var target := _closed_rotation_y
 	if is_open:
-		var local := _closed_transform.affine_inverse() * by.global_position
-		target += deg_to_rad(open_angle_degrees) * (1.0 if local.z >= 0.0 else -1.0)
+		target += deg_to_rad(open_angle_degrees) * _push_side(by)
+	_restart_tween().tween_property(self, "rotation:y", target, duration).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	_update_prompt()
+
+
+func _try_kick(by: Player) -> void:
+	if by.stats.stamina < kick_stamina_cost:
+		by.notified.emit("Đuối sức rồi, nghỉ một chút đã")
+	else:
+		by.start_kick(self)
+
+
+## Người chơi lao vai vào cửa kẹt. Trả về true nếu cửa bung ra.
+func ram(by: Player) -> bool:
+	return _hit_jam(by, RAM_FORCE, ram_stamina_cost)
+
+
+## Bàn chân chạm cửa. Trả về true nếu cửa bung ra.
+func kick(by: Player) -> bool:
+	return _hit_jam(by, KICK_FORCE, kick_stamina_cost)
+
+
+## Vectơ ngang, vuông góc với cửa đóng, từ người tới mặt cửa.
+func offset_to_face(from: Vector3) -> Vector3:
+	var local := _closed_transform.affine_inverse() * from
+	return _closed_transform.basis * Vector3(0.0, 0.0, -local.z)
+
+
+func _hit_jam(by: Player, force: int, cost: float) -> bool:
+	if not is_jammed:
+		return false
+	if not by.stats.spend_stamina(cost):
+		by.notified.emit("Đuối sức rồi, nghỉ một chút đã")
+		_jolt(by, 1.0)
+		return false
+	get_tree().call_group("zombies", "hear_noise", global_position, IMPACT_NOISE_RADIUS)
+	jam_strength -= force
+	if jam_strength > 0:
+		_jolt(by, 1.5 * force)
+		return false
+	is_jammed = false
+	is_open = true
+	var target := _closed_rotation_y + deg_to_rad(open_angle_degrees) * _push_side(by)
+	# Bung nhanh, quá đà một chút rồi dội lại.
+	_restart_tween().tween_property(self, "rotation:y", target, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_update_prompt()
+	return true
+
+
+# Hướng xoay để cửa mở ra xa người đẩy.
+func _push_side(by: Node3D) -> float:
+	return 1.0 if (_closed_transform.affine_inverse() * by.global_position).z >= 0.0 else -1.0
+
+
+# Cửa giật nhẹ quanh bản lề rồi rung tắt dần.
+func _jolt(by: Node3D, degrees: float) -> void:
+	var tween := _restart_tween()
+	tween.tween_property(self, "rotation:y", _closed_rotation_y + deg_to_rad(degrees) * _push_side(by), 0.05)
+	tween.tween_property(self, "rotation:y", _closed_rotation_y, 0.4).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+
+
+func _turn_handle() -> void:
+	var tween := create_tween()
+	tween.tween_property($Handle, "rotation:z", deg_to_rad(-35.0), 0.1)
+	tween.tween_property($Handle, "rotation:z", 0.0, 0.2)
+
+
+func _restart_tween() -> Tween:
 	if _tween:
 		_tween.kill()
 	_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	_tween.tween_property(self, "rotation:y", target, duration).set_trans(Tween.TRANS_SINE)
-	_update_prompt()
+	return _tween
 
 
 func _on_damaged(amount: float, by: Node3D) -> void:
@@ -56,12 +144,13 @@ func _break(by: Node3D) -> void:
 	set_deferred("collision_mask", 0)
 	_interactable.queue_free()
 	var fall := -1.0 if to_local(by.global_position).z >= 0.0 else 1.0
-	if _tween:
-		_tween.kill()
-	_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	_tween.tween_property(self, "rotation:x", fall * PI / 2.0, 0.35).set_ease(Tween.EASE_IN)
+	is_jammed = false
+	_restart_tween().tween_property(self, "rotation:x", fall * PI / 2.0, 0.35).set_ease(Tween.EASE_IN)
 	_tween.parallel().tween_property(self, "position:y", position.y + 0.04, 0.35)
 
 
 func _update_prompt() -> void:
+	if is_jammed:
+		_interactable.prompt = "Cửa kẹt: đạp cửa (hoặc Shift chạy húc vào)"
+		return
 	_interactable.prompt = "Đóng cửa" if is_open else "Mở cửa"

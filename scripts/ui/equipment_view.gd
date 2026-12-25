@@ -7,13 +7,14 @@ signal slot_pressed(slot: Equipment.Slot, button: MouseButton)
 signal slot_hovered(slot: int)
 
 const WIDTH := 250.0
-const HEIGHT := 66.0
+const HEIGHT := 58.0
 const ROWS: Array[Array] = [
 	[Equipment.Slot.PRIMARY_1],
 	[Equipment.Slot.PRIMARY_2],
 	[Equipment.Slot.SIDEARM, Equipment.Slot.MELEE],
-	[Equipment.Slot.HELMET, Equipment.Slot.ARMOR],
-	[Equipment.Slot.RIG, Equipment.Slot.BACKPACK],
+	[Equipment.Slot.HELMET, Equipment.Slot.MASK, Equipment.Slot.ARMOR],
+	[Equipment.Slot.GLOVES, Equipment.Slot.PANTS, Equipment.Slot.BOOTS],
+	[Equipment.Slot.RIG, Equipment.Slot.BELT, Equipment.Slot.BACKPACK],
 ]
 const PLACEHOLDERS: Dictionary[Equipment.Slot, String] = {
 	Equipment.Slot.PRIMARY_1: "[1] Súng chính",
@@ -24,6 +25,11 @@ const PLACEHOLDERS: Dictionary[Equipment.Slot, String] = {
 	Equipment.Slot.ARMOR: "Áo giáp",
 	Equipment.Slot.RIG: "Áo chiến thuật",
 	Equipment.Slot.BACKPACK: "Balo",
+	Equipment.Slot.MASK: "Mặt nạ",
+	Equipment.Slot.GLOVES: "Găng tay",
+	Equipment.Slot.PANTS: "Quần",
+	Equipment.Slot.BOOTS: "Giày",
+	Equipment.Slot.BELT: "Đai lưng",
 }
 
 var held: ItemData:
@@ -42,7 +48,7 @@ func _init() -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 2)
 		add_child(row)
-		var slot_width := WIDTH if row_slots.size() == 1 else WIDTH / 2.0 - 1.0
+		var slot_width := (WIDTH - 2.0 * (row_slots.size() - 1)) / row_slots.size()
 		for slot: Equipment.Slot in row_slots:
 			var view := ItemSlot.new(Vector2(slot_width, HEIGHT))
 			view.placeholder = PLACEHOLDERS[slot]

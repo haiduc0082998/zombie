@@ -7,6 +7,11 @@
 [ext_resource type="Script" path="res://scripts/inventory/equipment.gd" id="5"]
 [ext_resource type="PackedScene" path="res://scenes/combat/weapon_holder.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://scenes/player/builder.tscn" id="7"]
+[ext_resource type="Script" path="res://scripts/player/view_motion.gd" id="8"]
+[ext_resource type="ArrayMesh" path="res://assets/characters/arm_mesh.tres" id="9"]
+[ext_resource type="ArrayMesh" path="res://assets/characters/thigh_mesh.tres" id="10"]
+[ext_resource type="ArrayMesh" path="res://assets/characters/shin_mesh.tres" id="11"]
+[ext_resource type="Script" path="res://scripts/player/grapple.gd" id="12"]
 
 [sub_resource type="CapsuleShape3D" id="body"]
 radius = 0.35
@@ -34,6 +39,29 @@ collision_mask = 5
 
 [node name="Weapon" parent="Camera" instance=ExtResource("6")]
 
+[node name="BraceArm" type="Node3D" parent="Camera"]
+visible = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Camera/BraceArm"]
+rotation = Vector3(0, -1.5, 0.12)
+cast_shadow = 0
+mesh = ExtResource("9")
+
+[node name="KickLeg" type="Node3D" parent="."]
+visible = false
+position = Vector3(0.1, 1.05, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="KickLeg"]
+cast_shadow = 0
+mesh = ExtResource("10")
+
+[node name="Shin" type="Node3D" parent="KickLeg"]
+position = Vector3(0, -0.45, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="KickLeg/Shin"]
+cast_shadow = 0
+mesh = ExtResource("11")
+
 [node name="Stats" type="Node" parent="."]
 script = ExtResource("3")
 
@@ -45,6 +73,12 @@ capacity = 5
 script = ExtResource("5")
 
 [node name="Builder" parent="." instance=ExtResource("7")]
+
+[node name="Grapple" type="Node" parent="."]
+script = ExtResource("12")
+
+[node name="ViewMotion" type="Node" parent="."]
+script = ExtResource("8")
 
 [node name="HUD" parent="." instance=ExtResource("2")]
 

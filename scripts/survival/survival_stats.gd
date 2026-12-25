@@ -1,6 +1,6 @@
 class_name SurvivalStats
 extends Node
-## Sức khỏe, đói, khát của người chơi. Mọi chỉ số chạy từ 0 đến 100, 100 là tốt nhất
+## Sức khỏe, đói, khát, thể lực của người chơi. Mọi chỉ số chạy từ 0 đến 100, 100 là tốt nhất
 ## (hunger = 100 nghĩa là no, thirst = 100 nghĩa là đủ nước).
 
 signal changed
@@ -13,6 +13,8 @@ const MAX_VALUE := 100.0
 @export var health := 100.0
 @export var hunger := 70.0
 @export var thirst := 60.0
+## Dùng để chạy và tông cửa, tự hồi khi nghỉ.
+@export var stamina := 100.0
 
 @export_group("Tốc độ mỗi giây")
 @export var hunger_drain := 0.17
@@ -22,6 +24,9 @@ const MAX_VALUE := 100.0
 ## Máu mất mỗi giây cho từng chỉ số đã cạn.
 @export var starving_damage := 1.0
 @export var health_regen := 0.5
+@export var bleed_damage := 1.0
+@export var stamina_drain := 12.0
+@export var stamina_regen := 14.0
 
 @export_group("Ngưỡng")
 ## Máu chỉ hồi khi cả đói và khát trên mức này.
@@ -29,11 +34,21 @@ const MAX_VALUE := 100.0
 ## Khát dưới mức này thì đi chậm dần.
 @export var slow_threshold := 25.0
 @export var min_speed_multiplier := 0.6
+## Nghỉ chừng này giây sau khi gắng sức thì thể lực mới bắt đầu hồi.
+@export var stamina_regen_delay := 0.8
+## Vết cắn tự khô sau chừng này giây nếu không băng.
+@export var bleed_seconds := 30.0
+## Đã kiệt sức thì phải hồi tới mức này mới chạy lại được.
+@export var recovered_stamina := 20.0
 
 var is_sprinting := false
 var is_dead := false
+var is_exhausted := false
+var bleed_left := 0.0
 ## Tỉ lệ sát thương đòn đánh được giáp chặn.
 var protection := 0.0
+
+var _rest_time := 0.0
 
 
 func _physics_process(delta: float) -> void:
@@ -48,6 +63,8 @@ func advance(delta: float) -> void:
 	hunger = maxf(hunger - hunger_drain * drain, 0.0)
 	thirst = maxf(thirst - thirst_drain * drain, 0.0)
 
+	_advance_stamina(delta)
+
 	var health_rate := 0.0
 	if hunger <= 0.0:
 		health_rate -= starving_damage
@@ -55,8 +72,54 @@ func advance(delta: float) -> void:
 		health_rate -= starving_damage
 	if hunger > regen_threshold and thirst > regen_threshold:
 		health_rate = health_regen
+	# Đang chảy máu thì không hồi được.
+	if is_bleeding():
+		bleed_left -= delta
+		health_rate = minf(health_rate, 0.0) - bleed_damage
 	_set_health(health + health_rate * delta)
 	changed.emit()
+
+
+func start_bleeding() -> void:
+	bleed_left = bleed_seconds
+	changed.emit()
+
+
+func is_bleeding() -> bool:
+	return bleed_left > 0.0
+
+
+func _advance_stamina(delta: float) -> void:
+	if is_sprinting:
+		_use_stamina(stamina_drain * delta)
+		return
+	_rest_time += delta
+	if _rest_time >= stamina_regen_delay:
+		# Đói hoặc khát thì hồi chậm một nửa.
+		var weak := hunger < slow_threshold or thirst < slow_threshold
+		stamina = minf(stamina + stamina_regen * (0.5 if weak else 1.0) * delta, MAX_VALUE)
+	if stamina >= recovered_stamina:
+		is_exhausted = false
+
+
+## Trả về false (và không trừ gì) nếu không đủ sức.
+func spend_stamina(amount: float) -> bool:
+	if stamina < amount:
+		return false
+	_use_stamina(amount)
+	changed.emit()
+	return true
+
+
+func can_sprint() -> bool:
+	return not is_exhausted and stamina > 0.0
+
+
+func _use_stamina(amount: float) -> void:
+	_rest_time = 0.0
+	stamina = maxf(stamina - amount, 0.0)
+	if stamina <= 0.0:
+		is_exhausted = true
 
 
 func take_damage(amount: float) -> void:
@@ -67,14 +130,23 @@ func take_damage(amount: float) -> void:
 	hurt.emit()
 
 
+static func is_consumable(item: ItemData) -> bool:
+	return item.hunger_restore > 0.0 or item.thirst_restore > 0.0 or item.health_restore > 0.0
+
+
 ## Trả về false nếu vật phẩm không có tác dụng lúc này (để không phí đồ).
 func consume(item: ItemData) -> bool:
 	var helps_hunger := item.hunger_restore > 0.0 and hunger < MAX_VALUE - 1.0
 	var helps_thirst := item.thirst_restore > 0.0 and thirst < MAX_VALUE - 1.0
-	if is_dead or not (helps_hunger or helps_thirst):
+	var helps_health := item.health_restore > 0.0 and health < MAX_VALUE - 1.0
+	var helps_bleeding := item.stops_bleeding and is_bleeding()
+	if is_dead or not (helps_hunger or helps_thirst or helps_health or helps_bleeding):
 		return false
 	hunger = clampf(hunger + item.hunger_restore, 0.0, MAX_VALUE)
 	thirst = clampf(thirst + item.thirst_restore, 0.0, MAX_VALUE)
+	if helps_bleeding:
+		bleed_left = 0.0
+	_set_health(health + item.health_restore)
 	changed.emit()
 	return true
 

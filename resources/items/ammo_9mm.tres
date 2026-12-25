@@ -13,6 +13,6 @@ size = Vector3(0.07, 0.05, 0.11)
 script = ExtResource("1")
 id = &"ammo_9mm"
 display_name = "Đạn 9mm"
-description = "Hộp đạn dùng cho súng lục."
+description = "Hộp đạn dùng cho súng lục và tiểu liên."
 max_stack = 30
 mesh = SubResource("mesh")

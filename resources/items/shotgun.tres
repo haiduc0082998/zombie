@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/weapon_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/shotgun_mesh.tres" id="2"]
+[ext_resource type="Resource" path="res://resources/items/ammo_12g.tres" id="3"]
+[resource]
+script = ExtResource("1")
+id = &"shotgun"
+display_name = "Súng săn"
+description = "Bắn chùm 8 viên, mạnh ở gần. Dùng đạn 12."
+max_stack = 1
+mesh = ExtResource("2")
+kind = 1
+rest_rotation_degrees = Vector3(0, 0, 90)
+ammo = ExtResource("3")
+magazine_size = 6
+damage = 16.0
+max_range = 25.0
+fire_interval = 0.8
+reload_time = 2.6
+recoil_degrees = 5.0
+hip_spread_degrees = 4.0
+pellets = 8
+sight_height = 0.037
+muzzle_position = Vector3(0, 0.014, -0.56)
+noise_radius = 45.0
+support_position = Vector3(0, -0.04, -0.26)

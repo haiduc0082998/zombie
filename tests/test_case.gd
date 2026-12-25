@@ -14,16 +14,24 @@ func _initialize() -> void:
 
 func _start() -> void:
 	OS.add_logger(_errors)
-	_room = load("res://scenes/world/test_room.tscn").instantiate()
+	_room = load(_scene_path()).instantiate()
 	root.add_child(_room)
 	_player = _room.get_node("Player")
 	# Zombie của phòng mẫu làm nhiễu các test khác; test zombie tự thả con của nó.
-	_room.get_node("Zombies").free()
+	if _room.has_node("Zombies"):
+		_room.get_node("Zombies").free()
+	await process_frame
+	# Cắn là ngẫu nhiên nên tắt đi; grapple_test tự bật lại.
+	_player.grapple.immune_left = INF
 	await _frames(30)
 	await _run()
 	_check("không có lỗi script", _errors.count == 0)
 	print("KẾT QUẢ: ", "ĐẠT" if _failures == 0 else "%d LỖI" % _failures)
 	quit(mini(_failures, 1))
+
+
+func _scene_path() -> String:
+	return "res://scenes/world/test_room.tscn"
 
 
 func _run() -> void:

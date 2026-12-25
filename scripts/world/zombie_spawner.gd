@@ -1,0 +1,84 @@
+class_name ZombieSpawner
+extends Node
+## Chỉ giữ zombie quanh người chơi: điểm ở gần thì thả ra, đi xa thì thu lại.
+## Nhờ vậy thành phố có hàng trăm điểm mà máy chỉ chạy tối đa `max_alive` con.
+
+const CHECK_INTERVAL := 0.5
+
+@export var points: PackedVector3Array = []
+@export var types: Array[PackedScene] = []
+## Tỉ lệ của từng loại, cùng thứ tự với `types`.
+@export var weights: PackedFloat32Array = []
+@export var max_alive := 16
+@export var min_distance := 22.0
+@export var max_distance := 55.0
+@export var despawn_distance := 75.0
+## Con bị giết thì điểm đó chờ chừng này giây mới có con mới.
+@export var respawn_seconds := 420.0
+
+var _alive: Dictionary[int, Zombie] = {}
+var _blocked_until: Dictionary[int, float] = {}
+var _time := 0.0
+var _check_left := 0.0
+var _random := RandomNumberGenerator.new()
+
+
+func _physics_process(delta: float) -> void:
+	_time += delta
+	_check_left -= delta
+	if _check_left > 0.0:
+		return
+	_check_left = CHECK_INTERVAL
+	var player: Player = get_tree().get_first_node_in_group("player")
+	if player:
+		_collect(player.global_position)
+		_spawn_one(player.global_position)
+
+
+func alive_count() -> int:
+	return _alive.size()
+
+
+func _collect(center: Vector3) -> void:
+	for index: int in _alive.keys():
+		var zombie := _alive[index]
+		if not is_instance_valid(zombie) or zombie.state == Zombie.State.DEAD:
+			_alive.erase(index)
+			_blocked_until[index] = _time + respawn_seconds
+		elif zombie.global_position.distance_to(center) > despawn_distance:
+			_alive.erase(index)
+			zombie.queue_free()
+
+
+# Mỗi lần kiểm tra chỉ thả một con để không giật hình.
+func _spawn_one(center: Vector3) -> void:
+	var map := get_viewport().find_world_3d().navigation_map
+	if _alive.size() >= max_alive or NavigationServer3D.map_get_iteration_id(map) == 0:
+		return
+	var candidates: PackedInt32Array = []
+	for index in points.size():
+		var distance := points[index].distance_to(center)
+		if (distance >= min_distance and distance <= max_distance and not _alive.has(index)
+				and _blocked_until.get(index, 0.0) <= _time):
+			candidates.append(index)
+	if candidates.is_empty():
+		return
+	var chosen := candidates[_random.randi() % candidates.size()]
+	if _is_in_view(points[chosen]):
+		return
+	var zombie: Zombie = types[_random.rand_weighted(weights)].instantiate()
+	# Điểm có thể vướng đồ đạc nên dời ra chỗ đi được gần nhất.
+	zombie.position = NavigationServer3D.map_get_closest_point(map, points[chosen])
+	zombie.rotation.y = _random.randf() * TAU
+	add_child(zombie)
+	_alive[chosen] = zombie
+
+
+# Không để zombie hiện ra ngay trước mắt.
+func _is_in_view(point: Vector3) -> bool:
+	var camera := get_viewport().get_camera_3d()
+	var chest := point + Vector3.UP
+	if camera == null or not camera.is_position_in_frustum(chest):
+		return false
+	var space := camera.get_world_3d().direct_space_state
+	return space.intersect_ray(PhysicsRayQueryParameters3D.create(camera.global_position, chest, 1)).is_empty()

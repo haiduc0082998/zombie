@@ -14,3 +14,4 @@ kind = 2
 mesh = ExtResource("2")
 rest_rotation_degrees = Vector3(0, 0, 90)
 ammo = ExtResource("3")
+support_position = Vector3(-0.02, -0.09, 0.02)

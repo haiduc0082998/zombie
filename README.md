@@ -9,29 +9,43 @@ Mở `project.godot` bằng Godot 4.8 rồi nhấn F5.
 | Phím | Hành động |
 |---|---|
 | W A S D | Di chuyển |
-| Shift | Chạy |
+| Shift | Chạy (tốn thể lực). Chạy lấy đà húc vào cửa bị kẹt để mở |
 | Space | Nhảy |
 | Chuột | Nhìn |
-| E | Tương tác, nhặt đồ |
+| E | Tương tác, nhặt đồ, đạp cửa bị kẹt |
 | Chuột trái / phải | Bắn (giữ để bắn liên thanh với súng trường) / giữ để ngắm |
+| F | Nhấn liên tục để gạt zombie khi bị chộp tay cắn |
 | R | Nạp đạn |
 | 1 2 3 4 | Rút / cất súng chính 1, súng chính 2, súng lục, dao |
 | B | Bảng xây dựng. Khi đang đặt: chuột trái đặt, R xoay, chuột phải thôi |
+| N | Bảng cộng đồng: xem và giao việc cho thành viên |
 | X | Tháo dỡ công trình đang nhìn, hoàn lại nửa vật liệu |
 | Tab | Mở / đóng túi đồ (chuột trái: dùng, mặc, tháo; chuột phải: bỏ ra) |
 | Esc / click chuột | Thả / bắt lại con trỏ |
 
 Khi mở rương: chuột trái chuyển cả ô giữa túi và kho, chuột phải chuyển 1 món.
 
+## Cách chơi
+
+Bắt đầu giữa thành phố với một con dao. Lục nhà, tủ, xe hỏng để tìm đồ; thùng quân sự ở góc tây nam thành phố có súng tốt nhất nhưng đông zombie. Xây giường và rương kho, rồi tìm 5 người sống sót (chấm xanh dương trên bản đồ) để lập căn cứ.
+
+Muốn thử nhanh từng hệ thống: mở `scenes/world/test_room.tscn` và nhấn F6.
+
 ## Chạy test
 
 ```
 godot --headless --fixed-fps 60 --path . --script res://tests/smoke_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/survival_test.gd
+godot --headless --fixed-fps 60 --path . --script res://tests/door_test.gd
+godot --headless --fixed-fps 60 --path . --script res://tests/melee_test.gd
+godot --headless --fixed-fps 60 --path . --script res://tests/grapple_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/weapon_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/zombie_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/equipment_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/building_test.gd
+godot --headless --fixed-fps 60 --path . --script res://tests/zombie_types_test.gd
+godot --headless --fixed-fps 60 --path . --script res://tests/community_test.gd
+godot --headless --fixed-fps 60 --path . --script res://tests/city_test.gd
 ```
 
 Project phải được mở trong editor ít nhất một lần trước đó, hoặc chạy `godot --headless --path . --import`.

@@ -108,6 +108,91 @@ func _items() -> void:
 	})
 
 
+	_save("characters/arm_mesh", {
+		BLACK: [
+			[Vector3(0.062, 0.05, 0.075), Vector3(0, -0.008, 0.0)],
+			[Vector3(0.022, 0.045, 0.05), Vector3(0.026, 0.03, -0.012)],
+			[Vector3(0.058, 0.058, 0.09), Vector3(0, 0, 0.075)],
+		],
+		Color(0.18, 0.24, 0.36): [
+			[Vector3(0.075, 0.075, 0.2), Vector3(0, 0, 0.2)],
+			[Vector3(0.09, 0.09, 0.3), Vector3(0, 0, 0.42)],
+		],
+	})
+	# Chân đạp: gốc ở khớp hông và khớp gối, duỗi xuống -Y, mũi giày về -Z.
+	_save("characters/thigh_mesh", {
+		Color(0.2, 0.21, 0.19): [[Vector3(0.16, 0.48, 0.17), Vector3(0, -0.22, 0)]],
+	})
+	_save("characters/shin_mesh", {
+		Color(0.2, 0.21, 0.19): [[Vector3(0.13, 0.36, 0.14), Vector3(0, -0.17, 0)]],
+		BLACK: [
+			[Vector3(0.14, 0.16, 0.15), Vector3(0, -0.36, 0)],
+			[Vector3(0.13, 0.08, 0.29), Vector3(0, -0.43, -0.07)],
+		],
+	})
+	_save("items/shotgun_mesh", {
+		STEEL: [
+			[Vector3(0.04, 0.055, 0.2), Vector3(0, 0, 0)], [Vector3(0.022, 0.022, 0.46), Vector3(0, 0.014, -0.32)],
+			[Vector3(0.02, 0.02, 0.38), Vector3(0, -0.012, -0.28)], [Vector3(0.006, 0.012, 0.006), Vector3(0, 0.031, -0.53)],
+		],
+		WOOD: [
+			[Vector3(0.044, 0.044, 0.15), Vector3(0, -0.014, -0.26)],
+			[Vector3(0.036, 0.06, 0.26), Vector3(0, -0.03, 0.21), Vector3(8, 0, 0)],
+			[Vector3(0.03, 0.07, 0.045), Vector3(0, -0.05, 0.09), Vector3(-25, 0, 0)],
+		],
+	})
+	_save("items/smg_mesh", {
+		STEEL: [
+			[Vector3(0.04, 0.055, 0.26), Vector3(0, 0, -0.04)], [Vector3(0.018, 0.018, 0.12), Vector3(0, 0, -0.22)],
+			[Vector3(0.024, 0.17, 0.035), Vector3(0, -0.11, -0.1)], [Vector3(0.01, 0.035, 0.18), Vector3(0, 0.005, 0.17)],
+			[Vector3(0.03, 0.09, 0.012), Vector3(0, -0.02, 0.26)], [Vector3(0.005, 0.02, 0.008), Vector3(0, 0.036, -0.16)],
+		],
+		BLACK: [[Vector3(0.028, 0.09, 0.04), Vector3(0, -0.07, 0.05), Vector3(-15, 0, 0)]],
+	})
+	_save("items/axe_mesh", {
+		WOOD: [[Vector3(0.028, 0.035, 0.55), Vector3(0, 0, -0.1)]],
+		Color(0.62, 0.16, 0.12): [[Vector3(0.03, 0.12, 0.09), Vector3(0, -0.03, -0.34)]],
+		Color(0.7, 0.72, 0.75): [[Vector3(0.016, 0.05, 0.13), Vector3(0, -0.11, -0.34)]],
+	})
+	_save("items/bandage_mesh", {
+		Color(0.9, 0.88, 0.82): [[Vector3(0.1, 0.07, 0.12), Vector3(0, 0.035, 0)]],
+		Color(0.8, 0.15, 0.15): [[Vector3(0.102, 0.045, 0.015), Vector3(0, 0.035, 0)], [Vector3(0.102, 0.015, 0.045), Vector3(0, 0.035, 0)]],
+	})
+	_save("items/medkit_mesh", {
+		Color(0.75, 0.15, 0.14): [[Vector3(0.1, 0.18, 0.26), Vector3(0, 0.09, 0)], [Vector3(0.03, 0.03, 0.1), Vector3(0, 0.2, 0)]],
+		Color(0.95, 0.95, 0.95): [[Vector3(0.104, 0.1, 0.03), Vector3(0, 0.09, 0)], [Vector3(0.104, 0.03, 0.1), Vector3(0, 0.09, 0)]],
+	})
+	_save("items/mask_mesh", {
+		BLACK: [[Vector3(0.1, 0.13, 0.17), Vector3(0, 0.08, 0)], [Vector3(0.07, 0.06, 0.06), Vector3(0.07, 0.04, 0.05)],
+			[Vector3(0.07, 0.06, 0.06), Vector3(0.07, 0.04, -0.05)]],
+		Color(0.45, 0.6, 0.65): [[Vector3(0.02, 0.04, 0.06), Vector3(0.052, 0.11, 0.04)], [Vector3(0.02, 0.04, 0.06), Vector3(0.052, 0.11, -0.04)]],
+	})
+	_save("items/gloves_mesh", {
+		BLACK: [[Vector3(0.05, 0.14, 0.09), Vector3(0, 0.07, 0.07)], [Vector3(0.05, 0.14, 0.09), Vector3(0, 0.07, -0.07)],
+			[Vector3(0.04, 0.06, 0.025), Vector3(0, 0.09, 0.0)]],
+	})
+	_save("items/pants_mesh", {
+		DARK_OLIVE: [[Vector3(0.14, 0.42, 0.13), Vector3(0, 0.21, 0.085)], [Vector3(0.14, 0.42, 0.13), Vector3(0, 0.21, -0.085)],
+			[Vector3(0.15, 0.14, 0.32), Vector3(0, 0.47, 0)]],
+		OLIVE: [[Vector3(0.1, 0.1, 0.03), Vector3(0, 0.27, 0.16)], [Vector3(0.1, 0.1, 0.03), Vector3(0, 0.27, -0.16)]],
+	})
+	_save("items/boots_mesh", {
+		Color(0.25, 0.17, 0.11): [[Vector3(0.24, 0.07, 0.09), Vector3(0.03, 0.045, 0.06)], [Vector3(0.11, 0.16, 0.09), Vector3(-0.03, 0.14, 0.06)],
+			[Vector3(0.24, 0.07, 0.09), Vector3(0.03, 0.045, -0.06)], [Vector3(0.11, 0.16, 0.09), Vector3(-0.03, 0.14, -0.06)]],
+		BLACK: [[Vector3(0.25, 0.015, 0.095), Vector3(0.03, 0.007, 0.06)], [Vector3(0.25, 0.015, 0.095), Vector3(0.03, 0.007, -0.06)]],
+	})
+	_save("items/belt_mesh", {
+		Color(0.28, 0.24, 0.17): [[Vector3(0.12, 0.05, 0.36), Vector3(0, 0.05, 0)], [Vector3(0.05, 0.1, 0.08), Vector3(0.08, 0.05, 0.11)],
+			[Vector3(0.05, 0.1, 0.08), Vector3(0.08, 0.05, -0.11)]],
+		STEEL: [[Vector3(0.02, 0.05, 0.05), Vector3(0.07, 0.05, 0)]],
+	})
+	_save("buildings/bed_mesh", {
+		WOOD: [[Vector3(0.95, 0.22, 2.0), Vector3(0, 0.16, 0)], [Vector3(0.95, 0.7, 0.06), Vector3(0, 0.35, -1.0)]],
+		Color(0.7, 0.68, 0.6): [[Vector3(0.9, 0.12, 1.9), Vector3(0, 0.33, 0.02)], [Vector3(0.6, 0.08, 0.35), Vector3(0, 0.42, -0.72)]],
+		Color(0.35, 0.42, 0.5): [[Vector3(0.93, 0.05, 1.2), Vector3(0, 0.4, 0.35)]],
+	})
+
+
 func _buildings() -> void:
 	var planks := []
 	for i in 7:

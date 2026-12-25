@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/buildings/bed_mesh.tres" id="m"]
+[ext_resource type="Script" path="res://scripts/combat/damageable.gd" id="d"]
+[ext_resource type="Script" path="res://scripts/building/building_piece.gd" id="p"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(0.95, 0.45, 2.05)
+
+[node name="Bed" type="StaticBody3D" groups=["beds"]]
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = ExtResource("m")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.225, 0)
+shape = SubResource("shape")
+
+[node name="Damageable" type="Node" parent="."]
+script = ExtResource("d")
+
+[node name="BuildingPiece" type="Node" parent="."]
+script = ExtResource("p")
+max_health = 120.0

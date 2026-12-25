@@ -25,7 +25,7 @@ func _test_menu() -> void:
 	_player.position = Vector3(12, 0, -10)
 	await _press_key(KEY_B)
 	var first: Button = menu.get_node("%List").get_child(0)
-	_check("B mở bảng xây", menu.visible and menu.get_node("%List").get_child_count() == 5)
+	_check("B mở bảng xây", menu.visible and menu.get_node("%List").get_child_count() == _builder.catalog.size())
 	_check("thiếu vật liệu thì khóa nút", first.disabled)
 	await _press_key(KEY_B)
 	_check("B đóng bảng xây", not menu.visible)

@@ -14,6 +14,15 @@ const WEAPON_ACTIONS: Array[StringName] = [&"weapon_1", &"weapon_2", &"weapon_3"
 ## Zombie nghe thấy tiếng chạy trong bán kính này.
 const SPRINT_NOISE_RADIUS := 7.0
 const SPRINT_NOISE_INTERVAL := 0.5
+## Phải lao nhanh chừng này mới tính là tông cửa.
+const RAM_MIN_SPEED := 2.6
+const RAM_KNOCKBACK := 3.5
+const RAM_STAGGER_SECONDS := 0.35
+const KICK_WINDUP := 0.3
+const KICK_RECOVERY := 0.35
+## Đứng cách cửa chừng này thì bàn chân vừa chạm khi duỗi thẳng.
+const KICK_DISTANCE := 0.98
+const KICK_STEP_SPEED := 4.0
 
 @export var walk_speed := 3.5
 @export var sprint_speed := 5.5
@@ -22,6 +31,8 @@ const SPRINT_NOISE_INTERVAL := 0.5
 @export var jump_velocity := 4.2
 ## Radian trên mỗi pixel chuột.
 @export var mouse_sensitivity := 0.0025
+## Trang bị có sẵn khi bắt đầu chơi.
+@export var starting_gear: Array[ItemData] = []
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _focused: Interactable
@@ -30,6 +41,10 @@ var _prompt := ""
 var _base_fov := 0.0
 var _pocket_slots := 0
 var _step_noise_left := 0.0
+var _stagger_left := 0.0
+## Cánh cửa đang đạp dở; null nếu không đạp.
+var _kick_door: Node3D
+var _kick_left := 0.0
 
 @onready var stats: SurvivalStats = $Stats
 @onready var inventory: Inventory = $Inventory
@@ -37,6 +52,8 @@ var _step_noise_left := 0.0
 @onready var weapon: WeaponHolder = $Camera/Weapon
 @onready var builder: Builder = $Builder
 @onready var _camera: Camera3D = $Camera
+@onready var grapple: Grapple = $Grapple
+@onready var _view: ViewMotion = $ViewMotion
 @onready var _ray: RayCast3D = $Camera/InteractionRay
 @onready var _hud: HUD = $HUD
 
@@ -47,6 +64,7 @@ func _ready() -> void:
 	_pocket_slots = inventory.capacity
 	weapon.bind(self, inventory, equipment)
 	weapon.fired.connect(_on_weapon_fired)
+	weapon.swung.connect(_view.play_strike)
 	_hud.bind(self)
 	_hud.build_menu.chosen.connect(_on_building_chosen)
 	_hud.inventory_panel.use_requested.connect(use_slot)
@@ -54,29 +72,43 @@ func _ready() -> void:
 	_hud.inventory_panel.unequip_requested.connect(unequip)
 	_hud.inventory_panel.drop_equipped_requested.connect(drop_equipped)
 	stats.died.connect(_on_died)
+	grapple.changed.connect(_on_grapple_changed)
+	for item in starting_gear:
+		pick_up(item.make_instance(), 1)
 
 
 # Xử lý ở _input vì giao diện sẽ nuốt phím Tab trước khi tới _unhandled_input.
 func _input(event: InputEvent) -> void:
 	if stats.is_dead:
 		return
+	if grapple.is_active():
+		if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F:
+			grapple.push()
+			_view.play_push()
+		# Đang giằng co thì chưa làm được việc khác.
+		if event is InputEventKey and event.physical_keycode != KEY_ESCAPE:
+			get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("build"):
 		_toggle_build_menu()
 		get_viewport().set_input_as_handled()
 		return
-	if ((_hud.build_menu.visible or builder.current) and event is InputEventKey
+	if event.is_action_pressed("community"):
+		if _hud.community_panel.visible:
+			_close_menus()
+		else:
+			open_community()
+		get_viewport().set_input_as_handled()
+		return
+	if ((_hud.is_menu_open() or builder.current) and event is InputEventKey
 			and event.pressed and event.physical_keycode == KEY_ESCAPE):
-		builder.cancel()
-		_close_build_menu()
+		_close_menus()
 		get_viewport().set_input_as_handled()
 		return
 	var is_open := _hud.inventory_panel.visible
 	if event is InputEventKey and event.pressed:
 		if event.physical_keycode == KEY_TAB:
 			_set_inventory_open(not is_open)
-			get_viewport().set_input_as_handled()
-		elif is_open and event.physical_keycode == KEY_ESCAPE:
-			_set_inventory_open(false)
 			get_viewport().set_input_as_handled()
 
 
@@ -118,6 +150,8 @@ func _physics_process(delta: float) -> void:
 	_fire_automatic()
 	_move(delta)
 	_make_step_noise(delta)
+	if grapple.is_active():
+		_face_attacker(delta)
 	_update_focus()
 
 
@@ -127,7 +161,7 @@ func use_slot(slot: int) -> void:
 		return
 	if item.kind != ItemData.Kind.NORMAL:
 		_equip_from_bag(slot)
-	elif item.hunger_restore == 0.0 and item.thirst_restore == 0.0:
+	elif not stats.is_consumable(item):
 		notified.emit("Thứ này không dùng trực tiếp được")
 	elif stats.consume(item):
 		inventory.remove_at(slot)
@@ -135,8 +169,8 @@ func use_slot(slot: int) -> void:
 		notified.emit("Bạn chưa cần dùng thứ này")
 
 
-func open_storage(storage: Inventory) -> void:
-	_set_inventory_open(true, storage)
+func open_storage(storage: Inventory, storage_name := "Kho") -> void:
+	_set_inventory_open(true, storage, storage_name)
 
 
 ## Đặt một món trong ô xuống sàn trước mặt.
@@ -158,7 +192,7 @@ func pick_up(item: ItemData, amount: int) -> int:
 	if slot < 0 or equipment.item_in(slot):
 		return inventory.add(item, amount)
 	_set_equipped(slot, item)
-	if item is WeaponData and weapon.equipped == null:
+	if item is WeaponData and (weapon.equipped == null or weapon.equipped.is_melee):
 		weapon.toggle(item)
 	return 0
 
@@ -203,8 +237,7 @@ func drop_equipped(slot: Equipment.Slot) -> void:
 ## Đổi trang bị rồi cập nhật số ô túi và giáp. Trả về false (và giữ nguyên) nếu đồ trong túi không còn chỗ.
 func _set_equipped(slot: Equipment.Slot, item: ItemData) -> bool:
 	var old := equipment.put(slot, item)
-	var slots := (_pocket_slots + equipment.extra_slots_in(Equipment.Slot.RIG)
-			+ equipment.extra_slots_in(Equipment.Slot.BACKPACK))
+	var slots := _pocket_slots + equipment.extra_slots()
 	var fits := slots == inventory.capacity or inventory.set_capacity(slots)
 	if not fits:
 		equipment.put(slot, old)
@@ -226,35 +259,38 @@ func _find_drop_point() -> Vector3:
 
 
 func _has_control() -> bool:
-	return not stats.is_dead and not _hud.inventory_panel.visible and not _hud.build_menu.visible
+	return not stats.is_dead and not _hud.is_menu_open() and not grapple.is_active()
 
 
-func _set_inventory_open(open: bool, storage: Inventory = null) -> void:
-	_hud.build_menu.hide()
-	builder.cancel()
+func _set_inventory_open(open: bool, storage: Inventory = null, storage_name := "Kho") -> void:
+	_close_menus()
 	if open:
-		_hud.inventory_panel.open(storage)
-	else:
-		_hud.inventory_panel.hide()
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if open else Input.MOUSE_MODE_CAPTURED
+		_hud.inventory_panel.open(storage, storage_name)
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
-func _toggle_build_menu() -> void:
-	if _hud.build_menu.visible:
-		_close_build_menu()
-		return
-	_set_inventory_open(false)
-	_hud.build_menu.open()
+func open_community() -> void:
+	_close_menus()
+	_hud.community_panel.open()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
-func _close_build_menu() -> void:
-	_hud.build_menu.hide()
+func _close_menus() -> void:
+	builder.cancel()
+	_hud.close_menus()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
+func _toggle_build_menu() -> void:
+	var was_open := _hud.build_menu.visible
+	_close_menus()
+	if not was_open:
+		_hud.build_menu.open()
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
 func _on_building_chosen(data: BuildingData) -> void:
-	_close_build_menu()
+	_close_menus()
 	weapon.holster()
 	builder.start(data)
 
@@ -303,16 +339,85 @@ func _move(delta: float) -> void:
 		velocity.y = jump_velocity
 
 	var input := Vector2.ZERO
-	if has_control:
+	_stagger_left -= delta
+	if has_control and _stagger_left <= 0.0 and _kick_door == null:
 		input = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-	stats.is_sprinting = Input.is_action_pressed("sprint") and not input.is_zero_approx()
+	stats.is_sprinting = Input.is_action_pressed("sprint") and not input.is_zero_approx() and stats.can_sprint()
 	var speed := (sprint_speed if stats.is_sprinting else walk_speed) * stats.speed_multiplier()
+	speed *= 1.0 + equipment.speed_bonus()
 	var target := global_basis * Vector3(input.x, 0.0, input.y) * speed
 	var accel := acceleration if is_on_floor() else air_acceleration
 	var horizontal := Vector3(velocity.x, 0.0, velocity.z).move_toward(target, accel * delta)
 	velocity.x = horizontal.x
 	velocity.z = horizontal.z
+	if _kick_door:
+		_advance_kick(delta)
 	move_and_slide()
+	if stats.is_sprinting:
+		_ram_blocking_door(horizontal)
+
+
+# Bị chộp lúc đang mở túi hay đang xây thì bỏ dở để chống đỡ.
+func _on_grapple_changed() -> void:
+	if grapple.is_active() and (_hud.is_menu_open() or builder.current):
+		_close_menus()
+
+
+func _face_attacker(delta: float) -> void:
+	if not is_instance_valid(grapple.attacker):
+		return
+	var to := grapple.attacker.global_position - global_position
+	var weight := 1.0 - exp(-10.0 * delta)
+	rotation.y = lerp_angle(rotation.y, atan2(-to.x, -to.z), weight)
+	_camera.rotation.x = lerpf(_camera.rotation.x, -0.05, weight)
+
+
+## Đạp một cánh cửa kẹt: co chân, dịch cho vừa tầm, rồi duỗi ra.
+func start_kick(door: Node3D) -> void:
+	if _kick_door or _stagger_left > 0.0 or not is_on_floor():
+		return
+	_kick_door = door
+	_kick_left = KICK_WINDUP
+	_view.play_kick(KICK_WINDUP)
+
+
+func _advance_kick(delta: float) -> void:
+	if not is_instance_valid(_kick_door) or stats.is_dead:
+		_kick_door = null
+		return
+	var offset: Vector3 = _kick_door.offset_to_face(global_position)
+	offset.y = 0.0
+	var step := offset.normalized() * (offset.length() - KICK_DISTANCE) / delta
+	step = step.limit_length(KICK_STEP_SPEED)
+	velocity.x = step.x
+	velocity.z = step.z
+	_kick_left -= delta
+	if _kick_left <= 0.0:
+		_kick_door.kick(self)
+		_kick_door = null
+		_stagger_left = KICK_RECOVERY
+
+
+## Đang chạy tới cửa kẹt trước mặt, sắp húc.
+func is_charging_door() -> bool:
+	if not stats.is_sprinting or not is_instance_valid(_focused):
+		return false
+	var body := _focused.get_parent()
+	return "is_jammed" in body and body.is_jammed
+
+
+## Đang chạy mà đâm thẳng vào cửa kẹt thì tông nó.
+func _ram_blocking_door(run_velocity: Vector3) -> void:
+	for i in get_slide_collision_count():
+		var hit := get_slide_collision(i)
+		var body := hit.get_collider() as Node
+		if not ("is_jammed" in body and body.is_jammed) or -hit.get_normal().dot(run_velocity) < RAM_MIN_SPEED:
+			continue
+		_view.play_ram()
+		if not body.ram(self):
+			velocity = hit.get_normal() * RAM_KNOCKBACK
+			_stagger_left = RAM_STAGGER_SECONDS
+		return
 
 
 func _make_step_noise(delta: float) -> void:

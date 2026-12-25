@@ -1,10 +1,13 @@
 class_name Equipment
 extends Node
-## Trang bị trên người: 4 ô vũ khí và 4 ô đồ mặc.
+## Trang bị trên người: 4 ô vũ khí và 9 ô đồ mặc.
 
 signal changed
 
-enum Slot { PRIMARY_1, PRIMARY_2, SIDEARM, MELEE, HELMET, ARMOR, RIG, BACKPACK }
+enum Slot {
+	PRIMARY_1, PRIMARY_2, SIDEARM, MELEE, HELMET, ARMOR, RIG, BACKPACK,
+	MASK, GLOVES, PANTS, BOOTS, BELT,
+}
 
 const SLOT_KINDS: Dictionary[Slot, ItemData.Kind] = {
 	Slot.PRIMARY_1: ItemData.Kind.PRIMARY,
@@ -15,7 +18,15 @@ const SLOT_KINDS: Dictionary[Slot, ItemData.Kind] = {
 	Slot.ARMOR: ItemData.Kind.ARMOR,
 	Slot.RIG: ItemData.Kind.RIG,
 	Slot.BACKPACK: ItemData.Kind.BACKPACK,
+	Slot.MASK: ItemData.Kind.MASK,
+	Slot.GLOVES: ItemData.Kind.GLOVES,
+	Slot.PANTS: ItemData.Kind.PANTS,
+	Slot.BOOTS: ItemData.Kind.BOOTS,
+	Slot.BELT: ItemData.Kind.BELT,
 }
+
+## Các món thêm ô đồ, theo thứ tự hiện trong túi.
+const CONTAINER_SLOTS: Array[Slot] = [Slot.RIG, Slot.BELT, Slot.PANTS, Slot.BACKPACK]
 
 var _items: Dictionary[Slot, ItemData] = {}
 
@@ -58,10 +69,29 @@ func extra_slots_in(slot: Slot) -> int:
 	return gear.extra_slots if gear else 0
 
 
+func extra_slots() -> int:
+	var total := 0
+	for slot in CONTAINER_SLOTS:
+		total += extra_slots_in(slot)
+	return total
+
+
 ## Tổng tỉ lệ sát thương được chặn.
 func protection() -> float:
+	return minf(_sum(func(gear: GearData) -> float: return gear.protection), 0.8)
+
+
+func speed_bonus() -> float:
+	return _sum(func(gear: GearData) -> float: return gear.speed_bonus)
+
+
+func reload_bonus() -> float:
+	return minf(_sum(func(gear: GearData) -> float: return gear.reload_bonus), 0.8)
+
+
+func _sum(getter: Callable) -> float:
 	var total := 0.0
 	for item: ItemData in _items.values():
 		if item is GearData:
-			total += item.protection
-	return minf(total, 0.9)
+			total += getter.call(item)
+	return total

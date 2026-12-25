@@ -7,12 +7,14 @@ const HIT_MARK_SECONDS := 0.12
 
 var _stats: SurvivalStats
 var _weapon: WeaponHolder
+var _grapple: Grapple
 var _hit_tween: Tween
 var _hurt_tween: Tween
 var _notice_tween: Tween
 
 @onready var inventory_panel: InventoryPanel = $InventoryPanel
 @onready var build_menu: BuildMenu = $BuildMenu
+@onready var community_panel: CommunityPanel = $CommunityPanel
 @onready var _build_hint: Label = $BuildHint
 @onready var _prompt: Label = $Prompt
 @onready var _hurt_flash: ColorRect = $HurtFlash
@@ -23,6 +25,7 @@ var _notice_tween: Tween
 @onready var _health_bar: ProgressBar = $Stats/HealthBar
 @onready var _hunger_bar: ProgressBar = $Stats/HungerBar
 @onready var _thirst_bar: ProgressBar = $Stats/ThirstBar
+@onready var _stamina_bar: ProgressBar = $Stats/StaminaBar
 
 
 func bind(player: Player) -> void:
@@ -34,9 +37,13 @@ func bind(player: Player) -> void:
 	stats.hurt.connect(_flash_hurt)
 	inventory_panel.bind(player.inventory, player.equipment)
 	build_menu.bind(player)
+	($Compass as Compass).player = player
+	($Minimap as Minimap).player = player
 	player.builder.mode_changed.connect(_on_build_mode_changed)
 	player.builder.notified.connect(_on_player_notified)
 	inventory_panel.notified.connect(_on_player_notified)
+	_grapple = player.grapple
+	_grapple.changed.connect(_refresh_grapple)
 	_weapon = weapon
 	weapon.changed.connect(_refresh_weapon)
 	weapon.hit_target.connect(_flash_crosshair)
@@ -45,15 +52,38 @@ func bind(player: Player) -> void:
 	_refresh_weapon()
 
 
+func is_menu_open() -> bool:
+	return inventory_panel.visible or build_menu.visible or community_panel.visible
+
+
+func close_menus() -> void:
+	inventory_panel.hide()
+	build_menu.hide()
+	community_panel.hide()
+
+
 func _refresh_stats() -> void:
 	_health_bar.value = _stats.health
+	($HealthValue as Label).text = "%d / 100" % ceili(_stats.health)
 	_hunger_bar.value = _stats.hunger
 	_thirst_bar.value = _stats.thirst
+	_stamina_bar.value = _stats.stamina
+	$Bleeding.visible = _stats.is_bleeding()
+	# Nhấp nháy theo nhịp mất máu.
+	$Bleeding.modulate.a = 0.65 + 0.35 * sin(_stats.bleed_left * 6.0)
+	_stamina_bar.modulate = Color(1.0, 0.45, 0.4) if _stats.is_exhausted else Color.WHITE
+
+
+func _refresh_grapple() -> void:
+	$Grapple.visible = _grapple.is_active()
+	_prompt.visible = not _grapple.is_active()
+	($Grapple/Bar as ProgressBar).value = _grapple.progress * 100.0
 
 
 func _refresh_weapon() -> void:
 	var gun := _weapon.equipped
 	inventory_panel.set_held(gun)
+	($WeaponIcon as TextureRect).texture = inventory_panel.icon_for(gun) if gun else null
 	if gun == null:
 		_ammo.text = ""
 	elif gun.is_melee:

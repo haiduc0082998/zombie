@@ -1,0 +1,46 @@
+[gd_resource type="ArrayMesh" format=4]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ffu2f"]
+albedo_color = Color(0.42, 0.27, 0.15, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_emfjv"]
+albedo_color = Color(0.7, 0.68, 0.6, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_urag3"]
+albedo_color = Color(0.35, 0.42, 0.5, 1)
+
+[resource]
+_surfaces = [{
+"aabb": AABB(-0.475, 0, -1.03, 0.95, 0.7, 2.03),
+"attribute_data": PackedByteArray("AAAAAAAAAACrqio/AAAAAKuqqj4AAAAAAACAPwAAAAAAAAAAAAAAP6uqKj8AAAA/q6qqPgAAAD8AAIA/AAAAP6uqqj4AAAAAAAAAAAAAAD+rqio/AAAAAKuqqj4AAAA/q6qqPgAAAD8AAAAAAACAP6uqKj8AAAA/q6qqPgAAgD+rqqo+AAAAP6uqKj8AAAA/q6oqPwAAAD8AAIA/AAAAP6uqqj4AAIA/q6oqPwAAgD+rqio/AACAPwAAgD8AAIA/AAAAAAAAAACrqio/AAAAAKuqqj4AAAAAAACAPwAAAAAAAAAAAAAAP6uqKj8AAAA/q6qqPgAAAD8AAIA/AAAAP6uqqj4AAAAAAAAAAAAAAD+rqio/AAAAAKuqqj4AAAA/q6qqPgAAAD8AAAAAAACAP6uqKj8AAAA/q6qqPgAAgD+rqqo+AAAAP6uqKj8AAAA/q6oqPwAAAD8AAIA/AAAAP6uqqj4AAIA/q6oqPwAAgD+rqio/AACAPwAAgD8AAIA/"),
+"format": 34359742487,
+"index_count": 72,
+"index_data": PackedByteArray("AAACAAQAAgAGAAQAAQADAAUAAwAHAAUACAAKAAwACgAOAAwACQALAA0ACwAPAA0AEAASABQAEgAWABQAEQATABUAEwAXABUAGAAaABwAGgAeABwAGQAbAB0AGwAfAB0AIAAiACQAIgAmACQAIQAjACUAIwAnACUAKAAqACwAKgAuACwAKQArAC0AKwAvAC0A"),
+"material": SubResource("StandardMaterial3D_ffu2f"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 48,
+"vertex_data": PackedByteArray("MzPzvnA9ij4AAIA/MzPzPnA9ij4AAIC/MzPzPnA9ij4AAIA/MzPzvnA9ij4AAIC/MzPzvszMTD0AAIA/MzPzPszMTD0AAIC/MzPzPszMTD0AAIA/MzPzvszMTD0AAIC/MzPzPnA9ij4AAIA/MzPzvnA9ij4AAIC/MzPzPnA9ij4AAIC/MzPzvnA9ij4AAIA/MzPzPszMTD0AAIA/MzPzvszMTD0AAIC/MzPzPszMTD0AAIC/MzPzvszMTD0AAIA/MzPzPnA9ij4AAIA/MzPzvszMTD0AAIA/MzPzvnA9ij4AAIA/MzPzPszMTD0AAIA/MzPzPnA9ij4AAIC/MzPzvszMTD0AAIC/MzPzvnA9ij4AAIC/MzPzPszMTD0AAIC/MzPzvjMzMz/sUXi/MzPzPjMzMz8K14O/MzPzPjMzMz/sUXi/MzPzvjMzMz8K14O/MzPzvgAAAADsUXi/MzPzPgAAAAAK14O/MzPzPgAAAADsUXi/MzPzvgAAAAAK14O/MzPzPjMzMz/sUXi/MzPzvjMzMz8K14O/MzPzPjMzMz8K14O/MzPzvjMzMz/sUXi/MzPzPgAAAADsUXi/MzPzvgAAAAAK14O/MzPzPgAAAAAK14O/MzPzvgAAAADsUXi/MzPzPjMzMz/sUXi/MzPzvgAAAADsUXi/MzPzvjMzMz/sUXi/MzPzPgAAAADsUXi/MzPzPjMzMz8K14O/MzPzvgAAAAAK14O/MzPzvjMzMz8K14O/MzPzPgAAAAAK14O//3//f////7//////AAD/v/9//3////+//////wAA/7//f/9/////v/////8AAP+//3//f////7//////AAD/v///AID/////AAAAgP9//7///wCA/////wAAAID/f/+///8AgP////8AAACA/3//v///AID/////AAAAgP9//78AgP//AAD/vwCAAAD///+/AID//wAA/78AgAAA////vwCA//8AAP+/AIAAAP///78AgP//AAD/vwCAAAD///+//3//f////7//////AAD/v/9//3////+//////wAA/7//f/9/////v/////8AAP+//3//f////7//////AAD/v///AID/////AAAAgP9//7///wCA/////wAAAID/f/+///8AgP////8AAACA/3//v///AID/////AAAAgP9//78AgP//AAD/vwCAAAD///+/AID//wAA/78AgAAA////vwCA//8AAP+/AIAAAP///78AgP//AAD/vwCAAAD///+/")
+}, {
+"aabb": AABB(-0.45, 0.27, -0.93, 0.9, 0.18999997, 1.9),
+"attribute_data": PackedByteArray("AAAAAAAAAACrqio/AAAAAKuqqj4AAAAAAACAPwAAAAAAAAAAAAAAP6uqKj8AAAA/q6qqPgAAAD8AAIA/AAAAP6uqqj4AAAAAAAAAAAAAAD+rqio/AAAAAKuqqj4AAAA/q6qqPgAAAD8AAAAAAACAP6uqKj8AAAA/q6qqPgAAgD+rqqo+AAAAP6uqKj8AAAA/q6oqPwAAAD8AAIA/AAAAP6uqqj4AAIA/q6oqPwAAgD+rqio/AACAPwAAgD8AAIA/AAAAAAAAAACrqio/AAAAAKuqqj4AAAAAAACAPwAAAAAAAAAAAAAAP6uqKj8AAAA/q6qqPgAAAD8AAIA/AAAAP6uqqj4AAAAAAAAAAAAAAD+rqio/AAAAAKuqqj4AAAA/q6qqPgAAAD8AAAAAAACAP6uqKj8AAAA/q6qqPgAAgD+rqqo+AAAAP6uqKj8AAAA/q6oqPwAAAD8AAIA/AAAAP6uqqj4AAIA/q6oqPwAAgD+rqio/AACAPwAAgD8AAIA/"),
+"format": 34359742487,
+"index_count": 72,
+"index_data": PackedByteArray("AAACAAQAAgAGAAQAAQADAAUAAwAHAAUACAAKAAwACgAOAAwACQALAA0ACwAPAA0AEAASABQAEgAWABQAEQATABUAEwAXABUAGAAaABwAGgAeABwAGQAbAB0AGwAfAB0AIAAiACQAIgAmACQAIQAjACUAIwAnACUAKAAqACwAKgAuACwAKQArAC0AKwAvAC0A"),
+"material": SubResource("StandardMaterial3D_emfjv"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 48,
+"vertex_data": PackedByteArray("ZmbmvhWuxz7rUXg/ZmbmPhWuxz57FG6/ZmbmPhWuxz7rUXg/ZmbmvhWuxz57FG6/ZmbmvnE9ij7rUXg/ZmbmPnE9ij57FG6/ZmbmPnE9ij7rUXg/ZmbmvnE9ij57FG6/ZmbmPhWuxz7rUXg/ZmbmvhWuxz57FG6/ZmbmPhWuxz57FG6/ZmbmvhWuxz7rUXg/ZmbmPnE9ij7rUXg/ZmbmvnE9ij57FG6/ZmbmPnE9ij57FG6/ZmbmvnE9ij7rUXg/ZmbmPhWuxz7rUXg/ZmbmvnE9ij7rUXg/ZmbmvhWuxz7rUXg/ZmbmPnE9ij7rUXg/ZmbmPhWuxz57FG6/ZmbmvnE9ij57FG6/ZmbmvhWuxz57FG6/ZmbmPnE9ij57FG6/mpmZvh6F6z4fhQu/mpmZPh6F6z65HmW/mpmZPh6F6z4fhQu/mpmZvh6F6z65HmW/mpmZvlyPwj4fhQu/mpmZPlyPwj65HmW/mpmZPlyPwj4fhQu/mpmZvlyPwj65HmW/mpmZPh6F6z4fhQu/mpmZvh6F6z65HmW/mpmZPh6F6z65HmW/mpmZvh6F6z4fhQu/mpmZPlyPwj4fhQu/mpmZvlyPwj65HmW/mpmZPlyPwj65HmW/mpmZvlyPwj4fhQu/mpmZPh6F6z4fhQu/mpmZvlyPwj4fhQu/mpmZvh6F6z4fhQu/mpmZPlyPwj4fhQu/mpmZPh6F6z65HmW/mpmZvlyPwj65HmW/mpmZvh6F6z65HmW/mpmZPlyPwj65HmW//3//f////7//////AAD/v/9//3////+//////wAA/7//f/9/////v/////8AAP+//3//f////7//////AAD/v///AID/////AAAAgP9//7///wCA/////wAAAID/f/+///8AgP////8AAACA/3//v///AID/////AAAAgP9//78AgP//AAD/vwCAAAD///+/AID//wAA/78AgAAA////vwCA//8AAP+/AIAAAP///78AgP//AAD/vwCAAAD///+//3//f////7//////AAD/v/9//3////+//////wAA/7//f/9/////v/////8AAP+//3//f////7//////AAD/v///AID/////AAAAgP9//7///wCA/////wAAAID/f/+///8AgP////8AAACA/3//v///AID/////AAAAgP9//78AgP//AAD/vwCAAAD///+/AID//wAA/78AgAAA////vwCA//8AAP+/AIAAAP///78AgP//AAD/vwCAAAD///+/")
+}, {
+"aabb": AABB(-0.465, 0.375, -0.25000003, 0.93, 0.050000012, 1.2),
+"attribute_data": PackedByteArray("AAAAAAAAAACrqio/AAAAAKuqqj4AAAAAAACAPwAAAAAAAAAAAAAAP6uqKj8AAAA/q6qqPgAAAD8AAIA/AAAAP6uqqj4AAAAAAAAAAAAAAD+rqio/AAAAAKuqqj4AAAA/q6qqPgAAAD8AAAAAAACAP6uqKj8AAAA/q6qqPgAAgD+rqqo+AAAAP6uqKj8AAAA/q6oqPwAAAD8AAIA/AAAAP6uqqj4AAIA/q6oqPwAAgD+rqio/AACAPwAAgD8AAIA/"),
+"format": 34359742487,
+"index_count": 36,
+"index_data": PackedByteArray("AAACAAQAAgAGAAQAAQADAAUAAwAHAAUACAAKAAwACgAOAAwACQALAA0ACwAPAA0AEAASABQAEgAWABQAEQATABUAEwAXABUA"),
+"material": SubResource("StandardMaterial3D_urag3"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 24,
+"vertex_data": PackedByteArray("exTuvpqZ2T40M3M/exTuPpqZ2T4BAIC+exTuPpqZ2T40M3M/exTuvpqZ2T4BAIC+exTuvgAAwD40M3M/exTuPgAAwD4BAIC+exTuPgAAwD40M3M/exTuvgAAwD4BAIC+exTuPpqZ2T40M3M/exTuvpqZ2T4BAIC+exTuPpqZ2T4BAIC+exTuvpqZ2T40M3M/exTuPgAAwD40M3M/exTuvgAAwD4BAIC+exTuPgAAwD4BAIC+exTuvgAAwD40M3M/exTuPpqZ2T40M3M/exTuvgAAwD40M3M/exTuvpqZ2T40M3M/exTuPgAAwD40M3M/exTuPpqZ2T4BAIC+exTuvgAAwD4BAIC+exTuvpqZ2T4BAIC+exTuPgAAwD4BAIC+/3//f////7//////AAD/v/9//3////+//////wAA/7//f/9/////v/////8AAP+//3//f////7//////AAD/v///AID/////AAAAgP9//7///wCA/////wAAAID/f/+///8AgP////8AAACA/3//v///AID/////AAAAgP9//78AgP//AAD/vwCAAAD///+/AID//wAA/78AgAAA////vwCA//8AAP+/AIAAAP///78AgP//AAD/vwCAAAD///+/")
+}]

@@ -4,6 +4,8 @@ extends Node
 
 signal destroyed
 
+const GROUP := "building_pieces"
+
 @export var max_health := 150.0
 
 ## null = đồ có sẵn trên bản đồ, không tháo dỡ được.
@@ -12,6 +14,7 @@ var health := 0.0
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	health = max_health
 	(get_parent().get_node("Damageable") as Damageable).damaged.connect(_on_damaged)
 

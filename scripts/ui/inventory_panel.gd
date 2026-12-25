@@ -19,8 +19,19 @@ var _storage: Inventory
 @onready var _icons: ItemIcons = $Icons
 @onready var _equipment_view: EquipmentView = %EquipmentView
 @onready var _pocket_grid: InventoryGrid = %Grid
-@onready var _rig_grid: InventoryGrid = %RigGrid
-@onready var _backpack_grid: InventoryGrid = %BackpackGrid
+## Lưới và tiêu đề của từng món thêm ô đồ.
+@onready var _gear_grids: Dictionary[Equipment.Slot, InventoryGrid] = {
+	Equipment.Slot.RIG: %RigGrid,
+	Equipment.Slot.BELT: %BeltGrid,
+	Equipment.Slot.PANTS: %PantsGrid,
+	Equipment.Slot.BACKPACK: %BackpackGrid,
+}
+@onready var _gear_titles: Dictionary[Equipment.Slot, Label] = {
+	Equipment.Slot.RIG: %RigTitle,
+	Equipment.Slot.BELT: %BeltTitle,
+	Equipment.Slot.PANTS: %PantsTitle,
+	Equipment.Slot.BACKPACK: %BackpackTitle,
+}
 @onready var _storage_side: Control = %StorageSide
 @onready var _storage_grid: InventoryGrid = %StorageGrid
 @onready var _description: Label = %Description
@@ -33,7 +44,9 @@ func bind(inventory: Inventory, equipment: Equipment) -> void:
 	_equipment_view.bind(equipment, _icons)
 	_equipment_view.slot_pressed.connect(_on_equipment_pressed)
 	_equipment_view.slot_hovered.connect(_describe_equipment)
-	for grid: InventoryGrid in [_pocket_grid, _rig_grid, _backpack_grid]:
+	var grids: Array[InventoryGrid] = [_pocket_grid]
+	grids.append_array(_gear_grids.values())
+	for grid in grids:
 		grid.slot_pressed.connect(_on_bag_pressed)
 		grid.slot_hovered.connect(func(slot: int) -> void: _describe_slot(inventory, slot))
 	_storage_grid.slot_pressed.connect(_on_storage_pressed)
@@ -42,7 +55,8 @@ func bind(inventory: Inventory, equipment: Equipment) -> void:
 
 
 ## storage = null thì chỉ mở đồ trên người.
-func open(storage: Inventory = null) -> void:
+func open(storage: Inventory = null, storage_name := "Kho") -> void:
+	%StorageTitle.text = storage_name
 	_storage = storage
 	_storage_side.visible = storage != null
 	if storage:
@@ -51,19 +65,23 @@ func open(storage: Inventory = null) -> void:
 	show()
 
 
+func icon_for(item: ItemData) -> Texture2D:
+	return _icons.icon_for(item)
+
+
 func set_held(item: ItemData) -> void:
 	_equipment_view.held = item
 
 
 ## Gọi sau khi số ô thay đổi do mặc hoặc tháo áo chiến thuật, balo.
 func refresh_sections() -> void:
-	var rig := _equipment.extra_slots_in(Equipment.Slot.RIG)
-	var backpack := _equipment.extra_slots_in(Equipment.Slot.BACKPACK)
 	_pocket_grid.bind(_inventory, _icons, 0, _pocket_count)
-	_rig_grid.bind(_inventory, _icons, _pocket_count, rig)
-	_backpack_grid.bind(_inventory, _icons, _pocket_count + rig, backpack)
-	%RigTitle.visible = rig > 0
-	%BackpackTitle.visible = backpack > 0
+	var first := _pocket_count
+	for slot in Equipment.CONTAINER_SLOTS:
+		var count := _equipment.extra_slots_in(slot)
+		_gear_grids[slot].bind(_inventory, _icons, first, count)
+		_gear_titles[slot].visible = count > 0
+		first += count
 
 
 func _describe(item: ItemData) -> void:

@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/loot/loot_table.gd" id="t"]
+[ext_resource type="Script" path="res://scripts/loot/loot_entry.gd" id="e"]
+[ext_resource type="Resource" path="res://resources/items/bandage.tres" id="bandage"]
+[ext_resource type="Resource" path="res://resources/items/medkit.tres" id="medkit"]
+[ext_resource type="Resource" path="res://resources/items/mask.tres" id="mask"]
+[ext_resource type="Resource" path="res://resources/items/gloves.tres" id="gloves"]
+[ext_resource type="Resource" path="res://resources/items/water_bottle.tres" id="water_bottle"]
+
+[sub_resource type="Resource" id="r_bandage"]
+script = ExtResource("e")
+item = ExtResource("bandage")
+weight = 8
+min_count = 1
+max_count = 3
+
+[sub_resource type="Resource" id="r_medkit"]
+script = ExtResource("e")
+item = ExtResource("medkit")
+weight = 2.5
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_mask"]
+script = ExtResource("e")
+item = ExtResource("mask")
+weight = 2
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_gloves"]
+script = ExtResource("e")
+item = ExtResource("gloves")
+weight = 2
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_water_bottle"]
+script = ExtResource("e")
+item = ExtResource("water_bottle")
+weight = 2
+min_count = 1
+max_count = 1
+
+[resource]
+script = ExtResource("t")
+entries = Array[ExtResource("e")]([SubResource("r_bandage"), SubResource("r_medkit"), SubResource("r_mask"), SubResource("r_gloves"), SubResource("r_water_bottle")])
+min_rolls = 1
+max_rolls = 3
+empty_chance = 0.1

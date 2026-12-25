@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/zombies/zombie.tscn" id="1"]
+
+[sub_resource type="CapsuleShape3D" id="big"]
+radius = 0.42
+height = 2.2
+
+[node name="Brute" instance=ExtResource("1")]
+max_health = 420.0
+wander_speed = 0.7
+chase_speed = 2.3
+player_damage = 30.0
+obstacle_damage = 60.0
+attack_range = 1.5
+attack_windup = 0.7
+attack_cooldown = 1.1
+eye_height = 1.95
+chest_height = 1.4
+skin_color = Color(0.4, 0.42, 0.36, 1)
+shirt_color = Color(0.25, 0.27, 0.2, 1)
+
+[node name="Collision" parent="."]
+position = Vector3(0, 1.1, 0)
+shape = SubResource("big")
+
+[node name="Damageable" parent="."]
+head_height = 1.78
+head_multiplier = 3.0
+
+[node name="Model" parent="."]
+scale = Vector3(1.5, 1.22, 1.5)

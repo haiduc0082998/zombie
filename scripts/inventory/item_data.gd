@@ -2,7 +2,10 @@ class_name ItemData
 extends Resource
 ## Định nghĩa một loại vật phẩm. Mỗi loại là một file .tres trong resources/items/.
 
-enum Kind { NORMAL, PRIMARY, SIDEARM, MELEE, HELMET, ARMOR, RIG, BACKPACK }
+enum Kind {
+	NORMAL, PRIMARY, SIDEARM, MELEE, HELMET, ARMOR, RIG, BACKPACK,
+	MASK, GLOVES, PANTS, BOOTS, BELT,
+}
 
 @export var id: StringName
 @export var display_name := ""
@@ -18,6 +21,8 @@ enum Kind { NORMAL, PRIMARY, SIDEARM, MELEE, HELMET, ARMOR, RIG, BACKPACK }
 
 @export_group("Khi dùng")
 @export var hunger_restore := 0.0
+@export var health_restore := 0.0
+@export var stops_bleeding := false
 ## Có thể âm: đồ khô làm khát thêm.
 @export var thirst_restore := 0.0
 

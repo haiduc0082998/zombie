@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/zombies/zombie.tscn" id="1"]
+
+[node name="Runner" instance=ExtResource("1")]
+max_health = 55.0
+wander_speed = 1.4
+chase_speed = 4.7
+turn_speed = 9.0
+sight_range = 18.0
+player_damage = 9.0
+attack_windup = 0.3
+attack_cooldown = 0.6
+skin_color = Color(0.62, 0.5, 0.42, 1)
+shirt_color = Color(0.6, 0.2, 0.16, 1)
+pants_color = Color(0.15, 0.15, 0.17, 1)
+
+[node name="Model" parent="."]
+scale = Vector3(0.88, 1, 0.88)

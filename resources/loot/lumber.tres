@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/loot/loot_table.gd" id="t"]
+[ext_resource type="Script" path="res://scripts/loot/loot_entry.gd" id="e"]
+[ext_resource type="Resource" path="res://resources/items/wood.tres" id="wood"]
+
+[sub_resource type="Resource" id="r_wood"]
+script = ExtResource("e")
+item = ExtResource("wood")
+weight = 1
+min_count = 6
+max_count = 12
+
+[resource]
+script = ExtResource("t")
+entries = Array[ExtResource("e")]([SubResource("r_wood")])
+min_rolls = 1
+max_rolls = 2
+empty_chance = 0

@@ -1,0 +1,137 @@
+extends "res://tests/test_case.gd"
+## Thành phố: khởi đầu, đồ lục được, đường đi và bộ thả zombie. Cách chạy: xem README.md.
+
+const START := Vector3(7, 0, 8)
+
+var _map: RID
+
+
+func _scene_path() -> String:
+	return "res://scenes/city/city.tscn"
+
+
+func _run() -> void:
+	_map = _player.get_world_3d().navigation_map
+	var waited := 0
+	while _path(START, START + Vector3(4, 0, 4)).is_empty() and waited < 300:
+		await physics_frame
+		waited += 1
+	_test_start()
+	_test_jammed_doors()
+	_test_reachability()
+	await _test_loot()
+	await _test_spawner()
+	await _test_zombie_enters_house()
+
+
+func _test_start() -> void:
+	var gear := _player.equipment
+	var carried := 0
+	for slot: Equipment.Slot in Equipment.SLOT_KINDS:
+		carried += 1 if gear.item_in(slot) else 0
+	_check("chỉ có một con dao", carried == 1 and gear.item_in(Equipment.Slot.MELEE).id == &"knife"
+			and _player.inventory.is_empty() and _player.weapon.equipped.is_melee)
+	_check("không có đồ nằm sẵn ngoài đường", _room.find_children("*", "Pickup", true, false).is_empty())
+
+
+func _test_jammed_doors() -> void:
+	var doors := get_nodes_in_group("doors")
+	var jammed := doors.filter(func(door: Node) -> bool: return door.get("is_jammed")).size()
+	_check("một vài cửa bị kẹt (%d trong %d)" % [jammed, doors.size()], jammed >= 3 and jammed < doors.size() / 2.0)
+
+
+func _test_reachability() -> void:
+	var containers := _containers()
+	var stuck: PackedStringArray = []
+	for container in containers:
+		var best := INF
+		for offset: Vector3 in [Vector3(0, 0, 1.1), Vector3(0, 0, -1.1), Vector3(1.5, 0, 0), Vector3(-1.5, 0, 0)]:
+			var goal: Vector3 = container.global_transform * offset
+			var path := _path(START, goal)
+			if not path.is_empty():
+				best = minf(best, path[-1].distance_to(goal))
+		if best > 0.7:
+			stuck.append("%s/%s" % [container.get_parent().name, container.name])
+	_check("đi được tới cả %d chỗ lục đồ %s" % [containers.size(), " ".join(stuck.slice(0, 12))], stuck.is_empty())
+
+	var lost := 0
+	for point in (_room.get_node("ZombieSpawner") as ZombieSpawner).points:
+		var path := _path(NavigationServer3D.map_get_closest_point(_map, point), START)
+		if path.is_empty() or path[0].distance_to(point) > 2.0 or path[-1].distance_to(START) > 1.0:
+			lost += 1
+	_check("mọi điểm zombie đều tới được người chơi (%d lỗi)" % lost, lost == 0)
+
+
+func _test_loot() -> void:
+	var found: Dictionary[StringName, int] = {}
+	var filled := 0
+	var listed: Dictionary[StringName, bool] = {}
+	for container in _containers():
+		container.get_node("Interactable").interact(_player)
+		var inventory: Inventory = container.get_node("Inventory")
+		filled += 0 if inventory.is_empty() else 1
+		for entry: LootEntry in (container.get("table") as LootTable).entries:
+			listed[entry.item.id] = true
+		for slot in inventory.capacity:
+			if inventory.item_at(slot):
+				var id := inventory.item_at(slot).id
+				found[id] = found.get(id, 0) + inventory.count_at(slot)
+	_player._set_inventory_open(false)
+	_check("phần lớn tủ có đồ", filled > _containers().size() * 0.7)
+	var missing: PackedStringArray = []
+	for file in ResourceLoader.list_directory("res://resources/items"):
+		if not listed.has(StringName(file.get_basename())):
+			missing.append(file.get_basename())
+	_check("mọi loại đồ (trừ dao) đều tìm được ở đâu đó: [%s]" % " ".join(missing), missing == PackedStringArray(["knife"]))
+	print("     ", found)
+
+	var first: Node3D = _containers()[0]
+	var before: int = first.get_node("Inventory").total_of(load("res://resources/items/water_bottle.tres"))
+	first.get_node("Interactable").interact(_player)
+	_player._set_inventory_open(false)
+	_check("mở lại không sinh thêm đồ", first.get_node("Inventory").total_of(load("res://resources/items/water_bottle.tres")) == before)
+	await _frames(2)
+
+
+func _test_spawner() -> void:
+	var spawner: ZombieSpawner = _room.get_node("ZombieSpawner")
+	_player.stats.health = 100.0
+	await _frames(900)
+	_check("thả zombie quanh người chơi (%d con)" % spawner.alive_count(), spawner.alive_count() >= 5)
+	_check("không vượt giới hạn", spawner.alive_count() <= spawner.max_alive)
+	var victim: Zombie = spawner.get_child(0)
+	_player.position = Vector3(-60, 0.05, 60)
+	await _frames(60)
+	_check("đi xa thì thu zombie lại", not is_instance_valid(victim) or victim.global_position.distance_to(_player.position) < 80.0)
+	spawner.free()
+
+
+func _test_zombie_enters_house() -> void:
+	# Thả zombie ngoài đường, người chơi nấp trong nhà đóng cửa.
+	var house: Node3D = null
+	for child in _room.get_children():
+		if child.scene_file_path.contains("house_"):
+			house = child
+			break
+	_player.position = house.global_transform * Vector3(-2.5, 0.05, 1.2)
+	_player.stats.health = 100.0
+	_player.stats.hunger = 100.0
+	var zombie: Zombie = load("res://scenes/zombies/zombie.tscn").instantiate()
+	zombie.position = house.global_transform * Vector3(-2.0, 0.05, 7.0)
+	_room.add_child(zombie)
+	await _frames(3)
+	zombie.hear_noise(_player.position, 60.0)
+	await _frames(1000)
+	_check("zombie phá cửa vào nhà", house.get_node("Door").is_broken and _player.stats.health < 100.0)
+
+
+func _containers() -> Array[Node3D]:
+	var result: Array[Node3D] = []
+	for body: Node3D in _room.find_children("*", "StaticBody3D", true, false):
+		if "is_searched" in body:
+			result.append(body)
+	return result
+
+
+func _path(from: Vector3, to: Vector3) -> PackedVector3Array:
+	return NavigationServer3D.map_get_path(_map, from, to, true)

@@ -1,0 +1,60 @@
+class_name Minimap
+extends Control
+## Bản đồ tròn vẽ từ mặt bằng các tòa nhà, xoay theo hướng nhìn. Chỉ hiện khi có City.
+
+const PIXELS_PER_METER := 1.35
+const REDRAW_INTERVAL := 0.07
+const BUILDING := Color(0.62, 0.6, 0.55, 0.85)
+const BACKGROUND := Color(0.1, 0.12, 0.13, 0.75)
+## Nhóm hiện thành chấm và màu của nó.
+const BLIPS: Dictionary[StringName, Color] = {
+	&"storages": Color(0.55, 0.85, 0.45), &"beds": Color(0.55, 0.85, 0.45),
+	&"generators": Color(0.95, 0.75, 0.3), &"survivors": Color(0.4, 0.75, 1.0),
+}
+
+var player: Node3D
+
+var _city: City
+var _circle: PackedVector2Array = []
+var _redraw_left := 0.0
+
+
+func _ready() -> void:
+	for i in 40:
+		_circle.append(Vector2.from_angle(i * TAU / 40.0) * size.x / 2.0)
+
+
+func _process(delta: float) -> void:
+	if _city == null:
+		_city = get_tree().get_first_node_in_group(City.GROUP)
+		visible = _city != null
+	_redraw_left -= delta
+	if _redraw_left <= 0.0 and visible:
+		_redraw_left = REDRAW_INTERVAL
+		queue_redraw()
+
+
+func _draw() -> void:
+	if player == null or _city == null:
+		return
+	var radius := size.x / 2.0
+	draw_set_transform(size / 2.0)
+	draw_colored_polygon(_circle, BACKGROUND)
+	var center := Vector2(player.global_position.x, player.global_position.z)
+	var to_map := Transform2D(player.global_rotation.y, Vector2.ZERO).scaled(Vector2.ONE * PIXELS_PER_METER)
+	for footprint in _city.footprints:
+		if footprint.get_center().distance_to(center) > radius / PIXELS_PER_METER + 16.0:
+			continue
+		var corners: PackedVector2Array = [footprint.position, Vector2(footprint.end.x, footprint.position.y),
+				footprint.end, Vector2(footprint.position.x, footprint.end.y)]
+		for i in 4:
+			corners[i] = to_map * (corners[i] - center)
+		for part in Geometry2D.intersect_polygons(corners, _circle):
+			draw_colored_polygon(part, BUILDING)
+	for group in BLIPS:
+		for node: Node3D in get_tree().get_nodes_in_group(group):
+			var point := to_map * (Vector2(node.global_position.x, node.global_position.z) - center)
+			if point.length() < radius - 4.0:
+				draw_circle(point, 3.0, BLIPS[group])
+	draw_arc(Vector2.ZERO, radius, 0, TAU, 48, Color(0.85, 0.85, 0.8, 0.8), 1.5, true)
+	draw_colored_polygon([Vector2(0, -8), Vector2(5, 6), Vector2(0, 3), Vector2(-5, 6)], Color.WHITE)

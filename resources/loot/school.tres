@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/loot/loot_table.gd" id="t"]
+[ext_resource type="Script" path="res://scripts/loot/loot_entry.gd" id="e"]
+[ext_resource type="Resource" path="res://resources/items/water_bottle.tres" id="water_bottle"]
+[ext_resource type="Resource" path="res://resources/items/crackers.tres" id="crackers"]
+[ext_resource type="Resource" path="res://resources/items/wood.tres" id="wood"]
+[ext_resource type="Resource" path="res://resources/items/bandage.tres" id="bandage"]
+[ext_resource type="Resource" path="res://resources/items/backpack.tres" id="backpack"]
+
+[sub_resource type="Resource" id="r_water_bottle"]
+script = ExtResource("e")
+item = ExtResource("water_bottle")
+weight = 4
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_crackers"]
+script = ExtResource("e")
+item = ExtResource("crackers")
+weight = 4
+min_count = 1
+max_count = 2
+
+[sub_resource type="Resource" id="r_wood"]
+script = ExtResource("e")
+item = ExtResource("wood")
+weight = 4
+min_count = 2
+max_count = 5
+
+[sub_resource type="Resource" id="r_bandage"]
+script = ExtResource("e")
+item = ExtResource("bandage")
+weight = 2
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_backpack"]
+script = ExtResource("e")
+item = ExtResource("backpack")
+weight = 2
+min_count = 1
+max_count = 1
+
+[resource]
+script = ExtResource("t")
+entries = Array[ExtResource("e")]([SubResource("r_water_bottle"), SubResource("r_crackers"), SubResource("r_wood"), SubResource("r_bandage"), SubResource("r_backpack")])
+min_rolls = 1
+max_rolls = 2
+empty_chance = 0.25

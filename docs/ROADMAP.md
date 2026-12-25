@@ -18,13 +18,16 @@ Làm lần lượt. Xong và chơi thử ổn một giai đoạn mới sang giai
 - [x] Rương kho dạng lưới ô có icon (làm sớm theo yêu cầu)
 - [x] Súng lục, đạn, bia tập bắn (làm sớm theo yêu cầu)
 - [x] Bảng trang bị: 2 súng chính, súng lục, dao, mũ, giáp, áo chiến thuật, balo (làm sớm theo yêu cầu)
-- [ ] Chỉnh tốc độ đói/khát nếu cần
+- [x] Thể lực: chạy và tông cửa kẹt (làm sớm theo yêu cầu)
+- [x] Animation: nhún khi đi, hạ súng khi chạy, húc và đạp cửa kẹt, chém dao, bổ rìu, dáng chạy và đòn đánh của zombie
+- [ ] Chỉnh tốc độ đói/khát/thể lực nếu cần
 
 ## 3. Zombie (chờ chơi thử)
 - [x] AI cơ bản: lang thang, đuổi, tìm kiếm, tấn công
 - [x] Phát hiện người chơi bằng mắt và tai
 - [x] Di chuyển và đuổi theo
 - [x] Tương tác với cửa và vật cản: đi vòng, phá cửa
+- [x] Zombie chộp tay cắn: gạt ra bằng F, bị cắn thì chảy máu, băng gạc cầm máu
 - [ ] Người làm game chơi thử, chỉnh độ khó
 
 ## 4. Xây dựng (chờ chơi thử)
@@ -33,12 +36,17 @@ Làm lần lượt. Xong và chơi thử ổn một giai đoạn mới sang giai
 - [x] Quản lý tài nguyên: gỗ, sắt vụn, xăng; dùng chung vật liệu trong rương gần
 - [ ] Người làm game chơi thử, chỉnh giá vật liệu và độ bền
 
-## 5. Cộng đồng
-- [ ] NPC và phân công công việc
-- [ ] Dân số, nhu cầu, tinh thần
+## 5. Cộng đồng (chờ chơi thử)
+- [x] NPC: 5 người sống sót, mỗi người có điều kiện gia nhập riêng
+- [x] Phân công công việc: gỗ, sắt vụn, đồ ăn, canh gác, nghỉ
+- [x] Dân số theo số giường, nhu cầu ăn, tinh thần
+- [x] Zombie tấn công thành viên: bỏ chạy, bị thương, chết; người canh gác bắn trả
+- [x] Quan hệ giữa các thành viên: thân, ghét, ảnh hưởng tinh thần
+- [ ] Người làm game chơi thử, chỉnh sát thương và tốc độ thân/ghét
 
 ## 6. Thế giới
-- [ ] Bản đồ mở rộng, chia khu vực
+- [x] Thành phố 25 khu phố, đồ lục theo loại địa điểm (làm sớm theo yêu cầu)
+- [x] 5 loại zombie, chỉ thả quanh người chơi (làm sớm theo yêu cầu)
 - [ ] Phe phái, nhiệm vụ
 - [ ] Sự kiện, thời tiết
 

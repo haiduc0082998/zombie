@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/weapon_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/smg_mesh.tres" id="2"]
+[ext_resource type="Resource" path="res://resources/items/ammo_9mm.tres" id="3"]
+[resource]
+script = ExtResource("1")
+id = &"smg"
+display_name = "Tiểu liên"
+description = "Bắn rất nhanh, băng 25 viên, dùng đạn 9mm."
+max_stack = 1
+mesh = ExtResource("2")
+kind = 1
+rest_rotation_degrees = Vector3(0, 0, 90)
+ammo = ExtResource("3")
+magazine_size = 25
+damage = 20.0
+max_range = 50.0
+fire_interval = 0.075
+reload_time = 1.8
+recoil_degrees = 0.8
+hip_spread_degrees = 3.0
+automatic = true
+sight_height = 0.047
+muzzle_position = Vector3(0, 0, -0.29)
+noise_radius = 30.0
+support_position = Vector3(0, -0.06, -0.12)

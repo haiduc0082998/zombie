@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/loot/loot_container.gd" id="1_f5rje"]
+[ext_resource type="ArrayMesh" path="res://assets/city/wardrobe.res" id="2_i6rgj"]
+[ext_resource type="Script" path="res://scripts/world/interactable.gd" id="3_1oqxh"]
+[ext_resource type="Script" path="res://scripts/inventory/inventory.gd" id="4_omb5l"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mw68p"]
+size = Vector3(0.95, 1.9, 0.5)
+
+[node name="Wardrobe" type="StaticBody3D" unique_id=964930392 groups=["nav_source"]]
+script = ExtResource("1_f5rje")
+display_name = "tủ quần áo"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=596124686]
+visibility_range_end = 45.0
+mesh = ExtResource("2_i6rgj")
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=629006532]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+shape = SubResource("BoxShape3D_mw68p")
+
+[node name="Interactable" type="Node" parent="." unique_id=1381626779]
+script = ExtResource("3_1oqxh")
+
+[node name="Inventory" type="Node" parent="." unique_id=464630172]
+script = ExtResource("4_omb5l")
+capacity = 18

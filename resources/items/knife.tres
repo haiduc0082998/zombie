@@ -20,3 +20,4 @@ recoil_degrees = 0.0
 hip_spread_degrees = 0.0
 aim_fov = 75.0
 noise_radius = 0.0
+grip_position = Vector3(0, -0.01, 0.03)

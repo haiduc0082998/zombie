@@ -9,6 +9,7 @@ const CRACKERS: ItemData = preload("res://resources/items/crackers.tres")
 func _run() -> void:
 	_test_inventory()
 	_test_stats()
+	_test_stamina()
 	await _test_pickup()
 	await _test_panel()
 	await _test_drop()
@@ -45,6 +46,22 @@ func _test_stats() -> void:
 	_check("bánh quy: no hơn, khát hơn", stats.hunger == 70.0 and stats.thirst == 42.0)
 	stats.thirst = 100.0
 	_check("không phí nước khi đã đủ", not stats.consume(WATER))
+	stats.free()
+
+
+func _test_stamina() -> void:
+	var stats := SurvivalStats.new()
+	stats.is_sprinting = true
+	stats.advance(3.0)
+	_check("chạy tốn thể lực", stats.stamina < 70.0)
+	stats.advance(20.0)
+	_check("cạn thể lực thì không chạy được", stats.stamina == 0.0 and not stats.can_sprint())
+	stats.is_sprinting = false
+	stats.advance(1.0)
+	_check("mới hồi chút ít vẫn chưa chạy được", stats.stamina > 0.0 and not stats.can_sprint())
+	stats.advance(3.0)
+	_check("nghỉ đủ thì chạy lại được", stats.can_sprint())
+	_check("thiếu sức thì không trừ", not stats.spend_stamina(99.0) and stats.stamina > 0.0)
 	stats.free()
 
 

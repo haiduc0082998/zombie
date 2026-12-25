@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/item_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/bandage_mesh.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"bandage"
+display_name = "Băng gạc"
+description = "Cầm máu, hồi 25 máu."
+max_stack = 5
+mesh = ExtResource("2")
+health_restore = 25.0
+stops_bleeding = true

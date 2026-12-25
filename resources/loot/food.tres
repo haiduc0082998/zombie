@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/loot/loot_table.gd" id="t"]
+[ext_resource type="Script" path="res://scripts/loot/loot_entry.gd" id="e"]
+[ext_resource type="Resource" path="res://resources/items/water_bottle.tres" id="water_bottle"]
+[ext_resource type="Resource" path="res://resources/items/canned_food.tres" id="canned_food"]
+[ext_resource type="Resource" path="res://resources/items/crackers.tres" id="crackers"]
+
+[sub_resource type="Resource" id="r_water_bottle"]
+script = ExtResource("e")
+item = ExtResource("water_bottle")
+weight = 8
+min_count = 1
+max_count = 3
+
+[sub_resource type="Resource" id="r_canned_food"]
+script = ExtResource("e")
+item = ExtResource("canned_food")
+weight = 7
+min_count = 1
+max_count = 4
+
+[sub_resource type="Resource" id="r_crackers"]
+script = ExtResource("e")
+item = ExtResource("crackers")
+weight = 7
+min_count = 1
+max_count = 5
+
+[resource]
+script = ExtResource("t")
+entries = Array[ExtResource("e")]([SubResource("r_water_bottle"), SubResource("r_canned_food"), SubResource("r_crackers")])
+min_rolls = 1
+max_rolls = 2
+empty_chance = 0.25

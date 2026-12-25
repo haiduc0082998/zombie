@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/loot/loot_container.gd" id="1_odvhi"]
+[ext_resource type="ArrayMesh" path="res://assets/city/military_crate.res" id="2_4o6ws"]
+[ext_resource type="Script" path="res://scripts/world/interactable.gd" id="3_k3tdg"]
+[ext_resource type="Script" path="res://scripts/inventory/inventory.gd" id="4_swhn6"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hd2cn"]
+size = Vector3(1.1, 0.45, 0.6)
+
+[node name="MilitaryCrate" type="StaticBody3D" unique_id=813918998 groups=["nav_source"]]
+script = ExtResource("1_odvhi")
+display_name = "thùng quân sự"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=767661923]
+visibility_range_end = 45.0
+mesh = ExtResource("2_4o6ws")
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=288277975]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, 0)
+shape = SubResource("BoxShape3D_hd2cn")
+
+[node name="Interactable" type="Node" parent="." unique_id=1452547984]
+script = ExtResource("3_k3tdg")
+
+[node name="Inventory" type="Node" parent="." unique_id=702055307]
+script = ExtResource("4_swhn6")
+capacity = 18
