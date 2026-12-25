@@ -5,6 +5,8 @@ extends Node
 
 signal changed
 signal died
+## Bị đánh trúng (khác với mất máu do đói khát).
+signal hurt
 
 const MAX_VALUE := 100.0
 
@@ -60,6 +62,7 @@ func take_damage(amount: float) -> void:
 		return
 	_set_health(health - amount)
 	changed.emit()
+	hurt.emit()
 
 
 ## Trả về false nếu vật phẩm không có tác dụng lúc này (để không phí đồ).

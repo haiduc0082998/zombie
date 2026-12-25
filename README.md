@@ -27,6 +27,7 @@ Khi mở rương: chuột trái chuyển cả ô giữa túi và kho, chuột ph
 godot --headless --fixed-fps 60 --path . --script res://tests/smoke_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/survival_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/weapon_test.gd
+godot --headless --fixed-fps 60 --path . --script res://tests/zombie_test.gd
 ```
 
 Project phải được mở trong editor ít nhất một lần trước đó, hoặc chạy `godot --headless --path . --import`.

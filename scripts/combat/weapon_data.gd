@@ -14,6 +14,8 @@ extends ItemData
 ## Độ tản khi bắn từ hông; khi ngắm thì gần như bằng 0.
 @export var hip_spread_degrees := 1.8
 @export var aim_fov := 52.0
+## Zombie trong bán kính này nghe thấy tiếng súng.
+@export var noise_radius := 30.0
 
 @export_storage var rounds_loaded := 0
 

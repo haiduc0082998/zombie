@@ -1,8 +1,9 @@
 extends SceneTree
 ## Nền chung cho các test: dựng phòng mẫu, giả lập input, đếm lỗi.
-## Test con ghi đè `_run()`. Thoát với mã 0 nếu tất cả đạt.
+## Lỗi script cũng tính là hỏng. Test con ghi đè `_run()`. Thoát với mã 0 nếu tất cả đạt.
 
 var _failures := 0
+var _errors := ErrorCounter.new()
 var _room: Node3D
 var _player: Player
 
@@ -12,11 +13,15 @@ func _initialize() -> void:
 
 
 func _start() -> void:
+	OS.add_logger(_errors)
 	_room = load("res://scenes/world/test_room.tscn").instantiate()
 	root.add_child(_room)
 	_player = _room.get_node("Player")
+	# Zombie của phòng mẫu làm nhiễu các test khác; test zombie tự thả con của nó.
+	_room.get_node("Zombies").free()
 	await _frames(30)
 	await _run()
+	_check("không có lỗi script", _errors.count == 0)
 	print("KẾT QUẢ: ", "ĐẠT" if _failures == 0 else "%d LỖI" % _failures)
 	quit(mini(_failures, 1))
 
@@ -75,3 +80,12 @@ func _click(control: Control, button: MouseButton) -> void:
 		event.pressed = pressed
 		Input.parse_input_event(event)
 		await _frames(2)
+
+
+class ErrorCounter extends Logger:
+	var count := 0
+
+	func _log_error(_function: String, _file: String, _line: int, _code: String, _rationale: String,
+			_editor_notify: bool, error_type: int, _backtraces: Array[ScriptBacktrace]) -> void:
+		if error_type != ERROR_TYPE_WARNING:
+			count += 1

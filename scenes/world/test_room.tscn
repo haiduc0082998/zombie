@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/door.tscn" id="2"]
@@ -13,6 +13,8 @@
 [ext_resource type="PackedScene" path="res://scenes/buildings/storage_crate.tscn" id="11"]
 [ext_resource type="PackedScene" path="res://scenes/combat/practice_target.tscn" id="12"]
 [ext_resource type="Script" path="res://scripts/inventory/item_data.gd" id="13"]
+[ext_resource type="PackedScene" path="res://scenes/zombies/zombie.tscn" id="14"]
+[ext_resource type="NavigationMesh" path="res://scenes/world/test_room_navmesh.tres" id="15"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 sky_top_color = Color(0.35, 0.42, 0.5, 1)
@@ -53,19 +55,19 @@ light_color = Color(1, 0.95, 0.85, 1)
 shadow_enabled = true
 directional_shadow_max_distance = 40.0
 
-[node name="Ground" type="CSGBox3D" parent="."]
+[node name="Ground" type="CSGBox3D" parent="." groups=["nav_source"]]
 position = Vector3(0, -0.12, 0)
 use_collision = true
 size = Vector3(40, 0.2, 40)
 material = SubResource("ground")
 
-[node name="Floor" type="CSGBox3D" parent="."]
+[node name="Floor" type="CSGBox3D" parent="." groups=["nav_source"]]
 position = Vector3(0, -0.1, 0)
 use_collision = true
 size = Vector3(8.4, 0.2, 6.4)
 material = SubResource("floor")
 
-[node name="Room" type="CSGCombiner3D" parent="."]
+[node name="Room" type="CSGCombiner3D" parent="." groups=["nav_source"]]
 use_collision = true
 
 [node name="Shell" type="CSGBox3D" parent="Room"]
@@ -91,7 +93,7 @@ operation = 2
 size = Vector3(1, 1.2, 1.8)
 material = SubResource("wall")
 
-[node name="Table" type="CSGCombiner3D" parent="."]
+[node name="Table" type="CSGCombiner3D" parent="." groups=["nav_source"]]
 position = Vector3(-2.6, 0, -1.6)
 use_collision = true
 
@@ -119,7 +121,7 @@ omni_range = 7.0
 [node name="Door" parent="." instance=ExtResource("2")]
 position = Vector3(-0.46, 0, -3.1)
 
-[node name="Cabinet" parent="." instance=ExtResource("3")]
+[node name="Cabinet" parent="." groups=["nav_source"] instance=ExtResource("3")]
 position = Vector3(3.74, 0, -0.5)
 rotation = Vector3(0, -1.5707964, 0)
 
@@ -169,7 +171,7 @@ position = Vector3(-2.15, 0.78, -1.4)
 item = ExtResource("10")
 count = 24
 
-[node name="StorageCrate" parent="." instance=ExtResource("11")]
+[node name="StorageCrate" parent="." groups=["nav_source"] instance=ExtResource("11")]
 position = Vector3(-3.6, 0, 2.2)
 rotation = Vector3(0, 1.5707964, 0)
 starting_items = Array[ExtResource("13")]([ExtResource("10"), ExtResource("10"), ExtResource("6"), ExtResource("7"), ExtResource("8")])
@@ -182,5 +184,25 @@ position = Vector3(-2.5, -0.02, -13)
 
 [node name="TargetFar" parent="." instance=ExtResource("12")]
 position = Vector3(2.5, -0.02, -18)
+
+[node name="Navigation" type="NavigationRegion3D" parent="."]
+navigation_mesh = ExtResource("15")
+
+[node name="Zombies" type="Node3D" parent="."]
+
+[node name="Zombie1" parent="Zombies" instance=ExtResource("14")]
+position = Vector3(-6, 0, -16)
+
+[node name="Zombie2" parent="Zombies" instance=ExtResource("14")]
+position = Vector3(6, 0, -15)
+rotation = Vector3(0, 2, 0)
+
+[node name="Zombie3" parent="Zombies" instance=ExtResource("14")]
+position = Vector3(-14, 0, 8)
+rotation = Vector3(0, 3, 0)
+
+[node name="Zombie4" parent="Zombies" instance=ExtResource("14")]
+position = Vector3(13, 0, 5)
+rotation = Vector3(0, 1, 0)
 
 [editable path="Cabinet"]

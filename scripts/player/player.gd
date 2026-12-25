@@ -9,6 +9,10 @@ signal notified(text: String)
 
 const DROP_DISTANCE := 0.9
 
+## Zombie nghe thấy tiếng chạy trong bán kính này.
+const SPRINT_NOISE_RADIUS := 7.0
+const SPRINT_NOISE_INTERVAL := 0.5
+
 @export var walk_speed := 3.5
 @export var sprint_speed := 5.5
 @export var acceleration := 30.0
@@ -22,6 +26,7 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _focused: Interactable
 var _prompt := ""
 var _base_fov := 0.0
+var _step_noise_left := 0.0
 
 @onready var stats: SurvivalStats = $Stats
 @onready var inventory: Inventory = $Inventory
@@ -47,7 +52,7 @@ func _input(event: InputEvent) -> void:
 	if stats.is_dead:
 		return
 	var is_open := _hud.inventory_panel.visible
-	if event.pressed and event is InputEventKey:
+	if event is InputEventKey and event.pressed:
 		if event.physical_keycode == KEY_TAB:
 			_set_inventory_open(not is_open)
 			get_viewport().set_input_as_handled()
@@ -63,11 +68,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		rotate_y(-event.screen_relative.x * mouse_sensitivity)
 		var pitch: float = _camera.rotation.x - event.screen_relative.y * mouse_sensitivity
 		_camera.rotation.x = clampf(pitch, deg_to_rad(-89.0), deg_to_rad(89.0))
-	elif event.pressed and event is InputEventKey and event.physical_keycode == KEY_ESCAPE:
+	elif event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	elif event.pressed and event is InputEventKey and event.physical_keycode == KEY_E and is_instance_valid(_focused):
+	elif event is InputEventKey and event.pressed and event.physical_keycode == KEY_E and is_instance_valid(_focused):
 		_focused.interact(self)
 	elif event.is_action_pressed("fire"):
 		weapon.try_fire()
@@ -86,6 +91,7 @@ func _process(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	_move(delta)
+	_make_step_noise(delta)
 	_update_focus()
 
 
@@ -155,6 +161,7 @@ func _toggle_first_weapon() -> void:
 
 
 func _on_weapon_fired(recoil_degrees: float) -> void:
+	_make_noise(weapon.equipped.noise_radius)
 	_camera.rotation.x = minf(_camera.rotation.x + deg_to_rad(recoil_degrees), deg_to_rad(89.0))
 	rotate_y(deg_to_rad(randf_range(-0.3, 0.3) * recoil_degrees))
 
@@ -183,6 +190,17 @@ func _move(delta: float) -> void:
 	velocity.x = horizontal.x
 	velocity.z = horizontal.z
 	move_and_slide()
+
+
+func _make_step_noise(delta: float) -> void:
+	_step_noise_left -= delta
+	if stats.is_sprinting and is_on_floor() and _step_noise_left <= 0.0:
+		_step_noise_left = SPRINT_NOISE_INTERVAL
+		_make_noise(SPRINT_NOISE_RADIUS)
+
+
+func _make_noise(radius: float) -> void:
+	get_tree().call_group(Zombie.GROUP, "hear_noise", global_position, radius)
 
 
 func _update_focus() -> void:

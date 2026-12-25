@@ -39,3 +39,10 @@ func _run() -> void:
 	await _press_interact()
 	_check("ngăn kéo trượt vào trong phòng", drawer.global_position.x < closed_x - 0.3)
 	_check("ngăn kéo dưới vẫn đóng", not _room.get_node("Cabinet/DrawerBottom").is_open)
+
+	# Headless không khóa được chuột nên chỉ kiểm tra là không phát sinh lỗi script.
+	var motion := InputEventMouseMotion.new()
+	motion.screen_relative = Vector2(50, 0)
+	Input.parse_input_event(motion)
+	await _frames(3)
+	_check("di chuột không gây lỗi", _errors.count == 0)

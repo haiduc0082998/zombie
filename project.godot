@@ -84,6 +84,12 @@ toggle_weapon={
 3d_physics/layer_1="world"
 3d_physics/layer_2="player"
 3d_physics/layer_3="item"
+3d_physics/layer_4="enemy"
+
+[navigation]
+
+3d/default_cell_size=0.1
+3d/default_cell_height=0.1
 
 [physics]
 

@@ -10,20 +10,21 @@ Làm lần lượt. Xong và chơi thử ổn một giai đoạn mới sang giai
 - [x] Căn phòng mẫu
 - [x] Người làm game chơi thử, chỉnh tốc độ và độ nhạy chuột
 
-## 2. Sinh tồn (chờ chơi thử)
+## 2. Sinh tồn (xong)
 - [x] Đói, khát, sức khỏe
 - [x] Inventory
 - [x] Nhặt vật phẩm
 - [x] Nước và thực phẩm
 - [x] Rương kho dạng lưới ô có icon (làm sớm theo yêu cầu)
 - [x] Súng lục, đạn, bia tập bắn (làm sớm theo yêu cầu)
-- [ ] Người làm game chơi thử, chỉnh tốc độ đói/khát
+- [ ] Chỉnh tốc độ đói/khát nếu cần
 
-## 3. Zombie
-- [ ] AI cơ bản
-- [ ] Phát hiện người chơi
-- [ ] Di chuyển và đuổi theo
-- [ ] Tương tác với cửa và vật cản
+## 3. Zombie (chờ chơi thử)
+- [x] AI cơ bản: lang thang, đuổi, tìm kiếm, tấn công
+- [x] Phát hiện người chơi bằng mắt và tai
+- [x] Di chuyển và đuổi theo
+- [x] Tương tác với cửa và vật cản: đi vòng, phá cửa
+- [ ] Người làm game chơi thử, chỉnh độ khó
 
 ## 4. Xây dựng
 - [ ] Đặt công trình

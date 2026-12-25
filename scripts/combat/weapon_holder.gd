@@ -14,7 +14,8 @@ const RELOAD_OFFSET := Vector3(0.0, -0.14, 0.0)
 const KICK_DISTANCE := 0.05
 const FLASH_SECONDS := 0.04
 const BULLET_HOLE_SECONDS := 10.0
-const WORLD_MASK := 1
+## Lớp world và enemy.
+const HIT_MASK := 1 | 8
 
 var equipped: WeaponData
 var is_aiming := false
@@ -119,13 +120,13 @@ func _shoot_ray() -> void:
 	var direction := (camera.global_basis * Vector3(offset.x, offset.y, -1.0)).normalized()
 	var from := camera.global_position
 	var hit := get_world_3d().direct_space_state.intersect_ray(
-			PhysicsRayQueryParameters3D.create(from, from + direction * equipped.max_range, WORLD_MASK))
+			PhysicsRayQueryParameters3D.create(from, from + direction * equipped.max_range, HIT_MASK))
 	if hit.is_empty():
 		return
 	_add_bullet_hole(hit.collider, hit.position)
 	var damageable := Damageable.find_on(hit.collider)
 	if damageable:
-		damageable.apply_damage(equipped.damage, _shooter)
+		damageable.apply_damage_at(hit.position, equipped.damage, _shooter)
 		hit_target.emit()
 
 

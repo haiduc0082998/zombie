@@ -8,10 +8,12 @@ const HIT_MARK_SECONDS := 0.12
 var _stats: SurvivalStats
 var _weapon: WeaponHolder
 var _hit_tween: Tween
+var _hurt_tween: Tween
 var _notice_tween: Tween
 
 @onready var inventory_panel: InventoryPanel = $InventoryPanel
 @onready var _prompt: Label = $Prompt
+@onready var _hurt_flash: ColorRect = $HurtFlash
 @onready var _crosshair: ColorRect = $Crosshair
 @onready var _ammo: Label = $Ammo
 @onready var _notice: Label = $Notice
@@ -25,6 +27,7 @@ func bind(stats: SurvivalStats, inventory: Inventory, weapon: WeaponHolder) -> v
 	_stats = stats
 	stats.changed.connect(_refresh_stats)
 	stats.died.connect(_death_screen.show)
+	stats.hurt.connect(_flash_hurt)
 	inventory_panel.bind(inventory)
 	inventory_panel.notified.connect(_on_player_notified)
 	_weapon = weapon
@@ -50,6 +53,14 @@ func _refresh_weapon() -> void:
 		_ammo.text = "Đang nạp đạn..."
 	else:
 		_ammo.text = "%d / %d" % [gun.rounds_loaded, _weapon.reserve_rounds()]
+
+
+func _flash_hurt() -> void:
+	if _hurt_tween:
+		_hurt_tween.kill()
+	_hurt_flash.color.a = 0.4
+	_hurt_tween = create_tween()
+	_hurt_tween.tween_property(_hurt_flash, "color:a", 0.0, 0.5)
 
 
 func _flash_crosshair() -> void:

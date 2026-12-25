@@ -10,11 +10,14 @@
 - Renderer Compatibility. Máy phát triển có khoảng 8 GB RAM và card đồ họa tích hợp: low-poly, ít đèn động, không hậu kỳ nặng.
 - Scene ở `scenes/`, script ở `scripts/`, chia theo hệ thống.
 - Tên trong code bằng tiếng Anh; chú thích và chữ trên giao diện bằng tiếng Việt.
-- Lớp va chạm: 1 = `world`, 2 = `player`, 3 = `item` (không chặn người chơi).
+- Lớp va chạm: 1 = `world`, 2 = `player`, 3 = `item` (không chặn người chơi), 4 = `enemy`. Trong file `.tscn`, `collision_layer` là bitmask: lớp 3 ghi là `4`, lớp 4 ghi là `8`.
 - Vật tương tác được: thêm node `Interactable` làm con trực tiếp của physics body, rồi nghe signal `interacted`. Không thêm trường hợp riêng vào `player.gd`.
 - Vật phẩm mới: thêm file `.tres` kiểu `ItemData` trong `resources/items/`, đặt ra thế giới bằng `scenes/items/pickup.tscn`.
-- Súng mới: file `.tres` kiểu `WeaponData`. Vật nhận sát thương: thêm node `Damageable` làm con trực tiếp của physics body ở lớp `world`.
+- Súng mới: file `.tres` kiểu `WeaponData`. Vật nhận sát thương: thêm node `Damageable` làm con trực tiếp của physics body ở lớp `world` hoặc `enemy`.
 - Icon vật phẩm tự render từ `mesh`, không cần vẽ riêng.
+- Bản đồ đi lại của zombie là navmesh nướng sẵn. Đổi tường hay đồ đạc: thêm vật mới vào group `nav_source`, chọn node `Navigation` rồi nhấn Bake NavigationMesh.
+- Tiếng động: `call_group("zombies", "hear_noise", vị_trí, bán_kính)`.
+- Trong `_input` và `_unhandled_input`, kiểm tra kiểu sự kiện trước khi đọc thuộc tính: `event is InputEventKey and event.pressed`.
 - CSG chỉ dùng để dựng thử; thay bằng mesh khi làm bản đồ thật.
 
 ## Trước khi báo xong
