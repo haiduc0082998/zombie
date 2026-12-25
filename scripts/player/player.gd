@@ -15,6 +15,9 @@ const WEAPON_ACTIONS: Array[StringName] = [&"weapon_1", &"weapon_2", &"weapon_3"
 const SPRINT_NOISE_RADIUS := 7.0
 const SPRINT_NOISE_INTERVAL := 0.5
 ## Phải lao nhanh chừng này mới tính là tông cửa.
+## Tiếp đất nhanh hơn mức này (rơi khoảng 5,5 m) thì đau.
+const SAFE_FALL_SPEED := 10.5
+const FALL_DAMAGE_PER_SPEED := 9.0
 const RAM_MIN_SPEED := 2.6
 const RAM_KNOCKBACK := 3.5
 const RAM_STAGGER_SECONDS := 0.35
@@ -52,6 +55,7 @@ var _kick_left := 0.0
 @onready var weapon: WeaponHolder = $Camera/Weapon
 @onready var builder: Builder = $Builder
 @onready var _camera: Camera3D = $Camera
+@onready var climber: Climber = $Climber
 @onready var grapple: Grapple = $Grapple
 @onready var _view: ViewMotion = $ViewMotion
 @onready var _ray: RayCast3D = $Camera/InteractionRay
@@ -152,6 +156,7 @@ func _physics_process(delta: float) -> void:
 	_make_step_noise(delta)
 	if grapple.is_active():
 		_face_attacker(delta)
+	climber.update_hint(delta)
 	_update_focus()
 
 
@@ -332,7 +337,13 @@ func _on_died() -> void:
 
 
 func _move(delta: float) -> void:
-	var has_control := _has_control()
+	if climber.is_active():
+		stats.is_sprinting = false
+		climber.advance(delta)
+		return
+	var has_control := _has_control() and _stagger_left <= 0.0 and _kick_door == null
+	if has_control and Input.is_action_just_pressed("jump") and climber.try_climb():
+		return
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
 	elif has_control and Input.is_action_just_pressed("jump"):
@@ -340,7 +351,7 @@ func _move(delta: float) -> void:
 
 	var input := Vector2.ZERO
 	_stagger_left -= delta
-	if has_control and _stagger_left <= 0.0 and _kick_door == null:
+	if has_control:
 		input = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	stats.is_sprinting = Input.is_action_pressed("sprint") and not input.is_zero_approx() and stats.can_sprint()
 	var speed := (sprint_speed if stats.is_sprinting else walk_speed) * stats.speed_multiplier()
@@ -352,7 +363,10 @@ func _move(delta: float) -> void:
 	velocity.z = horizontal.z
 	if _kick_door:
 		_advance_kick(delta)
+	var fall_speed := -velocity.y
 	move_and_slide()
+	if is_on_floor() and fall_speed > SAFE_FALL_SPEED:
+		stats.take_damage((fall_speed - SAFE_FALL_SPEED) * FALL_DAMAGE_PER_SPEED, true)
 	if stats.is_sprinting:
 		_ram_blocking_door(horizontal)
 
@@ -374,7 +388,7 @@ func _face_attacker(delta: float) -> void:
 
 ## Đạp một cánh cửa kẹt: co chân, dịch cho vừa tầm, rồi duỗi ra.
 func start_kick(door: Node3D) -> void:
-	if _kick_door or _stagger_left > 0.0 or not is_on_floor():
+	if _kick_door or _stagger_left > 0.0 or not is_on_floor() or climber.is_active():
 		return
 	_kick_door = door
 	_kick_left = KICK_WINDUP
@@ -429,6 +443,7 @@ func _make_step_noise(delta: float) -> void:
 
 func _make_noise(radius: float) -> void:
 	get_tree().call_group(Zombie.GROUP, "hear_noise", global_position, radius)
+	get_tree().call_group(Raider.GROUP, "hear_noise", global_position, radius)
 
 
 func _update_focus() -> void:
@@ -440,6 +455,8 @@ func _update_focus() -> void:
 		hints.append("[E] " + _focused.prompt)
 	if _focused_piece and _focused_piece.data and builder.current == null:
 		hints.append("[X] Tháo dỡ " + _focused_piece.data.display_name)
+	if hints.is_empty() and climber.can_climb and _has_control():
+		hints.append("[Space] Leo")
 	var text := "   ".join(hints)
 	if text != _prompt:
 		_prompt = text

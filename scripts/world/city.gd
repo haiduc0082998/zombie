@@ -21,5 +21,5 @@ func _jam_doors() -> void:
 	var random := RandomNumberGenerator.new()
 	for door: Node3D in get_tree().get_nodes_in_group("doors"):
 		random.seed = hash(Vector3i(door.global_position.round()))
-		if random.randf() < jammed_ratio:
+		if door.get("can_jam") and random.randf() < jammed_ratio:
 			door.set("is_jammed", true)

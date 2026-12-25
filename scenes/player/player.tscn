@@ -12,6 +12,7 @@
 [ext_resource type="ArrayMesh" path="res://assets/characters/thigh_mesh.tres" id="10"]
 [ext_resource type="ArrayMesh" path="res://assets/characters/shin_mesh.tres" id="11"]
 [ext_resource type="Script" path="res://scripts/player/grapple.gd" id="12"]
+[ext_resource type="Script" path="res://scripts/player/climber.gd" id="13"]
 
 [sub_resource type="CapsuleShape3D" id="body"]
 radius = 0.35
@@ -73,6 +74,9 @@ capacity = 5
 script = ExtResource("5")
 
 [node name="Builder" parent="." instance=ExtResource("7")]
+
+[node name="Climber" type="Node" parent="."]
+script = ExtResource("13")
 
 [node name="Grapple" type="Node" parent="."]
 script = ExtResource("12")

@@ -122,10 +122,11 @@ func _use_stamina(amount: float) -> void:
 		is_exhausted = true
 
 
-func take_damage(amount: float) -> void:
+## `ignores_armor`: giáp không đỡ được, ví dụ khi ngã.
+func take_damage(amount: float, ignores_armor := false) -> void:
 	if is_dead:
 		return
-	_set_health(health - amount * (1.0 - protection))
+	_set_health(health - amount * (1.0 if ignores_armor else 1.0 - protection))
 	changed.emit()
 	hurt.emit()
 

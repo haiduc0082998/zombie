@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/loot/loot_table.gd" id="t"]
+[ext_resource type="Script" path="res://scripts/loot/loot_entry.gd" id="e"]
+[ext_resource type="Resource" path="res://resources/items/pistol.tres" id="pistol"]
+[ext_resource type="Resource" path="res://resources/items/shotgun.tres" id="shotgun"]
+[ext_resource type="Resource" path="res://resources/items/smg.tres" id="smg"]
+[ext_resource type="Resource" path="res://resources/items/rifle.tres" id="rifle"]
+[ext_resource type="Resource" path="res://resources/items/ammo_9mm.tres" id="ammo_9mm"]
+[ext_resource type="Resource" path="res://resources/items/ammo_12g.tres" id="ammo_12g"]
+[ext_resource type="Resource" path="res://resources/items/ammo_762.tres" id="ammo_762"]
+[ext_resource type="Resource" path="res://resources/items/tactical_rig.tres" id="tactical_rig"]
+[ext_resource type="Resource" path="res://resources/items/belt.tres" id="belt"]
+
+[sub_resource type="Resource" id="r_pistol"]
+script = ExtResource("e")
+item = ExtResource("pistol")
+weight = 4
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_shotgun"]
+script = ExtResource("e")
+item = ExtResource("shotgun")
+weight = 3
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_smg"]
+script = ExtResource("e")
+item = ExtResource("smg")
+weight = 2
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_rifle"]
+script = ExtResource("e")
+item = ExtResource("rifle")
+weight = 1
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_ammo_9mm"]
+script = ExtResource("e")
+item = ExtResource("ammo_9mm")
+weight = 7
+min_count = 12
+max_count = 30
+
+[sub_resource type="Resource" id="r_ammo_12g"]
+script = ExtResource("e")
+item = ExtResource("ammo_12g")
+weight = 5
+min_count = 6
+max_count = 14
+
+[sub_resource type="Resource" id="r_ammo_762"]
+script = ExtResource("e")
+item = ExtResource("ammo_762")
+weight = 3
+min_count = 10
+max_count = 24
+
+[sub_resource type="Resource" id="r_tactical_rig"]
+script = ExtResource("e")
+item = ExtResource("tactical_rig")
+weight = 1
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_belt"]
+script = ExtResource("e")
+item = ExtResource("belt")
+weight = 2
+min_count = 1
+max_count = 1
+
+[resource]
+script = ExtResource("t")
+entries = Array[ExtResource("e")]([SubResource("r_pistol"), SubResource("r_shotgun"), SubResource("r_smg"), SubResource("r_rifle"), SubResource("r_ammo_9mm"), SubResource("r_ammo_12g"), SubResource("r_ammo_762"), SubResource("r_tactical_rig"), SubResource("r_belt")])
+min_rolls = 1
+max_rolls = 3
+empty_chance = 0.1

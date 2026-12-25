@@ -10,7 +10,7 @@ Mở `project.godot` bằng Godot 4.8 rồi nhấn F5.
 |---|---|
 | W A S D | Di chuyển |
 | Shift | Chạy (tốn thể lực). Chạy lấy đà húc vào cửa bị kẹt để mở |
-| Space | Nhảy |
+| Space | Nhảy; đứng sát tường thấp, mái nhà hay cửa sổ thì leo qua |
 | Chuột | Nhìn |
 | E | Tương tác, nhặt đồ, đạp cửa bị kẹt |
 | Chuột trái / phải | Bắn (giữ để bắn liên thanh với súng trường) / giữ để ngắm |
@@ -27,7 +27,7 @@ Khi mở rương: chuột trái chuyển cả ô giữa túi và kho, chuột ph
 
 ## Cách chơi
 
-Bắt đầu giữa thành phố với một con dao. Lục nhà, tủ, xe hỏng để tìm đồ; thùng quân sự ở góc tây nam thành phố có súng tốt nhất nhưng đông zombie. Xây giường và rương kho, rồi tìm 5 người sống sót (chấm xanh dương trên bản đồ) để lập căn cứ.
+Bắt đầu với một con dao trong căn hộ tầng 4. Ngoài hành lang có một cảnh sát zombie: hạ nó để lấy súng lục, hoặc trèo cửa sổ ra ban công rồi buông xuống từng tầng. Lục nhà, tủ, xe hỏng để tìm đồ; thùng quân sự ở góc tây nam thành phố có súng tốt nhất nhưng đông zombie. Kẻ cướp (đeo khăn đỏ) giữ tiệm súng, ngân hàng và một trại ở phía nam; hạ họ thì lấy được vũ khí họ cầm. Xây giường và rương kho, rồi tìm 5 người sống sót (chấm xanh dương trên bản đồ) để lập căn cứ.
 
 Muốn thử nhanh từng hệ thống: mở `scenes/world/test_room.tscn` và nhấn F6.
 
@@ -39,6 +39,8 @@ godot --headless --fixed-fps 60 --path . --script res://tests/survival_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/door_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/melee_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/grapple_test.gd
+godot --headless --fixed-fps 60 --path . --script res://tests/climb_test.gd
+godot --headless --fixed-fps 60 --path . --script res://tests/raider_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/weapon_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/zombie_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/equipment_test.gd

@@ -13,6 +13,14 @@ func interact(by: Node3D) -> void:
 	interacted.emit(by)
 
 
+## Người đi bộ (không phải người chơi) tự mở cánh cửa vừa va phải.
+static func open_door_in_way(mover: CharacterBody3D) -> void:
+	for i in mover.get_slide_collision_count():
+		var body := mover.get_slide_collision(i).get_collider() as Node
+		if "is_open" in body and not body.is_open and find_on(body):
+			find_on(body).interact(mover)
+
+
 static func find_on(body: Node) -> Interactable:
 	if body == null:
 		return null

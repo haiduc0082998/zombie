@@ -20,6 +20,8 @@
 - Công trình mới: scene có body gốc kèm `Mesh`, `Damageable`, `BuildingPiece`; file `.tres` kiểu `BuildingData` trong `resources/buildings/`; thêm vào `catalog` trong `scenes/player/builder.tscn`.
 - Thành phố do `tools/build_city.gd` sinh ra. Chạy lại sẽ ghi đè mọi chỉnh tay trong `scenes/city/` và `assets/city/`; muốn đổi bố cục thì sửa script.
 - Không đặt sẵn đồ ngoài đường trong thành phố: mọi thứ phải nằm trong chỗ lục được, dùng bảng đồ ở `resources/loot/`.
+- Kẻ cướp: `scenes/raiders/raider.tscn`, đổi `weapon` để đổi súng cầm và súng rơi ra. Zombie rơi đồ: đặt `drops` và `drop_counts`.
+- Leo trèo dò bằng tia trong `scripts/player/climber.gd`, bản đồ không cần đánh dấu gì. Cửa sổ phải có khe cao ít nhất 0,8 m.
 - Loại zombie mới: scene kế thừa `scenes/zombies/zombie.tscn`, rồi thêm vào `types` và `weights` trong `tools/build_city.gd`.
 - Mô hình tạm dựng bằng `tools/make_meshes.gd`; sửa ở đó rồi chạy lại, đừng sửa file mesh bằng tay.
 - Tiếng động: `call_group("zombies", "hear_noise", vị_trí, bán_kính)`.

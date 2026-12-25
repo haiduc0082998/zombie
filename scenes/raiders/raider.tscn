@@ -1,0 +1,81 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/zombies/zombie.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/ai/raider.gd" id="2"]
+[ext_resource type="Resource" path="res://resources/items/pistol.tres" id="3"]
+
+[sub_resource type="StandardMaterial3D" id="skin"]
+albedo_color = Color(0.72, 0.54, 0.42, 1)
+
+[sub_resource type="StandardMaterial3D" id="cloth"]
+albedo_color = Color(0.55, 0.12, 0.1, 1)
+
+[sub_resource type="StandardMaterial3D" id="dark"]
+albedo_color = Color(0.12, 0.12, 0.13, 1)
+
+[sub_resource type="StandardMaterial3D" id="glow"]
+shading_mode = 0
+albedo_color = Color(1, 0.85, 0.45, 1)
+
+[sub_resource type="BoxMesh" id="mask"]
+material = SubResource("cloth")
+size = Vector3(0.26, 0.12, 0.27)
+
+[sub_resource type="BoxMesh" id="hood"]
+material = SubResource("dark")
+size = Vector3(0.27, 0.08, 0.28)
+
+[sub_resource type="BoxMesh" id="vest"]
+material = SubResource("dark")
+size = Vector3(0.47, 0.4, 0.28)
+
+[sub_resource type="SphereMesh" id="spark"]
+material = SubResource("glow")
+radius = 0.07
+height = 0.14
+radial_segments = 6
+rings = 3
+
+[node name="Raider" instance=ExtResource("1")]
+script = ExtResource("2")
+weapon = ExtResource("3")
+
+[node name="Head" parent="Model"]
+material_override = SubResource("skin")
+
+[node name="Eyes" parent="Model"]
+material_override = SubResource("dark")
+
+[node name="Mask" type="MeshInstance3D" parent="Model"]
+position = Vector3(0, 1.56, -0.035)
+mesh = SubResource("mask")
+
+[node name="Hood" type="MeshInstance3D" parent="Model"]
+position = Vector3(0, 1.75, -0.03)
+mesh = SubResource("hood")
+
+[node name="Vest" type="MeshInstance3D" parent="Model"]
+position = Vector3(0, 1.2, 0)
+mesh = SubResource("vest")
+
+[node name="Mesh" parent="Model/ArmLeft"]
+material_override = SubResource("skin")
+
+[node name="Mesh" parent="Model/ArmRight"]
+material_override = SubResource("skin")
+
+[node name="Mesh" parent="Model/LegLeft"]
+material_override = SubResource("dark")
+
+[node name="Mesh" parent="Model/LegRight"]
+material_override = SubResource("dark")
+
+[node name="Gun" type="MeshInstance3D" parent="Model/ArmRight"]
+position = Vector3(0, -0.62, -0.05)
+rotation = Vector3(-1.5707964, 0, 0)
+
+[node name="Flash" type="MeshInstance3D" parent="Model/ArmRight"]
+visible = false
+cast_shadow = 0
+position = Vector3(0, -1.0, -0.06)
+mesh = SubResource("spark")

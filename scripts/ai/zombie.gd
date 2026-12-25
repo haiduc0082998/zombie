@@ -36,6 +36,11 @@ const SHOVE_SECONDS := 1.3
 ## Bò sát đất thay vì đi.
 @export var is_crawling := false
 
+@export_group("Đồ rơi")
+@export var drops: Array[ItemData] = []
+## Số lượng, cùng thứ tự với `drops`.
+@export var drop_counts: PackedInt32Array = []
+
 @export_group("Phát hiện")
 @export var sight_range := 14.0
 @export var sight_angle_degrees := 110.0
@@ -64,7 +69,7 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _health := 0.0
 var _home: Vector3
 var _player: Player
-## Con mồi đang đuổi: người chơi hoặc một Survivor.
+## Con mồi đang đuổi: người chơi, Survivor hoặc Raider.
 var _target: Node3D
 var _perception_left := randf() * PERCEPTION_INTERVAL
 var _wait_left := 0.0
@@ -198,12 +203,13 @@ func _perceive() -> void:
 		_investigate(_target.global_position if _target else _agent.target_position)
 
 
-## Con mồi gần nhất đang nhìn thấy: người chơi hoặc thành viên cộng đồng. null nếu không có.
+## Con mồi gần nhất đang nhìn thấy: người chơi, thành viên cộng đồng hoặc kẻ cướp. null nếu không có.
 func _find_prey() -> Node3D:
 	var candidates: Array[Node3D] = []
 	if is_instance_valid(_player):
 		candidates.append(_player)
 	candidates.append_array(get_tree().get_nodes_in_group(Community.MEMBERS))
+	candidates.append_array(get_tree().get_nodes_in_group(Raider.GROUP))
 	var best: Node3D = null
 	var best_distance := INF
 	for candidate in candidates:
@@ -219,6 +225,8 @@ func _find_prey() -> Node3D:
 func _is_prey(body: Node3D) -> bool:
 	if body is Player:
 		return not (body as Player).stats.is_dead
+	if body is Raider:
+		return (body as Raider).state != Raider.State.DEAD
 	return body is Survivor and (body as Survivor).is_member()
 
 
@@ -342,10 +350,12 @@ func _land_attack() -> void:
 	_strike_left = STRIKE_SECONDS
 	if not is_instance_valid(_attack_target):
 		return
-	if _attack_target is Player or _attack_target is Survivor:
+	if _attack_target is Player or _attack_target is Survivor or _attack_target is Raider:
 		if _can_reach(_attack_target, attack_range + 0.3):
 			if _attack_target is Player:
 				(_attack_target as Player).stats.take_damage(player_damage)
+			elif _attack_target is Raider:
+				(_attack_target as Raider).take_damage(player_damage, self)
 			else:
 				(_attack_target as Survivor).take_damage(player_damage)
 	else:
@@ -366,6 +376,11 @@ func _on_damaged(amount: float, by: Node3D) -> void:
 
 func _die() -> void:
 	state = State.DEAD
+	for i in drops.size():
+		var item := drops[i].make_instance()
+		if item is WeaponData:
+			item.rounds_loaded = item.magazine_size / 2
+		Pickup.spawn(get_parent(), item, drop_counts[i], global_position + global_basis.x * (0.5 - 0.45 * i))
 	remove_from_group(GROUP)
 	set_deferred("collision_layer", 0)
 	set_deferred("collision_mask", 0)

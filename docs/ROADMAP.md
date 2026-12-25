@@ -47,7 +47,11 @@ Làm lần lượt. Xong và chơi thử ổn một giai đoạn mới sang giai
 ## 6. Thế giới
 - [x] Thành phố 25 khu phố, đồ lục theo loại địa điểm (làm sớm theo yêu cầu)
 - [x] 5 loại zombie, chỉ thả quanh người chơi (làm sớm theo yêu cầu)
-- [ ] Phe phái, nhiệm vụ
+- [x] Leo tường, trèo mái, chui cửa sổ; ngã cao thì đau
+- [x] Khởi đầu trong căn hộ tầng 4, cảnh sát zombie giữ súng ngoài cửa
+- [x] Phe cướp (The Raiders): trại riêng, tiệm súng, ngân hàng; chết thì rơi vũ khí
+- [x] Cao ốc, công viên, ngân hàng, tiệm súng, tạp hóa
+- [ ] Các phe còn lại, nhiệm vụ
 - [ ] Sự kiện, thời tiết
 
 ## 7. Nội dung hoàn chỉnh

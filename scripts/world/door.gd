@@ -18,6 +18,8 @@ const KICK_FORCE := 2
 		is_jammed = value
 		if is_node_ready():
 			_update_prompt()
+## Tắt cho cửa không bao giờ bị City chọn làm cửa kẹt.
+@export var can_jam := true
 ## Độ kẹt còn lại, về 0 thì cửa bung.
 @export var jam_strength := 6
 @export var ram_stamina_cost := 25.0

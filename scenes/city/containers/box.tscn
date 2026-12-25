@@ -8,21 +8,21 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_a8c02"]
 size = Vector3(1, 0.8, 1)
 
-[node name="Box" type="StaticBody3D" unique_id=1330073585 groups=["nav_source"]]
+[node name="Box" type="StaticBody3D" unique_id=1481846798 groups=["nav_source"]]
 script = ExtResource("1_at841")
 display_name = "thùng gỗ"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1943532055]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1404462352]
 visibility_range_end = 45.0
 mesh = ExtResource("2_8q8et")
 
-[node name="Shape" type="CollisionShape3D" parent="." unique_id=1208540111]
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=741916323]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
 shape = SubResource("BoxShape3D_a8c02")
 
-[node name="Interactable" type="Node" parent="." unique_id=738956181]
+[node name="Interactable" type="Node" parent="." unique_id=396028875]
 script = ExtResource("3_5kfyk")
 
-[node name="Inventory" type="Node" parent="." unique_id=37295108]
+[node name="Inventory" type="Node" parent="." unique_id=1548241682]
 script = ExtResource("4_fdwd2")
 capacity = 18

@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/loot/loot_container.gd" id="1_u55hh"]
+[ext_resource type="ArrayMesh" path="res://assets/city/gun_rack.res" id="2_roldc"]
+[ext_resource type="Script" path="res://scripts/world/interactable.gd" id="3_rnp1y"]
+[ext_resource type="Script" path="res://scripts/inventory/inventory.gd" id="4_4eh8m"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rtr46"]
+size = Vector3(1.8, 0.8, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rbue4"]
+size = Vector3(1.8, 2, 0.12)
+
+[node name="GunRack" type="StaticBody3D" unique_id=690081887 groups=["nav_source"]]
+script = ExtResource("1_u55hh")
+display_name = "giá súng"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=151808238]
+visibility_range_end = 45.0
+mesh = ExtResource("2_roldc")
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=265231466]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("BoxShape3D_rtr46")
+
+[node name="Shape2" type="CollisionShape3D" parent="." unique_id=1416415278]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -0.2)
+shape = SubResource("BoxShape3D_rbue4")
+
+[node name="Interactable" type="Node" parent="." unique_id=1171054620]
+script = ExtResource("3_rnp1y")
+
+[node name="Inventory" type="Node" parent="." unique_id=466728116]
+script = ExtResource("4_4eh8m")
+capacity = 18

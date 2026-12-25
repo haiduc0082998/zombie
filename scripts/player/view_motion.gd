@@ -17,6 +17,8 @@ const BRACE_IMPACT := Vector3(0.1, -0.1, -0.22)
 ## Tay đỡ trước miệng zombie khi giằng co, và lúc đẩy ra.
 const GRAPPLE_HOLD := Vector3(0.12, -0.12, -0.3)
 const GRAPPLE_PUSH := Vector3(0.1, -0.09, -0.42)
+## Hạ đầu để chui lọt khung cửa sổ.
+const CLIMB_CROUCH := 1.1
 const KICK_LEAN := Vector3(-0.05, -0.05, 0.1)
 const RAM_ROLL_DEGREES := 7.0
 const STRIKE_LUNGE := Vector3(0.0, -0.03, -0.09)
@@ -88,13 +90,14 @@ func _process(delta: float) -> void:
 	# Mỗi chu kỳ là hai bước: người nhấp nhô hai lần, lắc sang hai bên một lần.
 	var side := cos(_phase) * _bob
 	var up := -absf(sin(_phase)) * _bob
-	_camera.position = _rest + Vector3(side * 0.6, up - _land * LAND_DIP, 0.0) + RAM_LUNGE * _ram + STRIKE_LUNGE * _strike + KICK_LEAN * _kick + shake * 0.006
+	_camera.position = _rest + Vector3(side * 0.6, up - _land * LAND_DIP, 0.0) + RAM_LUNGE * _ram + STRIKE_LUNGE * _strike + KICK_LEAN * _kick + shake * 0.006 + Vector3.DOWN * CLIMB_CROUCH * _player.climber.crouch
 	_camera.rotation.z = -side * 0.25 - deg_to_rad(RAM_ROLL_DEGREES) * _ram - deg_to_rad(STRIKE_ROLL_DEGREES) * _strike * _strike_side + deg_to_rad(3.0) * _kick + shake.x * 0.012
 
 	# Tay vung theo bước khi chạy, tay phải và tay trái ngược nhịp.
 	var pump := cos(_phase)
 	weapon.run_amount = _sprint * (1.0 - _brace)
 	weapon.run_swing = pump
+	weapon.climb_progress = _player.climber.progress()
 
 	var breath := 0.0 if weapon.is_aiming else sin(_breath_time) * lerpf(0.002, 0.009, tired)
 	weapon.sway_position = (Vector3(side * 0.7, up * 0.8 + breath + _land * 0.03, 0.0)

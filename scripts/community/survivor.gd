@@ -364,7 +364,7 @@ func _walk(delta: float) -> void:
 	if direction != Vector3.ZERO or not is_on_floor():
 		var before := global_position
 		move_and_slide()
-		_open_blocking_door()
+		Interactable.open_door_in_way(self)
 		var is_stuck := direction != Vector3.ZERO and before.distance_to(global_position) < speed * delta * 0.2
 		_stuck_time = _stuck_time + delta if is_stuck else 0.0
 		if _stuck_time > STUCK_SECONDS:
@@ -381,10 +381,3 @@ func _walk(delta: float) -> void:
 	$Model/LegRight.rotation.x = -swing
 	$Model/ArmLeft.rotation.x = -swing
 	$Model/ArmRight.rotation.x = PI / 2.0 if job == Job.GUARD else swing
-
-
-func _open_blocking_door() -> void:
-	for i in get_slide_collision_count():
-		var body := get_slide_collision(i).get_collider() as Node
-		if "is_open" in body and not body.is_open and Interactable.find_on(body):
-			Interactable.find_on(body).interact(self)

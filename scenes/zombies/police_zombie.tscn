@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/zombies/zombie.tscn" id="1"]
+[ext_resource type="Resource" path="res://resources/items/pistol.tres" id="2"]
+[ext_resource type="Resource" path="res://resources/items/ammo_9mm.tres" id="3"]
+[ext_resource type="Script" path="res://scripts/inventory/item_data.gd" id="4"]
+
+[sub_resource type="StandardMaterial3D" id="navy"]
+albedo_color = Color(0.09, 0.12, 0.24, 1)
+
+[sub_resource type="StandardMaterial3D" id="gold"]
+albedo_color = Color(0.85, 0.68, 0.25, 1)
+
+[sub_resource type="BoxMesh" id="cap"]
+material = SubResource("navy")
+size = Vector3(0.29, 0.1, 0.3)
+
+[sub_resource type="BoxMesh" id="brim"]
+material = SubResource("navy")
+size = Vector3(0.27, 0.02, 0.12)
+
+[sub_resource type="BoxMesh" id="badge"]
+material = SubResource("gold")
+size = Vector3(0.07, 0.08, 0.02)
+
+[node name="PoliceZombie" instance=ExtResource("1")]
+max_health = 80.0
+wander_radius = 1.5
+shirt_color = Color(0.13, 0.18, 0.34, 1)
+pants_color = Color(0.09, 0.1, 0.16, 1)
+drops = Array[ExtResource("4")]([ExtResource("2"), ExtResource("3")])
+drop_counts = PackedInt32Array(1, 16)
+
+[node name="Cap" type="MeshInstance3D" parent="Model"]
+position = Vector3(0, 1.8, -0.03)
+mesh = SubResource("cap")
+
+[node name="Brim" type="MeshInstance3D" parent="Model"]
+position = Vector3(0, 1.76, -0.22)
+mesh = SubResource("brim")
+
+[node name="Badge" type="MeshInstance3D" parent="Model"]
+position = Vector3(0.11, 1.28, -0.125)
+mesh = SubResource("badge")

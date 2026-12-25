@@ -18,7 +18,9 @@ func _run() -> void:
 		waited += 1
 	_test_start()
 	_test_jammed_doors()
+	_test_places()
 	_test_reachability()
+	await _test_escape()
 	await _test_loot()
 	await _test_spawner()
 	await _test_zombie_enters_house()
@@ -32,6 +34,53 @@ func _test_start() -> void:
 	_check("chỉ có một con dao", carried == 1 and gear.item_in(Equipment.Slot.MELEE).id == &"knife"
 			and _player.inventory.is_empty() and _player.weapon.equipped.is_melee)
 	_check("không có đồ nằm sẵn ngoài đường", _room.find_children("*", "Pickup", true, false).is_empty())
+
+
+func _test_places() -> void:
+	var police: Node3D = _room.get_node("PoliceZombie")
+	_check("bắt đầu trong căn hộ trên cao, cảnh sát zombie ở hành lang cùng tầng", _player.position.y > 9.0
+			and absf(police.global_position.y - _player.global_position.y) < 0.3
+			and police.global_position.distance_to(_player.global_position) < 8.0)
+	var up := _path(START, _player.global_position)
+	_check("có đường cầu thang từ phố lên tận căn hộ", not up.is_empty() and up[-1].distance_to(_player.global_position) < 0.8)
+	var counts: Dictionary[String, int] = {}
+	for child in _room.get_children():
+		var id := child.scene_file_path.get_file().get_basename().rstrip("_0123456789")
+		counts[id] = counts.get(id, 0) + 1
+	var missing: PackedStringArray = []
+	for id: String in ["skyscraper", "bank", "gunshop", "grocery", "market", "police", "clinic", "school", "home_tower"]:
+		if not counts.has(id):
+			missing.append(id)
+	_check("đủ các công trình, thiếu: [%s]" % " ".join(missing), missing.is_empty())
+	_check("nhiều cao ốc (%d)" % counts["skyscraper"], counts["skyscraper"] >= 8)
+	_check("phe cướp có mặt (%d người)" % get_nodes_in_group("raiders").size(), get_nodes_in_group("raiders").size() == 10)
+
+
+# Trèo cửa sổ căn hộ ra ban công rồi buông xuống từng tầng tới đất.
+func _test_escape() -> void:
+	var tower: Node3D = _room.get_node("HomeTower")
+	var start := _player.transform
+	_player.global_position = tower.global_position + Vector3(4.4, 9.65, 5.75)
+	_player.rotation.y = PI
+	_player.stats.health = 100.0
+	await _frames(10)
+	Input.action_press("jump")
+	await _frames(3)
+	Input.action_release("jump")
+	await _frames(80)
+	var height := _player.position.y
+	_check("trèo cửa sổ ra ban công tầng 4 (%.1f)" % height, absf(height - 9.6) < 0.2 and _player.position.z > tower.position.z + 6.6)
+	var levels: Array[float] = [height]
+	for angle: float in [PI / 2.0, -PI / 2.0, PI / 2.0]:
+		_player.rotation.y = angle
+		await _hold("move_forward", 60)
+		await _frames(40)
+		levels.append(_player.position.y)
+	_check("buông xuống từng tầng: %s" % [levels.map(func(y: float) -> String: return "%.1f" % y)],
+			absf(levels[1] - 6.4) < 0.2 and absf(levels[2] - 3.2) < 0.2 and levels[3] < 0.2)
+	_check("xuống tới đất lành lặn", _player.stats.health > 99.0)
+	_player.transform = start
+	await _frames(5)
 
 
 func _test_jammed_doors() -> void:

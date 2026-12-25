@@ -37,6 +37,8 @@ var sway_rotation := Vector3.ZERO
 ## Mức chạy (0-1) và nhịp vung tay (-1 tới 1) để tay không cầm gì đánh theo bước.
 var run_amount := 0.0
 var run_swing := 0.0
+## Tiến độ leo tường (0-1): cất vũ khí, hai tay bám mép rồi kéo xuống.
+var climb_progress := 0.0
 
 var _inventory: Inventory
 var _equipment: Equipment
@@ -93,6 +95,11 @@ func _process(delta: float) -> void:
 	position = position.lerp(target, 1.0 - exp(-14.0 * delta))
 	_hold.position = sway_position + _swing_position + Vector3(0.0, 0.0, _kick)
 	_hold.rotation = sway_rotation + _swing_rotation
+	_hold.visible = climb_progress <= 0.0
+	if climb_progress > 0.0:
+		_pose_climbing_arm(_free_left, -1.0)
+		_pose_climbing_arm(_free_right, 1.0)
+		return
 	_pose_free_arm(_free_left, -1.0, equipped == null or equipped.support_position == Vector3.ZERO)
 	_pose_free_arm(_free_right, 1.0, equipped == null)
 
@@ -105,6 +112,13 @@ func _pose_free_arm(arm: Node3D, side: float, is_free: bool) -> void:
 	arm.position = (Vector3(side * 0.25, lerpf(-0.5, -0.2, run_amount) + swing * 0.09, -0.42 - swing * 0.12)
 			- HIP_POSITION)
 	arm.rotation = Vector3(swing * 0.5, -side * 0.15, 0.0)
+
+
+func _pose_climbing_arm(arm: Node3D, side: float) -> void:
+	arm.visible = true
+	var pull := smoothstep(0.15, 0.7, climb_progress)
+	arm.position = Vector3(side * 0.24, lerpf(0.12, -0.42, pull), lerpf(-0.5, -0.3, pull)) - position
+	arm.rotation = Vector3(lerpf(0.5, -0.1, pull), 0.0, 0.0)
 
 
 func _start_swing() -> void:
