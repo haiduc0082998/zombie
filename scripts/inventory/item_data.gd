@@ -2,6 +2,8 @@ class_name ItemData
 extends Resource
 ## Định nghĩa một loại vật phẩm. Mỗi loại là một file .tres trong resources/items/.
 
+enum Kind { NORMAL, PRIMARY, SIDEARM, MELEE, HELMET, ARMOR, RIG, BACKPACK }
+
 @export var id: StringName
 @export var display_name := ""
 @export_multiline var description := ""
@@ -10,6 +12,9 @@ extends Resource
 @export var mesh: Mesh
 ## Góc xoay khi nằm trên mặt phẳng, ví dụ súng nằm nghiêng.
 @export var rest_rotation_degrees := Vector3.ZERO
+
+## Khác NORMAL thì mặc hoặc cầm được, xem Equipment.
+@export var kind := Kind.NORMAL
 
 @export_group("Khi dùng")
 @export var hunger_restore := 0.0

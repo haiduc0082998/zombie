@@ -13,10 +13,12 @@ Mở `project.godot` bằng Godot 4.8 rồi nhấn F5.
 | Space | Nhảy |
 | Chuột | Nhìn |
 | E | Tương tác, nhặt đồ |
-| Chuột trái / phải | Bắn / giữ để ngắm |
+| Chuột trái / phải | Bắn (giữ để bắn liên thanh với súng trường) / giữ để ngắm |
 | R | Nạp đạn |
-| 1 | Rút / cất súng |
-| Tab | Mở / đóng túi đồ (chuột trái: dùng hoặc cầm súng, chuột phải: bỏ ra) |
+| 1 2 3 4 | Rút / cất súng chính 1, súng chính 2, súng lục, dao |
+| B | Bảng xây dựng. Khi đang đặt: chuột trái đặt, R xoay, chuột phải thôi |
+| X | Tháo dỡ công trình đang nhìn, hoàn lại nửa vật liệu |
+| Tab | Mở / đóng túi đồ (chuột trái: dùng, mặc, tháo; chuột phải: bỏ ra) |
 | Esc / click chuột | Thả / bắt lại con trỏ |
 
 Khi mở rương: chuột trái chuyển cả ô giữa túi và kho, chuột phải chuyển 1 món.
@@ -28,6 +30,8 @@ godot --headless --fixed-fps 60 --path . --script res://tests/smoke_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/survival_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/weapon_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/zombie_test.gd
+godot --headless --fixed-fps 60 --path . --script res://tests/equipment_test.gd
+godot --headless --fixed-fps 60 --path . --script res://tests/building_test.gd
 ```
 
 Project phải được mở trong editor ít nhất một lần trước đó, hoặc chạy `godot --headless --path . --import`.

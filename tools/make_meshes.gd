@@ -1,0 +1,164 @@
+extends SceneTree
+## Dựng các mô hình tạm (low-poly ghép khối) vào assets/. Sửa số liệu rồi chạy lại:
+##   godot --headless --path . --script res://tools/make_meshes.gd
+## Mỗi khối: [kích thước, vị trí, góc xoay (độ, tùy chọn)]. Súng hướng nòng về -Z.
+
+const STEEL := Color(0.16, 0.17, 0.19)
+const WOOD := Color(0.42, 0.27, 0.15)
+const PLANK := Color(0.55, 0.4, 0.24)
+const OLIVE := Color(0.33, 0.37, 0.24)
+const DARK_OLIVE := Color(0.22, 0.25, 0.16)
+const BLACK := Color(0.1, 0.1, 0.11)
+const RUST := Color(0.5, 0.33, 0.22)
+
+
+func _initialize() -> void:
+	_items()
+	_buildings()
+	quit()
+
+
+func _items() -> void:
+	_save("items/rifle_mesh", {
+		STEEL: [
+			[Vector3(0.042, 0.06, 0.28), Vector3(0, 0, 0)],
+			[Vector3(0.016, 0.016, 0.3), Vector3(0, 0.008, -0.43)],
+			[Vector3(0.02, 0.018, 0.2), Vector3(0, 0.035, -0.24)],
+			[Vector3(0.006, 0.05, 0.012), Vector3(0, 0.037, -0.54)],
+			[Vector3(0.006, 0.02, 0.012), Vector3(0.009, 0.05, -0.1)],
+			[Vector3(0.006, 0.02, 0.012), Vector3(-0.009, 0.05, -0.1)],
+			[Vector3(0.026, 0.1, 0.055), Vector3(0, -0.075, -0.07), Vector3(12, 0, 0)],
+			[Vector3(0.026, 0.08, 0.05), Vector3(0, -0.15, -0.095), Vector3(26, 0, 0)],
+		],
+		WOOD: [
+			[Vector3(0.045, 0.045, 0.2), Vector3(0, 0.0, -0.24)],
+			[Vector3(0.036, 0.055, 0.24), Vector3(0, -0.022, 0.25), Vector3(6, 0, 0)],
+			[Vector3(0.03, 0.09, 0.04), Vector3(0, -0.07, 0.09), Vector3(-16, 0, 0)],
+		],
+	})
+	_save("items/knife_mesh", {
+		Color(0.7, 0.72, 0.75): [[Vector3(0.005, 0.028, 0.17), Vector3(0, 0, -0.12)]],
+		BLACK: [
+			[Vector3(0.022, 0.028, 0.11), Vector3(0, 0, 0.03)],
+			[Vector3(0.014, 0.05, 0.012), Vector3(0, 0, -0.03)],
+		],
+	})
+	var dome := SphereMesh.new()
+	dome.radius = 0.145
+	dome.height = 0.16
+	dome.is_hemisphere = true
+	dome.radial_segments = 10
+	dome.rings = 4
+	_save("items/helmet_mesh", {
+		OLIVE: [[dome, Vector3(0, 0.05, 0)], [Vector3(0.04, 0.09, 0.14), Vector3(0.125, 0.025, 0.01)],
+			[Vector3(0.04, 0.09, 0.14), Vector3(-0.125, 0.025, 0.01)]],
+		DARK_OLIVE: [[Vector3(0.24, 0.02, 0.07), Vector3(0, 0.055, -0.15)]],
+	})
+	_save("items/armor_mesh", {
+		DARK_OLIVE: [
+			[Vector3(0.2, 0.4, 0.42), Vector3(0, 0.22, 0)],
+			[Vector3(0.18, 0.12, 0.08), Vector3(0, 0.46, 0.13)],
+			[Vector3(0.18, 0.12, 0.08), Vector3(0, 0.46, -0.13)],
+		],
+		STEEL: [[Vector3(0.03, 0.26, 0.28), Vector3(0.11, 0.26, 0)]],
+	})
+	_save("items/rig_mesh", {
+		Color(0.4, 0.36, 0.26): [
+			[Vector3(0.14, 0.2, 0.42), Vector3(0, 0.12, 0)],
+			[Vector3(0.13, 0.2, 0.05), Vector3(0, 0.3, 0.13)],
+			[Vector3(0.13, 0.2, 0.05), Vector3(0, 0.3, -0.13)],
+		],
+		Color(0.3, 0.27, 0.19): [
+			[Vector3(0.05, 0.14, 0.1), Vector3(0.09, 0.1, -0.13)],
+			[Vector3(0.05, 0.14, 0.1), Vector3(0.09, 0.1, 0)],
+			[Vector3(0.05, 0.14, 0.1), Vector3(0.09, 0.1, 0.13)],
+		],
+	})
+	_save("items/backpack_mesh", {
+		OLIVE: [
+			[Vector3(0.2, 0.44, 0.32), Vector3(0, 0.22, 0)],
+			[Vector3(0.22, 0.08, 0.34), Vector3(0, 0.47, 0)],
+		],
+		DARK_OLIVE: [
+			[Vector3(0.07, 0.2, 0.24), Vector3(0.13, 0.15, 0)],
+			[Vector3(0.11, 0.18, 0.05), Vector3(0, 0.13, 0.18)],
+			[Vector3(0.11, 0.18, 0.05), Vector3(0, 0.13, -0.18)],
+		],
+	})
+	_save("items/wood_mesh", {
+		PLANK: [
+			[Vector3(0.1, 0.03, 0.6), Vector3(-0.06, 0.015, 0)],
+			[Vector3(0.1, 0.03, 0.6), Vector3(0.06, 0.015, 0.02)],
+			[Vector3(0.1, 0.03, 0.58), Vector3(0.0, 0.047, 0), Vector3(0, 8, 0)],
+		],
+	})
+	_save("items/scrap_mesh", {
+		RUST: [
+			[Vector3(0.2, 0.02, 0.16), Vector3(0, 0.02, 0), Vector3(4, 20, 6)],
+			[Vector3(0.05, 0.05, 0.22), Vector3(0.03, 0.055, 0.02), Vector3(0, -35, 0)],
+		],
+		Color(0.45, 0.47, 0.5): [[Vector3(0.12, 0.015, 0.12), Vector3(-0.05, 0.06, -0.04), Vector3(12, 40, -8)]],
+	})
+	_save("items/gas_can_mesh", {
+		Color(0.7, 0.16, 0.12): [
+			[Vector3(0.12, 0.24, 0.2), Vector3(0, 0.12, 0)],
+			[Vector3(0.03, 0.03, 0.12), Vector3(0, 0.275, 0.02)],
+		],
+		BLACK: [[Vector3(0.035, 0.07, 0.035), Vector3(0, 0.265, -0.08), Vector3(25, 0, 0)]],
+	})
+
+
+func _buildings() -> void:
+	var planks := []
+	for i in 7:
+		planks.append([Vector3(0.24, 1.45 + 0.1 * (i % 2), 0.04), Vector3(-0.86 + i * 0.287, 0.78, 0.04)])
+	_save("buildings/fence_mesh", {
+		PLANK: planks,
+		WOOD: [
+			[Vector3(0.1, 1.6, 0.08), Vector3(-0.93, 0.8, -0.02)], [Vector3(0.1, 1.6, 0.08), Vector3(0.93, 0.8, -0.02)],
+			[Vector3(1.96, 0.1, 0.04), Vector3(0, 0.4, 0)], [Vector3(1.96, 0.1, 0.04), Vector3(0, 1.2, 0)],
+		],
+	})
+	_save("buildings/gate_mesh", {
+		WOOD: [
+			[Vector3(0.14, 2.3, 0.14), Vector3(-0.58, 1.15, 0)], [Vector3(0.14, 2.3, 0.14), Vector3(0.58, 1.15, 0)],
+			[Vector3(1.3, 0.12, 0.14), Vector3(0, 2.24, 0)],
+		],
+	})
+	_save("buildings/generator_mesh", {
+		Color(0.72, 0.5, 0.14): [[Vector3(0.8, 0.5, 0.5), Vector3(0, 0.33, 0)]],
+		BLACK: [
+			[Vector3(0.9, 0.06, 0.06), Vector3(0, 0.05, 0.22)], [Vector3(0.9, 0.06, 0.06), Vector3(0, 0.05, -0.22)],
+			[Vector3(0.3, 0.3, 0.03), Vector3(-0.18, 0.34, 0.26)], [Vector3(0.05, 0.3, 0.05), Vector3(0.3, 0.7, -0.15)],
+		],
+		STEEL: [[Vector3(0.4, 0.1, 0.36), Vector3(-0.08, 0.62, 0)]],
+	})
+	_save("buildings/lamp_mesh", {
+		WOOD: [[Vector3(0.09, 2.5, 0.09), Vector3(0, 1.25, 0)], [Vector3(0.4, 0.06, 0.4), Vector3(0, 0.03, 0)]],
+		STEEL: [[Vector3(0.05, 0.05, 0.45), Vector3(0, 2.45, 0.2)], [Vector3(0.22, 0.06, 0.22), Vector3(0, 2.42, 0.4)]],
+	})
+	_save("buildings/crate_mesh", {
+		Color(0.27, 0.33, 0.2): [[Vector3(1.2, 0.5, 0.6), Vector3(0, 0.25, 0)]],
+		Color(0.18, 0.22, 0.14): [[Vector3(1.26, 0.1, 0.66), Vector3(0, 0.55, 0)]],
+	})
+
+
+func _save(path: String, parts: Dictionary) -> void:
+	var mesh := ArrayMesh.new()
+	for color: Color in parts:
+		var tool := SurfaceTool.new()
+		for part: Array in parts[color]:
+			var shape: PrimitiveMesh
+			if part[0] is Vector3:
+				shape = BoxMesh.new()
+				shape.size = part[0]
+			else:
+				shape = part[0]
+			var angles: Vector3 = part[2] if part.size() > 2 else Vector3.ZERO
+			tool.append_from(shape, 0, Transform3D(Basis.from_euler(angles * PI / 180.0), part[1]))
+		var material := StandardMaterial3D.new()
+		material.albedo_color = color
+		tool.set_material(material)
+		tool.commit(mesh)
+	var error := ResourceSaver.save(mesh, "res://assets/%s.tres" % path)
+	print(path, ": ", error_string(error))

@@ -1,4 +1,4 @@
-[gd_scene load_steps=24 format=3]
+[gd_scene load_steps=35 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/door.tscn" id="2"]
@@ -15,6 +15,16 @@
 [ext_resource type="Script" path="res://scripts/inventory/item_data.gd" id="13"]
 [ext_resource type="PackedScene" path="res://scenes/zombies/zombie.tscn" id="14"]
 [ext_resource type="NavigationMesh" path="res://scenes/world/test_room_navmesh.tres" id="15"]
+[ext_resource type="Resource" path="res://resources/items/rifle.tres" id="16"]
+[ext_resource type="Resource" path="res://resources/items/ammo_762.tres" id="17"]
+[ext_resource type="Resource" path="res://resources/items/knife.tres" id="18"]
+[ext_resource type="Resource" path="res://resources/items/helmet.tres" id="19"]
+[ext_resource type="Resource" path="res://resources/items/armor.tres" id="20"]
+[ext_resource type="Resource" path="res://resources/items/tactical_rig.tres" id="21"]
+[ext_resource type="Resource" path="res://resources/items/backpack.tres" id="22"]
+[ext_resource type="Resource" path="res://resources/items/wood.tres" id="23"]
+[ext_resource type="Resource" path="res://resources/items/scrap.tres" id="24"]
+[ext_resource type="Resource" path="res://resources/items/gas_can.tres" id="25"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 sky_top_color = Color(0.35, 0.42, 0.5, 1)
@@ -174,7 +184,7 @@ count = 24
 [node name="StorageCrate" parent="." groups=["nav_source"] instance=ExtResource("11")]
 position = Vector3(-3.6, 0, 2.2)
 rotation = Vector3(0, 1.5707964, 0)
-starting_items = Array[ExtResource("13")]([ExtResource("10"), ExtResource("10"), ExtResource("6"), ExtResource("7"), ExtResource("8")])
+starting_items = Array[ExtResource("13")]([ExtResource("10"), ExtResource("10"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("23"), ExtResource("23"), ExtResource("24"), ExtResource("25")])
 
 [node name="TargetNear" parent="." instance=ExtResource("12")]
 position = Vector3(0, -0.02, -9)
@@ -184,6 +194,104 @@ position = Vector3(-2.5, -0.02, -13)
 
 [node name="TargetFar" parent="." instance=ExtResource("12")]
 position = Vector3(2.5, -0.02, -18)
+
+[node name="GearTable" type="CSGCombiner3D" parent="." groups=["nav_source"]]
+position = Vector3(2.7, 0, -2.45)
+use_collision = true
+
+[node name="Top" type="CSGBox3D" parent="GearTable"]
+position = Vector3(0, 0.75, 0)
+size = Vector3(2, 0.06, 0.8)
+material = SubResource("wood")
+
+[node name="LegLeft" type="CSGBox3D" parent="GearTable"]
+position = Vector3(-0.9, 0.36, 0)
+size = Vector3(0.08, 0.72, 0.7)
+material = SubResource("wood")
+
+[node name="LegRight" type="CSGBox3D" parent="GearTable"]
+position = Vector3(0.9, 0.36, 0)
+size = Vector3(0.08, 0.72, 0.7)
+material = SubResource("wood")
+
+[node name="Rifle" parent="." instance=ExtResource("5")]
+position = Vector3(2.3, 0.78, -2.25)
+rotation = Vector3(0, 1.5707964, 0)
+item = ExtResource("16")
+
+[node name="RifleAmmo" parent="." instance=ExtResource("5")]
+position = Vector3(2.0, 0.78, -2.6)
+item = ExtResource("17")
+count = 60
+
+[node name="Knife" parent="." instance=ExtResource("5")]
+position = Vector3(2.45, 0.78, -2.6)
+rotation = Vector3(0, 1.2, 0)
+item = ExtResource("18")
+
+[node name="Helmet" parent="." instance=ExtResource("5")]
+position = Vector3(2.95, 0.78, -2.6)
+item = ExtResource("19")
+
+[node name="Armor" parent="." instance=ExtResource("5")]
+position = Vector3(3.4, 0.78, -2.45)
+rotation = Vector3(0, -1.5707964, 0)
+item = ExtResource("20")
+
+[node name="Rig" parent="." instance=ExtResource("5")]
+position = Vector3(1.55, 0, -2.6)
+rotation = Vector3(0, -1.5707964, 0)
+item = ExtResource("21")
+
+[node name="Backpack" parent="." instance=ExtResource("5")]
+position = Vector3(2.7, 0, -1.7)
+rotation = Vector3(0, -1.2, 0)
+item = ExtResource("22")
+
+[node name="Wood1" parent="." instance=ExtResource("5")]
+position = Vector3(6, 0, -3)
+item = ExtResource("23")
+count = 15
+
+[node name="Wood2" parent="." instance=ExtResource("5")]
+position = Vector3(-7, 0, -5)
+item = ExtResource("23")
+count = 15
+
+[node name="Wood3" parent="." instance=ExtResource("5")]
+position = Vector3(8, 0, 7)
+item = ExtResource("23")
+count = 20
+
+[node name="Wood4" parent="." instance=ExtResource("5")]
+position = Vector3(-9, 0, 9)
+item = ExtResource("23")
+count = 20
+
+[node name="Scrap1" parent="." instance=ExtResource("5")]
+position = Vector3(7, 0, -9)
+item = ExtResource("24")
+count = 12
+
+[node name="Scrap2" parent="." instance=ExtResource("5")]
+position = Vector3(-6, 0, 6)
+item = ExtResource("24")
+count = 12
+
+[node name="Scrap3" parent="." instance=ExtResource("5")]
+position = Vector3(3, 0, 9)
+item = ExtResource("24")
+count = 15
+
+[node name="Gas1" parent="." instance=ExtResource("5")]
+position = Vector3(5.5, 0, 1)
+item = ExtResource("25")
+count = 1
+
+[node name="Gas2" parent="." instance=ExtResource("5")]
+position = Vector3(-10, 0, -12)
+item = ExtResource("25")
+count = 2
 
 [node name="Navigation" type="NavigationRegion3D" parent="."]
 navigation_mesh = ExtResource("15")

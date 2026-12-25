@@ -14,6 +14,13 @@ extends ItemData
 ## Độ tản khi bắn từ hông; khi ngắm thì gần như bằng 0.
 @export var hip_spread_degrees := 1.8
 @export var aim_fov := 52.0
+## Giữ chuột để bắn liên tục.
+@export var automatic := false
+## Vũ khí cận chiến không dùng đạn.
+@export var is_melee := false
+## Độ cao đường ngắm so với gốc mô hình.
+@export var sight_height := 0.024
+@export var muzzle_position := Vector3(0.0, 0.0, -0.16)
 ## Zombie trong bán kính này nghe thấy tiếng súng.
 @export var noise_radius := 30.0
 

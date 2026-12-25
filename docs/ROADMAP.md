@@ -17,6 +17,7 @@ Làm lần lượt. Xong và chơi thử ổn một giai đoạn mới sang giai
 - [x] Nước và thực phẩm
 - [x] Rương kho dạng lưới ô có icon (làm sớm theo yêu cầu)
 - [x] Súng lục, đạn, bia tập bắn (làm sớm theo yêu cầu)
+- [x] Bảng trang bị: 2 súng chính, súng lục, dao, mũ, giáp, áo chiến thuật, balo (làm sớm theo yêu cầu)
 - [ ] Chỉnh tốc độ đói/khát nếu cần
 
 ## 3. Zombie (chờ chơi thử)
@@ -26,10 +27,11 @@ Làm lần lượt. Xong và chơi thử ổn một giai đoạn mới sang giai
 - [x] Tương tác với cửa và vật cản: đi vòng, phá cửa
 - [ ] Người làm game chơi thử, chỉnh độ khó
 
-## 4. Xây dựng
-- [ ] Đặt công trình
-- [ ] Hàng rào, kho, máy phát điện
-- [ ] Quản lý tài nguyên
+## 4. Xây dựng (chờ chơi thử)
+- [x] Đặt, xoay, tháo dỡ công trình
+- [x] Hàng rào, cổng, rương kho, máy phát điện, đèn
+- [x] Quản lý tài nguyên: gỗ, sắt vụn, xăng; dùng chung vật liệu trong rương gần
+- [ ] Người làm game chơi thử, chỉnh giá vật liệu và độ bền
 
 ## 5. Cộng đồng
 - [ ] NPC và phân công công việc

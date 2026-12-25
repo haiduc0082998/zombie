@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/weapon_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/rifle_mesh.tres" id="2"]
+[ext_resource type="Resource" path="res://resources/items/ammo_762.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"rifle"
+display_name = "Súng trường"
+description = "Bắn liên thanh, băng 30 viên, dùng đạn 7.62."
+max_stack = 1
+mesh = ExtResource("2")
+kind = 1
+rest_rotation_degrees = Vector3(0, 0, 90)
+ammo = ExtResource("3")
+magazine_size = 30
+damage = 34.0
+max_range = 90.0
+fire_interval = 0.11
+reload_time = 2.2
+recoil_degrees = 1.1
+hip_spread_degrees = 3.0
+aim_fov = 45.0
+automatic = true
+sight_height = 0.062
+muzzle_position = Vector3(0, 0.008, -0.6)
+noise_radius = 40.0

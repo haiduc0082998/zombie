@@ -16,6 +16,9 @@
 - Súng mới: file `.tres` kiểu `WeaponData`. Vật nhận sát thương: thêm node `Damageable` làm con trực tiếp của physics body ở lớp `world` hoặc `enemy`.
 - Icon vật phẩm tự render từ `mesh`, không cần vẽ riêng.
 - Bản đồ đi lại của zombie là navmesh nướng sẵn. Đổi tường hay đồ đạc: thêm vật mới vào group `nav_source`, chọn node `Navigation` rồi nhấn Bake NavigationMesh.
+- Đồ mặc mới: `.tres` kiểu `GearData`, đặt `kind` theo `ItemData.Kind`. Đổi trang bị luôn qua `Player` để số ô túi và giáp được cập nhật.
+- Công trình mới: scene có body gốc kèm `Mesh`, `Damageable`, `BuildingPiece`; file `.tres` kiểu `BuildingData` trong `resources/buildings/`; thêm vào `catalog` trong `scenes/player/builder.tscn`.
+- Mô hình tạm dựng bằng `tools/make_meshes.gd`; sửa ở đó rồi chạy lại, đừng sửa file mesh bằng tay.
 - Tiếng động: `call_group("zombies", "hear_noise", vị_trí, bán_kính)`.
 - Trong `_input` và `_unhandled_input`, kiểm tra kiểu sự kiện trước khi đọc thuộc tính: `event is InputEventKey and event.pressed`.
 - CSG chỉ dùng để dựng thử; thay bằng mesh khi làm bản đồ thật.

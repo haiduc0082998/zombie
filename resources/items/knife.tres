@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/weapon_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/knife_mesh.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"knife"
+display_name = "Dao găm"
+description = "Đâm cận chiến, không gây tiếng động."
+max_stack = 1
+mesh = ExtResource("2")
+kind = 3
+rest_rotation_degrees = Vector3(0, 0, 90)
+is_melee = true
+damage = 40.0
+max_range = 1.9
+fire_interval = 0.5
+recoil_degrees = 0.0
+hip_spread_degrees = 0.0
+aim_fov = 75.0
+noise_radius = 0.0

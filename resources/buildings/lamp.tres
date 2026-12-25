@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BuildingData" format=3]
+
+[ext_resource type="Script" path="res://scripts/building/building_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/lamp.tscn" id="2"]
+[ext_resource type="ArrayMesh" path="res://assets/buildings/lamp_mesh.tres" id="3"]
+[ext_resource type="Script" path="res://scripts/inventory/item_data.gd" id="4"]
+[ext_resource type="Resource" path="res://resources/items/wood.tres" id="5"]
+[ext_resource type="Resource" path="res://resources/items/scrap.tres" id="6"]
+
+[resource]
+script = ExtResource("1")
+id = &"lamp"
+display_name = "Đèn cột"
+description = "Tự sáng khi có máy phát điện chạy gần đó."
+scene = ExtResource("2")
+mesh = ExtResource("3")
+size = Vector3(0.4, 2.5, 0.4)
+cost = Dictionary[ExtResource("4"), int]({ExtResource("5"): 2, ExtResource("6"): 3})

@@ -15,14 +15,16 @@ func icon_for(item: ItemData) -> Texture2D:
 
 
 func _render(mesh: Mesh) -> Texture2D:
+	var bounds := mesh.get_aabb()
+	var is_long := bounds.size.z > bounds.size.y * 2.5
 	var viewport := SubViewport.new()
-	viewport.size = Vector2i(ICON_SIZE, ICON_SIZE)
+	# Đồ dài như súng trường dùng khung hình chữ nhật cho đỡ bị thu nhỏ.
+	viewport.size = Vector2i(ICON_SIZE * (2 if is_long else 1), ICON_SIZE)
 	viewport.own_world_3d = true
 	viewport.transparent_bg = true
 	viewport.msaa_3d = Viewport.MSAA_4X
 	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 
-	var bounds := mesh.get_aabb()
 	var model := MeshInstance3D.new()
 	model.mesh = mesh
 	model.position = -bounds.get_center()
@@ -30,7 +32,7 @@ func _render(mesh: Mesh) -> Texture2D:
 
 	var camera := Camera3D.new()
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	camera.size = bounds.size.length() * 0.95
+	camera.size = bounds.size.length() * (0.5 if is_long else 0.95)
 	camera.near = 0.01
 	camera.position = VIEW_DIRECTION.normalized() * 2.0
 	camera.basis = Basis.looking_at(-VIEW_DIRECTION)

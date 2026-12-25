@@ -116,8 +116,7 @@ func _test_shooting() -> void:
 	var weapon := _player.weapon
 	var gun: WeaponData = load("res://resources/items/pistol.tres").make_instance()
 	gun.rounds_loaded = 12
-	_player.inventory.add(gun)
-	weapon.toggle(gun)
+	_player.pick_up(gun, 1)
 	Input.action_press("aim")
 	_player.position = Vector3(6, 0, -6)
 	_player.stats.health = 100.0

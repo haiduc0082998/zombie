@@ -8,6 +8,16 @@ extends StaticBody3D
 @onready var _interactable: Interactable = $Interactable
 
 
+## Đặt một chồng vật phẩm ra thế giới.
+static func spawn(parent: Node, new_item: ItemData, amount: int, at: Vector3) -> Pickup:
+	var pickup: Pickup = load("res://scenes/items/pickup.tscn").instantiate()
+	pickup.item = new_item
+	pickup.count = amount
+	parent.add_child(pickup)
+	pickup.global_position = at
+	return pickup
+
+
 func _ready() -> void:
 	item = item.make_instance()
 	var tilt := Basis.from_euler(item.rest_rotation_degrees * PI / 180.0)
@@ -33,12 +43,11 @@ func _on_interacted(by: Node3D) -> void:
 	var player := by as Player
 	if player == null or is_queued_for_deletion():
 		return
-	var left := player.inventory.add(item, count)
-	if left > 0:
-		player.notified.emit("Túi đồ đã đầy")
+	var left := player.pick_up(item, count)
 	if left == 0:
 		queue_free()
 	else:
+		player.notified.emit("Túi đồ đã đầy")
 		count = left
 		_update_prompt()
 

@@ -73,6 +73,33 @@ func move_to(slot: int, other: Inventory, amount: int) -> bool:
 	return moved > 0
 
 
+## Đổi số ô. Đồ ở phần bị cắt được dồn vào ô trống phía trước;
+## nếu không đủ chỗ thì giữ nguyên và trả về false.
+func set_capacity(new_capacity: int) -> bool:
+	var moving: Array[int] = []
+	for slot in range(new_capacity, capacity):
+		if _items[slot]:
+			moving.append(slot)
+	var free_slots: Array[int] = []
+	for slot in mini(new_capacity, capacity):
+		if _items[slot] == null:
+			free_slots.append(slot)
+	if moving.size() > free_slots.size():
+		return false
+	for i in moving.size():
+		_items[free_slots[i]] = _items[moving[i]]
+		_counts[free_slots[i]] = _counts[moving[i]]
+	capacity = new_capacity
+	_items.resize(capacity)
+	_counts.resize(capacity)
+	changed.emit()
+	return true
+
+
+func is_empty() -> bool:
+	return _counts.max() == 0
+
+
 ## Trả về null nếu ô trống.
 func item_at(slot: int) -> ItemData:
 	return _items[slot]

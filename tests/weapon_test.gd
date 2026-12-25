@@ -14,9 +14,13 @@ func _run() -> void:
 	for item_name: String in ["PistolOnTable", "AmmoOnTable"]:
 		await _look_at(_room.get_node(item_name).global_position + Vector3.UP * 0.01)
 		await _press_interact()
-	_check("nhặt súng và đạn", bag.total_of(AMMO) == 24 and bag.item_at(0) is WeaponData)
-	await _press_key(KEY_1)
-	_check("phím 1 rút súng", weapon.equipped != null)
+	_check("nhặt đạn vào túi", bag.total_of(AMMO) == 24)
+	_check("nhặt súng thì cầm luôn", weapon.equipped != null
+			and weapon.equipped == _player.equipment.item_in(Equipment.Slot.SIDEARM))
+	await _press_key(KEY_3)
+	_check("phím 3 cất súng lục", weapon.equipped == null)
+	await _press_key(KEY_3)
+	_check("phím 3 rút súng lục", weapon.equipped != null)
 	_check("súng trống không bắn được", not weapon.try_fire())
 	await _press_key(KEY_R)
 	_check("đang nạp thì không bắn được", weapon.is_reloading and not weapon.try_fire())
@@ -75,7 +79,7 @@ func _test_storage() -> void:
 	_check("chuột phải lấy một món", bag.total_of(WATER) == 1 and storage.total_of(WATER) == 2)
 
 	var gun := weapon.equipped
-	await _click(panel.get_node("%Grid").get_child(0), MOUSE_BUTTON_LEFT)
+	await _click((panel.get_node("%EquipmentView") as EquipmentView).slot_view(Equipment.Slot.SIDEARM), MOUSE_BUTTON_LEFT)
 	_check("cất súng vào kho thì rời tay", weapon.equipped == null and storage.total_of(gun) == 1)
 	await _click(grid.get_child(0), MOUSE_BUTTON_LEFT)
 	_check("lấy lại súng còn nguyên đạn trong băng", bag.total_of(gun) == 1 and gun.rounds_loaded == 7)

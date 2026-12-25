@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/buildings/gate_mesh.tres" id="m"]
+[ext_resource type="Script" path="res://scripts/combat/damageable.gd" id="d"]
+[ext_resource type="Script" path="res://scripts/building/building_piece.gd" id="p"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/door.tscn" id="door"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(0.14, 2.3, 0.14)
+
+[node name="Gate" type="StaticBody3D"]
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = ExtResource("m")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(-0.58, 1.15, 0)
+shape = SubResource("shape")
+
+[node name="Damageable" type="Node" parent="."]
+script = ExtResource("d")
+
+[node name="BuildingPiece" type="Node" parent="."]
+script = ExtResource("p")
+max_health = 200.0
+
+[node name="PostRight" type="CollisionShape3D" parent="."]
+position = Vector3(0.58, 1.15, 0)
+shape = SubResource("shape")
+
+[node name="Door" parent="." instance=ExtResource("door")]
+position = Vector3(-0.47, 0.04, 0)

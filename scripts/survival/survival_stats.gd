@@ -32,6 +32,8 @@ const MAX_VALUE := 100.0
 
 var is_sprinting := false
 var is_dead := false
+## Tỉ lệ sát thương đòn đánh được giáp chặn.
+var protection := 0.0
 
 
 func _physics_process(delta: float) -> void:
@@ -60,7 +62,7 @@ func advance(delta: float) -> void:
 func take_damage(amount: float) -> void:
 	if is_dead:
 		return
-	_set_health(health - amount)
+	_set_health(health - amount * (1.0 - protection))
 	changed.emit()
 	hurt.emit()
 

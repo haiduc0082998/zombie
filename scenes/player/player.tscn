@@ -1,11 +1,12 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="2"]
 [ext_resource type="Script" path="res://scripts/survival/survival_stats.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/inventory/inventory.gd" id="4"]
-[ext_resource type="PackedScene" path="res://scenes/items/pickup.tscn" id="5"]
+[ext_resource type="Script" path="res://scripts/inventory/equipment.gd" id="5"]
 [ext_resource type="PackedScene" path="res://scenes/combat/weapon_holder.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/player/builder.tscn" id="7"]
 
 [sub_resource type="CapsuleShape3D" id="body"]
 radius = 0.35
@@ -15,7 +16,6 @@ height = 1.8
 collision_layer = 2
 collision_mask = 9
 script = ExtResource("1")
-pickup_scene = ExtResource("5")
 
 [node name="Collision" type="CollisionShape3D" parent="."]
 position = Vector3(0, 0.9, 0)
@@ -39,6 +39,12 @@ script = ExtResource("3")
 
 [node name="Inventory" type="Node" parent="."]
 script = ExtResource("4")
+capacity = 5
+
+[node name="Equipment" type="Node" parent="."]
+script = ExtResource("5")
+
+[node name="Builder" parent="." instance=ExtResource("7")]
 
 [node name="HUD" parent="." instance=ExtResource("2")]
 

@@ -10,6 +10,7 @@ id = &"pistol"
 display_name = "Súng lục"
 description = "Bán tự động, băng 12 viên, dùng đạn 9mm."
 max_stack = 1
+kind = 2
 mesh = ExtResource("2")
 rest_rotation_degrees = Vector3(0, 0, 90)
 ammo = ExtResource("3")
