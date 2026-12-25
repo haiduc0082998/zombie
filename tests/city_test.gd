@@ -2,6 +2,9 @@ extends "res://tests/test_case.gd"
 ## Thành phố: khởi đầu, đồ lục được, đường đi và bộ thả zombie. Cách chạy: xem README.md.
 
 const START := Vector3(7, 0, 8)
+## Trạm giữa đường của rừng và nông trại: tìm đường một lần quá xa thì máy chủ bỏ cuộc.
+const FOREST_HUB := Vector3(16, 0, -150)
+const FARM_HUB := Vector3(170, 0, 17)
 
 var _map: RID
 
@@ -16,9 +19,12 @@ func _run() -> void:
 	_map = _player.get_world_3d().navigation_map
 	# Máy chủ đường đi nối các ô ở luồng phụ, theo giờ thật chứ không theo khung hình.
 	var gate := Time.get_ticks_msec() + 20000
+	# Dừng game trong lúc chờ để không ai rời chỗ.
+	paused = true
 	while not _is_connected() and Time.get_ticks_msec() < gate:
 		await physics_frame
 		OS.delay_msec(5)
+	paused = false
 	await _test_start()
 	_test_jammed_doors()
 	_test_places()
@@ -72,7 +78,8 @@ func _test_places() -> void:
 		var id := child.scene_file_path.get_file().get_basename().rstrip("_0123456789")
 		counts[id] = counts.get(id, 0) + 1
 	var missing: PackedStringArray = []
-	for id: String in ["skyscraper", "bank", "gunshop", "grocery", "market", "police", "clinic", "school", "home_tower"]:
+	for id: String in ["skyscraper", "bank", "gunshop", "grocery", "market", "police", "clinic", "school", "home_tower",
+			"cabin", "farmhouse", "barn"]:
 		if not counts.has(id):
 			missing.append(id)
 	_check("đủ các công trình, thiếu: [%s]" % " ".join(missing), missing.is_empty())
@@ -126,17 +133,19 @@ func _test_reachability() -> void:
 		var best := INF
 		for offset: Vector3 in [Vector3(0, 0, 1.1), Vector3(0, 0, -1.1), Vector3(1.5, 0, 0), Vector3(-1.5, 0, 0), Vector3(2.3, 0, 0), Vector3(-2.3, 0, 0)]:
 			var goal: Vector3 = container.global_transform * offset
-			var path := _path(START, goal)
+			var path := _path(_hub(goal), goal)
 			if not path.is_empty():
 				best = minf(best, path[-1].distance_to(goal))
+			if best <= 0.7:
+				break
 		if best > 0.7:
 			stuck.append("%s/%s" % [container.get_parent().name, container.name])
 	_check("đi được tới cả %d chỗ lục đồ %s" % [containers.size(), " ".join(stuck.slice(0, 12))], stuck.is_empty())
 
 	var lost := 0
 	for point in (_room.get_node("ZombieSpawner") as ZombieSpawner).points:
-		var path := _path(NavigationServer3D.map_get_closest_point(_map, point), START)
-		if path.is_empty() or path[0].distance_to(point) > 2.0 or path[-1].distance_to(START) > 1.0:
+		var path := _path(NavigationServer3D.map_get_closest_point(_map, point), _hub(point))
+		if path.is_empty() or path[0].distance_to(point) > 2.0 or path[-1].distance_to(_hub(point)) > 1.0:
 			lost += 1
 	_check("mọi điểm zombie đều tới được người chơi (%d lỗi)" % lost, lost == 0)
 
@@ -204,11 +213,21 @@ func _test_zombie_enters_house() -> void:
 	_check("zombie phá cửa vào nhà", house.get_node("Door").is_broken and _player.stats.health < 100.0)
 
 
+func _hub(point: Vector3) -> Vector3:
+	if point.z < -87.0:
+		return FOREST_HUB
+	return FARM_HUB if point.x > 87.0 else START
+
+
 ## Mọi ô đều đi tới được từ chỗ bắt đầu.
 func _is_connected() -> bool:
+	for hub: Vector3 in [FOREST_HUB, FARM_HUB]:
+		var way := _path(START, hub)
+		if way.is_empty() or way[-1].distance_to(hub) > 0.8:
+			return false
 	for cell in (_room.get_node("Chunks") as ChunkStreamer).cells:
 		var corner := Vector3(cell.x * 34 + 14.8, 0.05, cell.y * 34 + 13.5)
-		var path := _path(START, corner)
+		var path := _path(_hub(corner), corner)
 		if path.is_empty() or path[-1].distance_to(corner) > 0.8:
 			return false
 	return true

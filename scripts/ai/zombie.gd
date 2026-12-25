@@ -124,6 +124,9 @@ func _physics_process(delta: float) -> void:
 		return
 	if not is_instance_valid(_target) or not _target.is_inside_tree():
 		_target = null
+	# Cửa, tường đang bị đánh có thể vừa bị cất đi cùng ô của nó.
+	if not is_instance_valid(_attack_target) or not _attack_target.is_inside_tree():
+		_attack_target = null
 	if _is_grabbing or _shoved_left > 0.0:
 		_struggle(delta)
 		return

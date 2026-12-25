@@ -1,0 +1,107 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/loot/loot_table.gd" id="t"]
+[ext_resource type="Script" path="res://scripts/loot/loot_entry.gd" id="e"]
+[ext_resource type="Resource" path="res://resources/items/ammo_762.tres" id="ammo_762"]
+[ext_resource type="Resource" path="res://resources/items/ammo_12g.tres" id="ammo_12g"]
+[ext_resource type="Resource" path="res://resources/items/canned_food.tres" id="canned_food"]
+[ext_resource type="Resource" path="res://resources/items/water_bottle.tres" id="water_bottle"]
+[ext_resource type="Resource" path="res://resources/items/bandage.tres" id="bandage"]
+[ext_resource type="Resource" path="res://resources/items/axe.tres" id="axe"]
+[ext_resource type="Resource" path="res://resources/items/long_sleeve_shirt.tres" id="long_sleeve_shirt"]
+[ext_resource type="Resource" path="res://resources/items/boots.tres" id="boots"]
+[ext_resource type="Resource" path="res://resources/items/backpack.tres" id="backpack"]
+[ext_resource type="Resource" path="res://resources/items/shotgun.tres" id="shotgun"]
+[ext_resource type="Resource" path="res://resources/items/rifle.tres" id="rifle"]
+[ext_resource type="Resource" path="res://resources/items/sniper_rifle.tres" id="sniper_rifle"]
+
+[sub_resource type="Resource" id="r_ammo_762"]
+script = ExtResource("e")
+item = ExtResource("ammo_762")
+weight = 4
+min_count = 5
+max_count = 12
+
+[sub_resource type="Resource" id="r_ammo_12g"]
+script = ExtResource("e")
+item = ExtResource("ammo_12g")
+weight = 3
+min_count = 4
+max_count = 10
+
+[sub_resource type="Resource" id="r_canned_food"]
+script = ExtResource("e")
+item = ExtResource("canned_food")
+weight = 3
+min_count = 1
+max_count = 2
+
+[sub_resource type="Resource" id="r_water_bottle"]
+script = ExtResource("e")
+item = ExtResource("water_bottle")
+weight = 2
+min_count = 1
+max_count = 2
+
+[sub_resource type="Resource" id="r_bandage"]
+script = ExtResource("e")
+item = ExtResource("bandage")
+weight = 2
+min_count = 1
+max_count = 2
+
+[sub_resource type="Resource" id="r_axe"]
+script = ExtResource("e")
+item = ExtResource("axe")
+weight = 1
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_long_sleeve_shirt"]
+script = ExtResource("e")
+item = ExtResource("long_sleeve_shirt")
+weight = 0.8
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_boots"]
+script = ExtResource("e")
+item = ExtResource("boots")
+weight = 0.8
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_backpack"]
+script = ExtResource("e")
+item = ExtResource("backpack")
+weight = 0.8
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_shotgun"]
+script = ExtResource("e")
+item = ExtResource("shotgun")
+weight = 1
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_rifle"]
+script = ExtResource("e")
+item = ExtResource("rifle")
+weight = 0.6
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_sniper_rifle"]
+script = ExtResource("e")
+item = ExtResource("sniper_rifle")
+weight = 0.6
+min_count = 1
+max_count = 1
+
+[resource]
+script = ExtResource("t")
+entries = Array[ExtResource("e")]([SubResource("r_ammo_762"), SubResource("r_ammo_12g"), SubResource("r_canned_food"), SubResource("r_water_bottle"), SubResource("r_bandage"), SubResource("r_axe"), SubResource("r_long_sleeve_shirt"), SubResource("r_boots"), SubResource("r_backpack"), SubResource("r_shotgun"), SubResource("r_rifle"), SubResource("r_sniper_rifle")])
+min_rolls = 2
+max_rolls = 3
+empty_chance = 0.05

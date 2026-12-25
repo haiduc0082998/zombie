@@ -8,21 +8,21 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_jfgtr"]
 size = Vector3(0.9, 1.7, 0.4)
 
-[node name="MedicalCabinet" type="StaticBody3D" unique_id=1876440121 groups=["nav_source"]]
+[node name="MedicalCabinet" type="StaticBody3D" unique_id=1788742879 groups=["nav_source"]]
 script = ExtResource("1_n6syc")
 display_name = "tủ thuốc"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=938693088]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=701786047]
 visibility_range_end = 45.0
 mesh = ExtResource("2_wtdsa")
 
-[node name="Shape" type="CollisionShape3D" parent="." unique_id=349158718]
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=340426854]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
 shape = SubResource("BoxShape3D_jfgtr")
 
-[node name="Interactable" type="Node" parent="." unique_id=131914749]
+[node name="Interactable" type="Node" parent="." unique_id=227751379]
 script = ExtResource("3_odmg8")
 
-[node name="Inventory" type="Node" parent="." unique_id=132840692]
+[node name="Inventory" type="Node" parent="." unique_id=1321199017]
 script = ExtResource("4_fdg3h")
 capacity = 18

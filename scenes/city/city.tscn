@@ -1,56 +1,108 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/world/city.gd" id="1_36h3k"]
-[ext_resource type="ArrayMesh" path="res://assets/city/ground.res" id="2_r26f4"]
-[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_erlrf"]
-[ext_resource type="Script" path="res://scripts/inventory/item_data.gd" id="4_jlcoc"]
-[ext_resource type="Resource" path="res://resources/items/knife.tres" id="5_cbthx"]
-[ext_resource type="Script" path="res://scripts/world/zombie_spawner.gd" id="6_64fw8"]
-[ext_resource type="PackedScene" path="res://scenes/zombies/zombie.tscn" id="7_fk06m"]
-[ext_resource type="PackedScene" path="res://scenes/zombies/runner.tscn" id="8_xfa1b"]
-[ext_resource type="PackedScene" path="res://scenes/zombies/crawler.tscn" id="9_pgqvn"]
-[ext_resource type="PackedScene" path="res://scenes/zombies/screamer.tscn" id="10_mwukj"]
-[ext_resource type="PackedScene" path="res://scenes/zombies/brute.tscn" id="11_fsaoe"]
-[ext_resource type="PackedScene" path="res://scenes/zombies/soldier_zombie.tscn" id="12_n1bbl"]
-[ext_resource type="Script" path="res://scripts/world/chunk_streamer.gd" id="13_xjcwl"]
-[ext_resource type="ArrayMesh" path="res://assets/city/far_-2_-2.res" id="14_xsodb"]
-[ext_resource type="ArrayMesh" path="res://assets/city/far_-1_-2.res" id="15_2bnqm"]
-[ext_resource type="ArrayMesh" path="res://assets/city/far_0_-2.res" id="16_humfy"]
-[ext_resource type="ArrayMesh" path="res://assets/city/far_1_-2.res" id="17_8xfcl"]
-[ext_resource type="ArrayMesh" path="res://assets/city/far_2_-2.res" id="18_ffgfy"]
-[ext_resource type="ArrayMesh" path="res://assets/city/far_-2_-1.res" id="19_jjdtu"]
-[ext_resource type="ArrayMesh" path="res://assets/city/far_-1_-1.res" id="20_k6y6e"]
-[ext_resource type="ArrayMesh" path="res://assets/city/far_0_-1.res" id="21_idau5"]
-[ext_resource type="ArrayMesh" path="res://assets/city/far_1_-1.res" id="22_ew0l8"]
-[ext_resource type="ArrayMesh" path="res://assets/city/far_2_-1.res" id="23_3aqld"]
-[ext_resource type="ArrayMesh" path="res://assets/city/far_-2_0.res" id="24_kxxni"]
-[ext_resource type="ArrayMesh" path="res://assets/city/far_-1_0.res" id="25_g5f65"]
-[ext_resource type="ArrayMesh" path="res://assets/city/far_0_0.res" id="26_a56ue"]
-[ext_resource type="ArrayMesh" path="res://assets/city/far_1_0.res" id="27_b5gr1"]
-[ext_resource type="ArrayMesh" path="res://assets/city/far_2_0.res" id="28_lqiw5"]
-[ext_resource type="ArrayMesh" path="res://assets/city/far_-2_1.res" id="29_eqgny"]
-[ext_resource type="ArrayMesh" path="res://assets/city/far_-1_1.res" id="30_s882p"]
-[ext_resource type="ArrayMesh" path="res://assets/city/far_0_1.res" id="31_v4yju"]
-[ext_resource type="ArrayMesh" path="res://assets/city/far_1_1.res" id="32_tynxp"]
-[ext_resource type="ArrayMesh" path="res://assets/city/far_2_1.res" id="33_xbdjq"]
-[ext_resource type="ArrayMesh" path="res://assets/city/far_-2_2.res" id="34_ulnad"]
-[ext_resource type="ArrayMesh" path="res://assets/city/far_-1_2.res" id="35_id7ko"]
-[ext_resource type="ArrayMesh" path="res://assets/city/far_0_2.res" id="36_frpdb"]
-[ext_resource type="ArrayMesh" path="res://assets/city/far_1_2.res" id="37_p4ukl"]
-[ext_resource type="ArrayMesh" path="res://assets/city/far_2_2.res" id="38_ablum"]
+[ext_resource type="Script" path="res://scripts/world/city.gd" id="1_p4sah"]
+[ext_resource type="ArrayMesh" path="res://assets/city/ground.res" id="2_6or5f"]
+[ext_resource type="ArrayMesh" path="res://assets/city/ground_forest.res" id="3_mv2qa"]
+[ext_resource type="ArrayMesh" path="res://assets/city/ground_farm.res" id="4_bvp5n"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="5_0pta2"]
+[ext_resource type="Script" path="res://scripts/inventory/item_data.gd" id="6_yibix"]
+[ext_resource type="Resource" path="res://resources/items/knife.tres" id="7_5y8ov"]
+[ext_resource type="Script" path="res://scripts/world/zombie_spawner.gd" id="8_mvjo7"]
+[ext_resource type="PackedScene" path="res://scenes/zombies/zombie.tscn" id="9_ghamd"]
+[ext_resource type="PackedScene" path="res://scenes/zombies/runner.tscn" id="10_q3t5b"]
+[ext_resource type="PackedScene" path="res://scenes/zombies/crawler.tscn" id="11_pilb3"]
+[ext_resource type="PackedScene" path="res://scenes/zombies/screamer.tscn" id="12_72856"]
+[ext_resource type="PackedScene" path="res://scenes/zombies/brute.tscn" id="13_bkdus"]
+[ext_resource type="PackedScene" path="res://scenes/zombies/soldier_zombie.tscn" id="14_ptc8i"]
+[ext_resource type="Script" path="res://scripts/world/chunk_streamer.gd" id="15_ynqrh"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_-2_-2.res" id="16_v2k6q"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_-1_-2.res" id="17_bbe5e"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_0_-2.res" id="18_xietg"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_1_-2.res" id="19_jmifd"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_2_-2.res" id="20_360qo"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_-2_-1.res" id="21_ivg2p"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_-1_-1.res" id="22_wqm0v"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_0_-1.res" id="23_f2igk"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_1_-1.res" id="24_ghw1s"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_2_-1.res" id="25_q76jh"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_-2_0.res" id="26_t4685"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_-1_0.res" id="27_emiog"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_0_0.res" id="28_y575r"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_1_0.res" id="29_lr7qc"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_2_0.res" id="30_1whx0"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_-2_1.res" id="31_y2ve8"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_-1_1.res" id="32_iryeo"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_0_1.res" id="33_hwctc"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_1_1.res" id="34_tsv51"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_2_1.res" id="35_7oh5f"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_-2_2.res" id="36_5g2ck"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_-1_2.res" id="37_vpky0"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_0_2.res" id="38_fmoqw"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_1_2.res" id="39_5xqly"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_2_2.res" id="40_sfef8"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_-2_-7.res" id="41_gshxx"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_-1_-7.res" id="42_x8ajt"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_0_-7.res" id="43_akdwf"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_1_-7.res" id="44_vycmj"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_2_-7.res" id="45_41ixh"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_-2_-6.res" id="46_en18o"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_-1_-6.res" id="47_17odm"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_0_-6.res" id="48_k77g5"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_1_-6.res" id="49_hvxfd"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_2_-6.res" id="50_wopg6"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_-2_-5.res" id="51_hkrqg"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_-1_-5.res" id="52_ndw2r"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_0_-5.res" id="53_anwrh"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_1_-5.res" id="54_bbooa"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_2_-5.res" id="55_pv1k1"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_-2_-4.res" id="56_n1yq1"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_-1_-4.res" id="57_obyw3"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_0_-4.res" id="58_d8bcn"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_1_-4.res" id="59_4yb1x"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_2_-4.res" id="60_7y3fw"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_-2_-3.res" id="61_q2h3i"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_-1_-3.res" id="62_v8ih8"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_0_-3.res" id="63_6sfsn"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_1_-3.res" id="64_wps4y"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_2_-3.res" id="65_ka16c"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_3_-2.res" id="66_hpaa2"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_4_-2.res" id="67_cbemi"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_5_-2.res" id="68_elwa2"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_6_-2.res" id="69_be5to"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_7_-2.res" id="70_vflbs"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_3_-1.res" id="71_h0yti"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_4_-1.res" id="72_yv64m"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_5_-1.res" id="73_x0qey"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_6_-1.res" id="74_e7lfk"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_7_-1.res" id="75_3m6rx"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_3_0.res" id="76_yvdjx"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_4_0.res" id="77_y7ym8"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_5_0.res" id="78_y1ijt"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_6_0.res" id="79_ganbf"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_7_0.res" id="80_1hgjm"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_3_1.res" id="81_irrhp"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_4_1.res" id="82_lw07s"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_5_1.res" id="83_lavrs"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_6_1.res" id="84_x81uj"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_7_1.res" id="85_sreyh"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_3_2.res" id="86_253vp"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_4_2.res" id="87_sw86b"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_5_2.res" id="88_6qolg"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_6_2.res" id="89_p6lj0"]
+[ext_resource type="ArrayMesh" path="res://assets/city/far_7_2.res" id="90_7xw4x"]
 
-[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_38ldk"]
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_ko785"]
 sky_top_color = Color(0.32, 0.42, 0.58, 1)
 sky_horizon_color = Color(0.86, 0.68, 0.55, 1)
 ground_bottom_color = Color(0.3, 0.25, 0.2, 1)
 ground_horizon_color = Color(0.7, 0.55, 0.44, 1)
 
-[sub_resource type="Sky" id="Sky_jk22n"]
-sky_material = SubResource("ProceduralSkyMaterial_38ldk")
+[sub_resource type="Sky" id="Sky_nuaj7"]
+sky_material = SubResource("ProceduralSkyMaterial_ko785")
 
-[sub_resource type="Environment" id="Environment_fp02k"]
+[sub_resource type="Environment" id="Environment_1qqjc"]
 background_mode = 2
-sky = SubResource("Sky_jk22n")
+sky = SubResource("Sky_nuaj7")
 ambient_light_source = 2
 ambient_light_color = Color(0.66, 0.7, 0.86, 1)
 ambient_light_energy = 0.55
@@ -65,29 +117,44 @@ adjustment_enabled = true
 adjustment_contrast = 1.06
 adjustment_saturation = 1.08
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_stogt"]
-size = Vector3(216, 0.4, 216)
+[sub_resource type="BoxShape3D" id="BoxShape3D_gbs8d"]
+size = Vector3(386, 0.4, 386)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_xqsb1"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_ecixx"]
 size = Vector3(194, 12, 2)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_gskq6"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_btbrw"]
 size = Vector3(194, 12, 2)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_bblum"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_jxr50"]
+size = Vector3(10, 14, 10)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4jkdl"]
 size = Vector3(194, 12, 2)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_vo1g0"]
-size = Vector3(194, 12, 2)
+[sub_resource type="BoxShape3D" id="BoxShape3D_slvt0"]
+size = Vector3(2, 12, 178)
 
-[node name="City" type="Node3D" unique_id=362475219]
-script = ExtResource("1_36h3k")
-footprints = Array[Rect2]([Rect2(-80.15, -80.775, 11.5, 12.75), Rect2(-80.15, -66.769714, 11.5, 10.339436), Rect2(-67.35, -80.775, 11.5, 12.75), Rect2(-67.35, -67.975, 11.5, 12.75), Rect2(-46.15, -80.450005, 11.5, 12.1), Rect2(-45.15, -65.85, 9.5, 8.5), Rect2(-32.35, -78.65, 9.5, 8.5), Rect2(-33.35, -67.65, 11.5, 12.1), Rect2(-10.75, -78.75, 21.5, 16.5), Rect2(21.85, -80.775, 11.5, 12.75), Rect2(21.85, -66.769714, 11.5, 10.339436), Rect2(34.65, -80.775, 11.5, 12.75), Rect2(34.65, -67.975, 11.5, 12.75), Rect2(56.85, -78.65, 9.5, 8.5), Rect2(56.85, -65.85, 9.5, 8.5), Rect2(69.65, -78.65, 9.5, 8.5), Rect2(69.65, -65.85, 9.5, 8.5), Rect2(-80.15, -46.45, 11.5, 12.1), Rect2(-79.15, -31.85, 9.5, 8.5), Rect2(-66.35, -44.65, 9.5, 8.5), Rect2(-67.35, -33.65, 11.5, 12.1), Rect2(-44.75, -44.2625, 21.5, 15.525), Rect2(-12.15, -46.775, 11.5, 12.75), Rect2(-12.15, -33.975, 11.5, 12.75), Rect2(0.6500001, -46.45, 11.5, 12.1), Rect2(0.6500001, -33.975, 11.5, 12.75), Rect2(22.35, -44.65, 10.5, 8.5), Rect2(21.85, -32.35, 11.5, 9.5), Rect2(35.65, -44.65, 9.5, 8.5), Rect2(35.15, -31.85, 10.5, 8.5), Rect2(59.25, -43.675, 17.5, 14.35), Rect2(-79.15, -10.65, 9.5, 8.5), Rect2(-79.15, 2.15, 9.5, 8.5), Rect2(-66.35, -10.65, 9.5, 8.5), Rect2(-66.35, 2.15, 9.5, 8.5), Rect2(-41.7, -11.35, 15.4, 14.7), Rect2(25.25, -4.25, 17.5, 13.5), Rect2(55.85, -12.775, 11.5, 12.75), Rect2(55.85, 0.3499999, 11.5, 12.1), Rect2(68.65, -12.450001, 11.5, 12.1), Rect2(68.65, 0.025000095, 11.5, 12.75), Rect2(-46.15, 21.55, 11.5, 12.1), Rect2(-46.15, 35.65, 11.5, 9.5), Rect2(-32.35, 23.35, 9.5, 8.5), Rect2(-33.35, 35.230286, 11.5, 10.339436), Rect2(-11.25, 28.75, 22.5, 15.5), Rect2(21.85, 21.55, 11.5, 12.1), Rect2(22.85, 36.15, 9.5, 8.5), Rect2(35.65, 23.35, 9.5, 8.5), Rect2(34.65, 34.350002, 11.5, 12.1), Rect2(57.25, 28.25, 21.5, 16.5), Rect2(-46.15, 55.225, 11.5, 12.75), Rect2(-46.15, 69.230286, 11.5, 10.339436), Rect2(-33.35, 56.430283, 11.5, 10.339436), Rect2(-33.35, 68.025, 11.5, 12.75), Rect2(23.25, 62.7375, 21.5, 15.525)])
+[sub_resource type="BoxShape3D" id="BoxShape3D_oi5wl"]
+size = Vector3(2, 12, 178)
 
-[node name="Environment" type="WorldEnvironment" parent="." unique_id=90820839]
-environment = SubResource("Environment_fp02k")
+[sub_resource type="BoxShape3D" id="BoxShape3D_jr0bn"]
+size = Vector3(178, 12, 2)
 
-[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1189728830]
+[sub_resource type="BoxShape3D" id="BoxShape3D_3pmmk"]
+size = Vector3(178, 12, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_81fo0"]
+size = Vector3(2, 12, 194)
+
+[node name="City" type="Node3D" unique_id=540352787]
+script = ExtResource("1_p4sah")
+footprints = Array[Rect2]([Rect2(-80.15, -80.775, 11.5, 12.75), Rect2(-80.15, -66.769714, 11.5, 10.339436), Rect2(-67.35, -80.775, 11.5, 12.75), Rect2(-67.35, -67.975, 11.5, 12.75), Rect2(-46.15, -80.450005, 11.5, 12.1), Rect2(-45.15, -65.85, 9.5, 8.5), Rect2(-32.35, -78.65, 9.5, 8.5), Rect2(-33.35, -67.65, 11.5, 12.1), Rect2(-10.75, -78.75, 21.5, 16.5), Rect2(21.85, -80.775, 11.5, 12.75), Rect2(21.85, -66.769714, 11.5, 10.339436), Rect2(34.65, -80.775, 11.5, 12.75), Rect2(34.65, -67.975, 11.5, 12.75), Rect2(56.85, -78.65, 9.5, 8.5), Rect2(56.85, -65.85, 9.5, 8.5), Rect2(69.65, -78.65, 9.5, 8.5), Rect2(69.65, -65.85, 9.5, 8.5), Rect2(-80.15, -46.45, 11.5, 12.1), Rect2(-79.15, -31.85, 9.5, 8.5), Rect2(-66.35, -44.65, 9.5, 8.5), Rect2(-67.35, -33.65, 11.5, 12.1), Rect2(-44.75, -44.2625, 21.5, 15.525), Rect2(-12.15, -46.775, 11.5, 12.75), Rect2(-12.15, -33.975, 11.5, 12.75), Rect2(0.6500001, -46.45, 11.5, 12.1), Rect2(0.6500001, -33.975, 11.5, 12.75), Rect2(22.35, -44.65, 10.5, 8.5), Rect2(21.85, -32.35, 11.5, 9.5), Rect2(35.65, -44.65, 9.5, 8.5), Rect2(35.15, -31.85, 10.5, 8.5), Rect2(59.25, -43.675, 17.5, 14.35), Rect2(-79.15, -10.65, 9.5, 8.5), Rect2(-79.15, 2.15, 9.5, 8.5), Rect2(-66.35, -10.65, 9.5, 8.5), Rect2(-66.35, 2.15, 9.5, 8.5), Rect2(-41.7, -11.35, 15.4, 14.7), Rect2(25.25, -4.25, 17.5, 13.5), Rect2(55.85, -12.775, 11.5, 12.75), Rect2(55.85, 0.3499999, 11.5, 12.1), Rect2(68.65, -12.450001, 11.5, 12.1), Rect2(68.65, 0.025000095, 11.5, 12.75), Rect2(-46.15, 21.55, 11.5, 12.1), Rect2(-46.15, 35.65, 11.5, 9.5), Rect2(-32.35, 23.35, 9.5, 8.5), Rect2(-33.35, 35.230286, 11.5, 10.339436), Rect2(-11.25, 28.75, 22.5, 15.5), Rect2(21.85, 21.55, 11.5, 12.1), Rect2(22.85, 36.15, 9.5, 8.5), Rect2(35.65, 23.35, 9.5, 8.5), Rect2(34.65, 34.350002, 11.5, 12.1), Rect2(57.25, 28.25, 21.5, 16.5), Rect2(-46.15, 55.225, 11.5, 12.75), Rect2(-46.15, 69.230286, 11.5, 10.339436), Rect2(-33.35, 56.430283, 11.5, 10.339436), Rect2(-33.35, 68.025, 11.5, 12.75), Rect2(23.25, 62.7375, 21.5, 15.525), Rect2(29.35, -208.0805, 9.299999, 8.160997), Rect2(-73.5, -176, 11, 8), Rect2(233.5, -77, 9, 18), Rect2(129.55, -7.8394575, 12.9, 11.678915), Rect2(160.05, -8.581385, 14.9, 13.162769), Rect2(160.5, 38, 13, 7), Rect2(197.55, 30.160542, 12.9, 11.678915)])
+
+[node name="Environment" type="WorldEnvironment" parent="." unique_id=800735973]
+environment = SubResource("Environment_1qqjc")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=929558349]
 transform = Transform3D(0.66913056, 0.3938068, -0.63022256, 0, 0.8480481, 0.52991927, 0.74314487, -0.35458517, 0.5674549, 0, 0, 0)
 light_color = Color(1, 0.82, 0.6, 1)
 light_energy = 1.05
@@ -97,146 +164,374 @@ shadow_normal_bias = 2.5
 directional_shadow_mode = 1
 directional_shadow_max_distance = 45.0
 
-[node name="Ground" type="Node3D" parent="." unique_id=759639769]
+[node name="Ground" type="Node3D" parent="." unique_id=1799062638]
 
-[node name="Mesh" type="MeshInstance3D" parent="Ground" unique_id=1872602216]
-mesh = ExtResource("2_r26f4")
+[node name="Mesh" type="MeshInstance3D" parent="Ground" unique_id=1497639747]
+mesh = ExtResource("2_6or5f")
 
-[node name="Body" type="StaticBody3D" parent="Ground" unique_id=887077783 groups=["nav_source"]]
+[node name="Body" type="StaticBody3D" parent="Ground" unique_id=1418113323 groups=["nav_source"]]
 
-[node name="Shape" type="CollisionShape3D" parent="Ground/Body" unique_id=1161651527]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
-shape = SubResource("BoxShape3D_stogt")
+[node name="Shape" type="CollisionShape3D" parent="Ground/Body" unique_id=1544777489]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 85, -0.2, -85)
+shape = SubResource("BoxShape3D_gbs8d")
 
-[node name="Shape2" type="CollisionShape3D" parent="Ground/Body" unique_id=1797527243]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -93)
-shape = SubResource("BoxShape3D_xqsb1")
-
-[node name="Shape3" type="CollisionShape3D" parent="Ground/Body" unique_id=1573440028]
+[node name="Shape2" type="CollisionShape3D" parent="Ground/Body" unique_id=1336226928]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -93, 6, 4.065159e-06)
-shape = SubResource("BoxShape3D_gskq6")
+shape = SubResource("BoxShape3D_ecixx")
 
-[node name="Shape4" type="CollisionShape3D" parent="Ground/Body" unique_id=131364927]
+[node name="Shape3" type="CollisionShape3D" parent="Ground/Body" unique_id=1000387915]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 8.130318e-06, 6, 93)
-shape = SubResource("BoxShape3D_bblum")
+shape = SubResource("BoxShape3D_btbrw")
 
-[node name="Shape5" type="CollisionShape3D" parent="Ground/Body" unique_id=1480332902]
-transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 93, 6, -1.1090139e-06)
-shape = SubResource("BoxShape3D_vo1g0")
+[node name="Shape4" type="CollisionShape3D" parent="Ground/Body" unique_id=1149932699]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90, 7, -90)
+shape = SubResource("BoxShape3D_jxr50")
 
-[node name="Player" parent="." unique_id=1159316580 instance=ExtResource("3_erlrf")]
+[node name="Shape5" type="CollisionShape3D" parent="Ground/Body" unique_id=724774400]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -263)
+shape = SubResource("BoxShape3D_4jkdl")
+
+[node name="Shape6" type="CollisionShape3D" parent="Ground/Body" unique_id=995401694]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -93, 6, -178)
+shape = SubResource("BoxShape3D_slvt0")
+
+[node name="Shape7" type="CollisionShape3D" parent="Ground/Body" unique_id=2086291006]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 93, 6, -178)
+shape = SubResource("BoxShape3D_oi5wl")
+
+[node name="Shape8" type="CollisionShape3D" parent="Ground/Body" unique_id=862686525]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 178, 6, -93)
+shape = SubResource("BoxShape3D_jr0bn")
+
+[node name="Shape9" type="CollisionShape3D" parent="Ground/Body" unique_id=298903230]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 178, 6, 93)
+shape = SubResource("BoxShape3D_3pmmk")
+
+[node name="Shape10" type="CollisionShape3D" parent="Ground/Body" unique_id=1397684701]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 263, 6, 0)
+shape = SubResource("BoxShape3D_81fo0")
+
+[node name="Forest" type="MeshInstance3D" parent="Ground" unique_id=412342162]
+cast_shadow = 0
+mesh = ExtResource("3_mv2qa")
+
+[node name="Farm" type="MeshInstance3D" parent="Ground" unique_id=605857560]
+cast_shadow = 0
+mesh = ExtResource("4_bvp5n")
+
+[node name="Player" parent="." unique_id=436044667 instance=ExtResource("5_0pta2")]
 transform = Transform3D(0.7431448, 0, 0.6691306, 0, 1, 0, -0.6691306, 0, 0.7431448, -29.4, 9.63, 0)
-starting_gear = Array[ExtResource("4_jlcoc")]([ExtResource("5_cbthx")])
+starting_gear = Array[ExtResource("6_yibix")]([ExtResource("7_5y8ov")])
 
-[node name="ZombieSpawner" type="Node" parent="." unique_id=2082518718]
-script = ExtResource("6_64fw8")
-points = PackedVector3Array(-73.17276, 0.05, -76.200005, -76.2665, 0.05, -59.8, -60.767193, 0.05, -76.200005, -60.180553, 0.05, -59.8, -38.599632, 0.05, -76.200005, -40.656677, 0.05, -59.8, -27.178963, 0.05, -76.200005, -26.5513, 0.05, -59.8, -1.7297578, 0.05, -68.7, 2.1176345, 0.05, -68.7, -2.202419, 0.05, -68.7, 29.090014, 0.05, -76.200005, 29.063066, 0.05, -59.8, 42.027576, 0.05, -76.200005, 41.52977, 0.05, -59.8, 59.882397, 0.05, -76.200005, 61.63478, 0.05, -59.8, 75.25219, 0.05, -76.200005, 74.74959, 0.05, -59.8, -72.994095, 0.05, -42.2, -74.583984, 0.05, -25.800001, -61.98638, 0.05, -42.2, -62.774826, 0.05, -25.800001, -34.108517, 0.05, -34.7, -32.453175, 0.05, -34.7, -37.845516, 0.05, -34.7, -7.5295715, 0.05, -42.2, -7.0504594, 0.05, -25.800001, 8.071335, 0.05, -42.2, 6.423108, 0.05, -25.800001, 29.696592, 0.05, -42.2, 26.027456, 0.05, -25.800001, 41.76677, 0.05, -42.2, 40.416645, 0.05, -25.800001, -73.180405, 0.05, -8.2, -76.020645, 0.05, 8.2, -60.16851, 0.05, -8.2, -63.21878, 0.05, 8.2, 33.007427, 0.05, 0.70000005, 33.362934, 0.05, 0.70000005, 35.595657, 0.05, 0.70000005, 61.426395, 0.05, -8.2, 63.75548, 0.05, 8.2, 76.62864, 0.05, -8.2, 76.33053, 0.05, 8.2, -60, 0.05, 40, -76, 0.05, 42, -59, 0.05, 26, -39.903233, 0.05, 25.800001, -27.470589, 0.05, 25.800001, -27.991983, 0.05, 42.2, 2.172241, 0.05, 34.7, -0.8075793, 0.05, 34.7, -3.2669885, 0.05, 34.7, 28.998304, 0.05, 25.800001, 26.036715, 0.05, 42.2, 39.63599, 0.05, 25.800001, 38.207714, 0.05, 42.2, 67.36791, 0.05, 34.7, 67.19392, 0.05, 34.7, 65.0111, 0.05, 34.7, -68.11501, 0.05, 76.23219, -64.1664, 0.05, 73.84707, -66.346085, 0.05, 65.77957, -67.27426, 0.05, 71.61432, -66.74181, 0.05, 66.61896, -61.736786, 0.05, 75.71568, -70.5689, 0.05, 72.64516, -72.30931, 0.05, 71.00019, -38.144115, 0.05, 59.8, -39.79377, 0.05, 76.200005, -26.908644, 0.05, 59.8, -28.922571, 0.05, 76.200005, 35.14915, 0.05, 68.7, 31.066494, 0.05, 68.7, 34.605827, 0.05, 68.7, -85, 0.05, -62.735004, -74.73913, 0.05, -85, -82.2, 0.05, -56, -80, 0.05, -87.8, -85, 0.05, -32.970367, -30.74462, 0.05, -85, -82.2, 0.05, -22, -46, 0.05, -87.8, -85, 0.05, 3.3227825, 8.523823, 0.05, -85, -82.2, 0.05, 12, -12, 0.05, -87.8, -85, 0.05, 32.605648, 35.61432, 0.05, -85, -82.2, 0.05, 46, 22, 0.05, -87.8, 72.20422, 0.05, -85, -82.2, 0.05, 80, 56, 0.05, -87.8, -51, 0.05, -62.345276, -73.91933, 0.05, -51, -48.2, 0.05, -56, -80, 0.05, -53.8, -48.2, 0.05, -22, -46, 0.05, -53.8, -51, 0.05, 8.566298, -48.2, 0.05, 12, -12, 0.05, -53.8, -51, 0.05, 37.135643, 32.33179, 0.05, -51, -48.2, 0.05, 46, -48.2, 0.05, 80, 56, 0.05, -53.8, -17, 0.05, -73.36347, -63.450947, 0.05, -17, -14.2, 0.05, -56, -80, 0.05, -19.8, -17, 0.05, -40.639915, -36.665234, 0.05, -17, -14.2, 0.05, -22, -46, 0.05, -19.8, 4.6151104, 0.05, -17, -14.2, 0.05, 12, -12, 0.05, -19.8, -17, 0.05, 27.15784, 27.377014, 0.05, -17, -14.2, 0.05, 46, 22, 0.05, -19.8, -17, 0.05, 75.46666, -14.2, 0.05, 80, 56, 0.05, -19.8, 17, 0.05, -70.3543, 19.8, 0.05, -56, -80, 0.05, 14.2, 17, 0.05, -40.106968, -31.415825, 0.05, 17, 19.8, 0.05, -22, -46, 0.05, 14.2, 17, 0.05, -4.7050724, 5.159834, 0.05, 17, 19.8, 0.05, 12, -12, 0.05, 14.2, 17, 0.05, 31.26306, 19.8, 0.05, 46, 22, 0.05, 14.2, 17, 0.05, 59.73102, 71.99845, 0.05, 17, 19.8, 0.05, 80, 56, 0.05, 14.2, -66.015945, 0.05, 51, 53.8, 0.05, -56, -80, 0.05, 48.2, 51, 0.05, -33.002373, -29.628094, 0.05, 51, 53.8, 0.05, -22, -46, 0.05, 48.2, 51, 0.05, 3.4385128, 53.8, 0.05, 12, -12, 0.05, 48.2, 37.47975, 0.05, 51, 53.8, 0.05, 46, 22, 0.05, 48.2, 51, 0.05, 70.37819, 53.8, 0.05, 80, 56, 0.05, 48.2, 85, 0.05, -63.600266, -70.56393, 0.05, 85, 87.8, 0.05, -56, -80, 0.05, 82.2, 85, 0.05, -30.958006, -34.959618, 0.05, 85, 87.8, 0.05, -22, -46, 0.05, 82.2, 85, 0.05, -3.7860007, 3.1781225, 0.05, 85, 87.8, 0.05, 12, -12, 0.05, 82.2, 85, 0.05, 26.454025, 28.9986, 0.05, 85, 87.8, 0.05, 46, 22, 0.05, 82.2, 85, 0.05, 59.511875, 67.09981, 0.05, 85, 87.8, 0.05, 80, 56, 0.05, 82.2)
-types = Array[PackedScene]([ExtResource("7_fk06m"), ExtResource("8_xfa1b"), ExtResource("9_pgqvn"), ExtResource("10_mwukj"), ExtResource("11_fsaoe"), ExtResource("12_n1bbl")])
+[node name="ZombieSpawner" type="Node" parent="." unique_id=2145681497]
+script = ExtResource("8_mvjo7")
+points = PackedVector3Array(-73.17276, 0.05, -76.200005, -76.2665, 0.05, -59.8, -60.767193, 0.05, -76.200005, -60.180553, 0.05, -59.8, -38.599632, 0.05, -76.200005, -40.656677, 0.05, -59.8, -27.178963, 0.05, -76.200005, -26.5513, 0.05, -59.8, -1.7297578, 0.05, -68.7, 2.1176345, 0.05, -68.7, -2.202419, 0.05, -68.7, 29.090014, 0.05, -76.200005, 29.063066, 0.05, -59.8, 42.027576, 0.05, -76.200005, 41.52977, 0.05, -59.8, 59.882397, 0.05, -76.200005, 61.63478, 0.05, -59.8, 75.25219, 0.05, -76.200005, 74.74959, 0.05, -59.8, -72.994095, 0.05, -42.2, -74.583984, 0.05, -25.800001, -61.98638, 0.05, -42.2, -62.774826, 0.05, -25.800001, -34.108517, 0.05, -34.7, -32.453175, 0.05, -34.7, -37.845516, 0.05, -34.7, -7.5295715, 0.05, -42.2, -7.0504594, 0.05, -25.800001, 8.071335, 0.05, -42.2, 6.423108, 0.05, -25.800001, 29.696592, 0.05, -42.2, 26.027456, 0.05, -25.800001, 41.76677, 0.05, -42.2, 40.416645, 0.05, -25.800001, -73.180405, 0.05, -8.2, -76.020645, 0.05, 8.2, -60.16851, 0.05, -8.2, -63.21878, 0.05, 8.2, 33.007427, 0.05, 0.70000005, 33.362934, 0.05, 0.70000005, 35.595657, 0.05, 0.70000005, 61.426395, 0.05, -8.2, 63.75548, 0.05, 8.2, 76.62864, 0.05, -8.2, 76.33053, 0.05, 8.2, -60, 0.05, 40, -76, 0.05, 42, -59, 0.05, 26, -39.903233, 0.05, 25.800001, -27.470589, 0.05, 25.800001, -27.991983, 0.05, 42.2, 2.172241, 0.05, 34.7, -0.8075793, 0.05, 34.7, -3.2669885, 0.05, 34.7, 28.998304, 0.05, 25.800001, 26.036715, 0.05, 42.2, 39.63599, 0.05, 25.800001, 38.207714, 0.05, 42.2, 67.36791, 0.05, 34.7, 67.19392, 0.05, 34.7, 65.0111, 0.05, 34.7, -68.11501, 0.05, 76.23219, -64.1664, 0.05, 73.84707, -66.346085, 0.05, 65.77957, -67.27426, 0.05, 71.61432, -66.74181, 0.05, 66.61896, -61.736786, 0.05, 75.71568, -70.5689, 0.05, 72.64516, -72.30931, 0.05, 71.00019, -38.144115, 0.05, 59.8, -39.79377, 0.05, 76.200005, -26.908644, 0.05, 59.8, -28.922571, 0.05, 76.200005, 35.14915, 0.05, 68.7, 31.066494, 0.05, 68.7, 34.605827, 0.05, 68.7, -85, 0.05, -62.735004, -74.73913, 0.05, -85, -82.2, 0.05, -56, -80, 0.05, -87.8, -85, 0.05, -32.970367, -30.74462, 0.05, -85, -82.2, 0.05, -22, -46, 0.05, -87.8, -85, 0.05, 3.3227825, 8.523823, 0.05, -85, -82.2, 0.05, 12, -12, 0.05, -87.8, -85, 0.05, 32.605648, 35.61432, 0.05, -85, -82.2, 0.05, 46, 22, 0.05, -87.8, 72.20422, 0.05, -85, -82.2, 0.05, 80, 56, 0.05, -87.8, -51, 0.05, -62.345276, -73.91933, 0.05, -51, -48.2, 0.05, -56, -80, 0.05, -53.8, -48.2, 0.05, -22, -46, 0.05, -53.8, -51, 0.05, 8.566298, -48.2, 0.05, 12, -12, 0.05, -53.8, -51, 0.05, 37.135643, 32.33179, 0.05, -51, -48.2, 0.05, 46, -48.2, 0.05, 80, 56, 0.05, -53.8, -17, 0.05, -73.36347, -63.450947, 0.05, -17, -14.2, 0.05, -56, -80, 0.05, -19.8, -17, 0.05, -40.639915, -36.665234, 0.05, -17, -14.2, 0.05, -22, -46, 0.05, -19.8, 4.6151104, 0.05, -17, -14.2, 0.05, 12, -12, 0.05, -19.8, -17, 0.05, 27.15784, 27.377014, 0.05, -17, -14.2, 0.05, 46, 22, 0.05, -19.8, -17, 0.05, 75.46666, -14.2, 0.05, 80, 56, 0.05, -19.8, 17, 0.05, -70.3543, 19.8, 0.05, -56, -80, 0.05, 14.2, 17, 0.05, -40.106968, -31.415825, 0.05, 17, 19.8, 0.05, -22, -46, 0.05, 14.2, 17, 0.05, -4.7050724, 5.159834, 0.05, 17, 19.8, 0.05, 12, -12, 0.05, 14.2, 17, 0.05, 31.26306, 19.8, 0.05, 46, 22, 0.05, 14.2, 17, 0.05, 59.73102, 71.99845, 0.05, 17, 19.8, 0.05, 80, 56, 0.05, 14.2, -66.015945, 0.05, 51, 53.8, 0.05, -56, -80, 0.05, 48.2, 51, 0.05, -33.002373, -29.628094, 0.05, 51, 53.8, 0.05, -22, -46, 0.05, 48.2, 51, 0.05, 3.4385128, 53.8, 0.05, 12, -12, 0.05, 48.2, 37.47975, 0.05, 51, 53.8, 0.05, 46, 22, 0.05, 48.2, 51, 0.05, 70.37819, 53.8, 0.05, 80, 56, 0.05, 48.2, 85, 0.05, -63.600266, -70.56393, 0.05, 85, 87.8, 0.05, -56, -80, 0.05, 82.2, 85, 0.05, -30.958006, -34.959618, 0.05, 85, 87.8, 0.05, -22, -46, 0.05, 82.2, 85, 0.05, -3.7860007, 3.1781225, 0.05, 85, 87.8, 0.05, 12, -12, 0.05, 82.2, 85, 0.05, 26.454025, 28.9986, 0.05, 85, 87.8, 0.05, 46, 22, 0.05, 82.2, 85, 0.05, 59.511875, 67.09981, 0.05, 85, 87.8, 0.05, 80, 56, 0.05, 82.2, -64.79673, 0.05, -227.93573, -66.867775, 0.05, -232.7087, -27.190975, 0.05, -235.62949, -44.51809, 0.05, -244.1861, -23.856543, 0.05, -241.55457, -6.3398595, 0.05, -233.21725, 4.2872276, 0.05, -239.94081, 36.708824, 0.05, -249.55586, 24.147165, 0.05, -235.03548, 57.48049, 0.05, -241.83876, 78.92522, 0.05, -247.00114, 57.308384, 0.05, -233.95667, -68.01463, 0.05, -206.76175, -78.16526, 0.05, -205.74944, -41.40202, 0.05, -194.14313, -34.044247, 0.05, -207.46391, -10.433828, 0.05, -215.04308, 3.3192768, 0.05, -213.04868, -3.6230497, 0.05, -193.11996, 31.82576, 0.05, -212.86096, 36.89621, 0.05, -201.52945, 33.092888, 0.05, -194.84492, 69.191376, 0.05, -209.52533, 77.85387, 0.05, -214.96553, -72.05183, 0.05, -180.99641, -78.82759, 0.05, -181.93312, -57.922554, 0.05, -164.00124, -40.202072, 0.05, -178.19563, -33.55978, 0.05, -177.3915, 9.312944, 0.05, -158.00829, 6.8977356, 0.05, -170.2765, 39.524574, 0.05, -171.51503, 30.952847, 0.05, -164.94844, 73.308815, 0.05, -179.32112, 64.91991, 0.05, -176.8884, -76.43126, 0.05, -128.78618, -56.70407, 0.05, -130.45798, -30.283913, 0.05, -137.62054, -35.72757, 0.05, -124.35779, -0.08117771, 0.05, -147.84079, 3.6828203, 0.05, -126.62624, 37.136673, 0.05, -132.39151, 26.272375, 0.05, -141.0799, 34.099026, 0.05, -127.45488, 58.715652, 0.05, -136.71852, 70.59941, 0.05, -142.68738, -73.46297, 0.05, -104.769196, -56.64723, 0.05, -96.45514, -36.431957, 0.05, -107.98251, -34.10083, 0.05, -103.498344, -29.088495, 0.05, -93.895294, 8.929665, 0.05, -97.35125, -7.50794, 0.05, -101.52301, 39.141026, 0.05, -112.77955, 43.723022, 0.05, -91.19921, 75.421936, 0.05, -103.49818, 65.77348, 0.05, -91.32919, 110.26215, 0.05, -64.25522, 91.35568, 0.05, -61.965397, 131.61853, 0.05, -65.928894, 139.62434, 0.05, -64.13893, 174.71004, 0.05, -70.805405, 160.67664, 0.05, -57.574352, 214.40259, 0.05, -61.36091, 193.51472, 0.05, -77.49206, 229.94131, 0.05, -69.43712, 248.71098, 0.05, -74.951996, 243.61249, 0.05, -61.24111, 229.56537, 0.05, -68.06283, 101.51824, 0.05, -33.42359, 94.03868, 0.05, -38.74452, 130.82402, 0.05, -30.01535, 133.54385, 0.05, -40.690556, 143.79858, 0.05, -33.75367, 143.62044, 0.05, -27.95708, 177.88115, 0.05, -35.99864, 167.97427, 0.05, -41.001556, 194.18886, 0.05, -39.91687, 209.81961, 0.05, -42.736343, 248.19081, 0.05, -43.943535, 235.17197, 0.05, -27.515099, 108.826294, 0.05, 3.6425495, 103.93035, 0.05, 8.824337, 93.84718, 0.05, 10.225533, 101.4999, 0.05, 2.7147198, 127.732056, 0.05, 6.778776, 141.20845, 0.05, -1.2778416, 135.67618, 0.05, -8.589079, 145.32483, 0.05, -1.7211103, 178.26184, 0.05, 6.244066, 166.4362, 0.05, -0.17593384, 168.76129, 0.05, -5.0253477, 162.01431, 0.05, 2.2747355, 196.01387, 0.05, -7.7811623, 197.13737, 0.05, -8.89237, 242.48602, 0.05, -4.2449436, 245.65106, 0.05, 5.5550995, 109.99759, 0.05, 39.59333, 109.19181, 0.05, 40.875725, 125.12584, 0.05, 43.155422, 135.408, 0.05, 43.7017, 172.63797, 0.05, 42.76219, 176.47844, 0.05, 42.06482, 174.07776, 0.05, 43.90244, 174.85074, 0.05, 44.21379, 197.77759, 0.05, 23.833221, 198.97139, 0.05, 26.819147, 214.18466, 0.05, 36.44037, 203.3262, 0.05, 36.252842, 231.92043, 0.05, 44.88473, 238.9156, 0.05, 35.66975, 108.394714, 0.05, 69.43366, 108.997246, 0.05, 59.202984, 141.61526, 0.05, 77.41557, 127.14945, 0.05, 57.198845, 170.12013, 0.05, 66.699875, 164.83772, 0.05, 57.496803, 194.35199, 0.05, 59.106087, 198.04288, 0.05, 71.657196, 242.75624, 0.05, 62.294403, 238.64474, 0.05, 58.226624)
+types = Array[PackedScene]([ExtResource("9_ghamd"), ExtResource("10_q3t5b"), ExtResource("11_pilb3"), ExtResource("12_72856"), ExtResource("13_bkdus"), ExtResource("14_ptc8i")])
 weights = PackedFloat32Array(10, 3.8, 3, 1.2, 1.1, 2)
 max_alive = 28
 despawn_distance = 62.0
 respawn_seconds = 260.0
 
-[node name="Chunks" type="Node3D" parent="." unique_id=1528627860]
-script = ExtResource("13_xjcwl")
-cells = Array[Vector2i]([Vector2i(-2, -2), Vector2i(-1, -2), Vector2i(0, -2), Vector2i(1, -2), Vector2i(2, -2), Vector2i(-2, -1), Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1), Vector2i(2, -1), Vector2i(-2, 0), Vector2i(-1, 0), Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(-2, 1), Vector2i(-1, 1), Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1), Vector2i(-2, 2), Vector2i(-1, 2), Vector2i(0, 2), Vector2i(1, 2), Vector2i(2, 2)])
+[node name="Chunks" type="Node3D" parent="." unique_id=2003526496]
+script = ExtResource("15_ynqrh")
+cells = Array[Vector2i]([Vector2i(-2, -2), Vector2i(-1, -2), Vector2i(0, -2), Vector2i(1, -2), Vector2i(2, -2), Vector2i(-2, -1), Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1), Vector2i(2, -1), Vector2i(-2, 0), Vector2i(-1, 0), Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(-2, 1), Vector2i(-1, 1), Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1), Vector2i(-2, 2), Vector2i(-1, 2), Vector2i(0, 2), Vector2i(1, 2), Vector2i(2, 2), Vector2i(3, -1), Vector2i(3, 1), Vector2i(-2, -7), Vector2i(-1, -7), Vector2i(0, -7), Vector2i(1, -7), Vector2i(2, -7), Vector2i(-2, -6), Vector2i(-1, -6), Vector2i(0, -6), Vector2i(1, -6), Vector2i(2, -6), Vector2i(-2, -5), Vector2i(-1, -5), Vector2i(0, -5), Vector2i(1, -5), Vector2i(2, -5), Vector2i(-2, -4), Vector2i(-1, -4), Vector2i(0, -4), Vector2i(1, -4), Vector2i(2, -4), Vector2i(-2, -3), Vector2i(-1, -3), Vector2i(0, -3), Vector2i(1, -3), Vector2i(2, -3), Vector2i(3, -2), Vector2i(4, -2), Vector2i(5, -2), Vector2i(6, -2), Vector2i(7, -2), Vector2i(4, -1), Vector2i(5, -1), Vector2i(6, -1), Vector2i(7, -1), Vector2i(3, 0), Vector2i(4, 0), Vector2i(5, 0), Vector2i(6, 0), Vector2i(7, 0), Vector2i(4, 1), Vector2i(5, 1), Vector2i(6, 1), Vector2i(7, 1), Vector2i(3, 2), Vector2i(4, 2), Vector2i(5, 2), Vector2i(6, 2), Vector2i(7, 2)])
 
-[node name="Far_-2_-2" type="MeshInstance3D" parent="Chunks" unique_id=397684845]
+[node name="Far_-2_-2" type="MeshInstance3D" parent="Chunks" unique_id=1652686948]
 cast_shadow = 0
-mesh = ExtResource("14_xsodb")
+mesh = ExtResource("16_v2k6q")
 
-[node name="Far_-1_-2" type="MeshInstance3D" parent="Chunks" unique_id=1124207096]
+[node name="Far_-1_-2" type="MeshInstance3D" parent="Chunks" unique_id=993889730]
 cast_shadow = 0
-mesh = ExtResource("15_2bnqm")
+mesh = ExtResource("17_bbe5e")
 
-[node name="Far_0_-2" type="MeshInstance3D" parent="Chunks" unique_id=615002820]
+[node name="Far_0_-2" type="MeshInstance3D" parent="Chunks" unique_id=656313363]
 cast_shadow = 0
-mesh = ExtResource("16_humfy")
+mesh = ExtResource("18_xietg")
 
-[node name="Far_1_-2" type="MeshInstance3D" parent="Chunks" unique_id=1019285785]
+[node name="Far_1_-2" type="MeshInstance3D" parent="Chunks" unique_id=1251337996]
 cast_shadow = 0
-mesh = ExtResource("17_8xfcl")
+mesh = ExtResource("19_jmifd")
 
-[node name="Far_2_-2" type="MeshInstance3D" parent="Chunks" unique_id=229928630]
+[node name="Far_2_-2" type="MeshInstance3D" parent="Chunks" unique_id=1340815810]
 cast_shadow = 0
-mesh = ExtResource("18_ffgfy")
+mesh = ExtResource("20_360qo")
 
-[node name="Far_-2_-1" type="MeshInstance3D" parent="Chunks" unique_id=1610781589]
+[node name="Far_-2_-1" type="MeshInstance3D" parent="Chunks" unique_id=125524940]
 cast_shadow = 0
-mesh = ExtResource("19_jjdtu")
+mesh = ExtResource("21_ivg2p")
 
-[node name="Far_-1_-1" type="MeshInstance3D" parent="Chunks" unique_id=245826217]
+[node name="Far_-1_-1" type="MeshInstance3D" parent="Chunks" unique_id=1874790396]
 cast_shadow = 0
-mesh = ExtResource("20_k6y6e")
+mesh = ExtResource("22_wqm0v")
 
-[node name="Far_0_-1" type="MeshInstance3D" parent="Chunks" unique_id=121458886]
+[node name="Far_0_-1" type="MeshInstance3D" parent="Chunks" unique_id=1820446260]
 cast_shadow = 0
-mesh = ExtResource("21_idau5")
+mesh = ExtResource("23_f2igk")
 
-[node name="Far_1_-1" type="MeshInstance3D" parent="Chunks" unique_id=1639140636]
+[node name="Far_1_-1" type="MeshInstance3D" parent="Chunks" unique_id=904277810]
 cast_shadow = 0
-mesh = ExtResource("22_ew0l8")
+mesh = ExtResource("24_ghw1s")
 
-[node name="Far_2_-1" type="MeshInstance3D" parent="Chunks" unique_id=1082582406]
+[node name="Far_2_-1" type="MeshInstance3D" parent="Chunks" unique_id=382825126]
 cast_shadow = 0
-mesh = ExtResource("23_3aqld")
+mesh = ExtResource("25_q76jh")
 
-[node name="Far_-2_0" type="MeshInstance3D" parent="Chunks" unique_id=1121457185]
+[node name="Far_-2_0" type="MeshInstance3D" parent="Chunks" unique_id=1725488953]
 cast_shadow = 0
-mesh = ExtResource("24_kxxni")
+mesh = ExtResource("26_t4685")
 
-[node name="Far_-1_0" type="MeshInstance3D" parent="Chunks" unique_id=705454752]
+[node name="Far_-1_0" type="MeshInstance3D" parent="Chunks" unique_id=891918231]
 cast_shadow = 0
-mesh = ExtResource("25_g5f65")
+mesh = ExtResource("27_emiog")
 
-[node name="Far_0_0" type="MeshInstance3D" parent="Chunks" unique_id=82310070]
+[node name="Far_0_0" type="MeshInstance3D" parent="Chunks" unique_id=283169836]
 cast_shadow = 0
-mesh = ExtResource("26_a56ue")
+mesh = ExtResource("28_y575r")
 
-[node name="Far_1_0" type="MeshInstance3D" parent="Chunks" unique_id=314936246]
+[node name="Far_1_0" type="MeshInstance3D" parent="Chunks" unique_id=1111856010]
 cast_shadow = 0
-mesh = ExtResource("27_b5gr1")
+mesh = ExtResource("29_lr7qc")
 
-[node name="Far_2_0" type="MeshInstance3D" parent="Chunks" unique_id=247818676]
+[node name="Far_2_0" type="MeshInstance3D" parent="Chunks" unique_id=990265622]
 cast_shadow = 0
-mesh = ExtResource("28_lqiw5")
+mesh = ExtResource("30_1whx0")
 
-[node name="Far_-2_1" type="MeshInstance3D" parent="Chunks" unique_id=1099425963]
+[node name="Far_-2_1" type="MeshInstance3D" parent="Chunks" unique_id=551635484]
 cast_shadow = 0
-mesh = ExtResource("29_eqgny")
+mesh = ExtResource("31_y2ve8")
 
-[node name="Far_-1_1" type="MeshInstance3D" parent="Chunks" unique_id=1503376701]
+[node name="Far_-1_1" type="MeshInstance3D" parent="Chunks" unique_id=1870551953]
 cast_shadow = 0
-mesh = ExtResource("30_s882p")
+mesh = ExtResource("32_iryeo")
 
-[node name="Far_0_1" type="MeshInstance3D" parent="Chunks" unique_id=781564998]
+[node name="Far_0_1" type="MeshInstance3D" parent="Chunks" unique_id=1312944910]
 cast_shadow = 0
-mesh = ExtResource("31_v4yju")
+mesh = ExtResource("33_hwctc")
 
-[node name="Far_1_1" type="MeshInstance3D" parent="Chunks" unique_id=385768553]
+[node name="Far_1_1" type="MeshInstance3D" parent="Chunks" unique_id=803643156]
 cast_shadow = 0
-mesh = ExtResource("32_tynxp")
+mesh = ExtResource("34_tsv51")
 
-[node name="Far_2_1" type="MeshInstance3D" parent="Chunks" unique_id=307500908]
+[node name="Far_2_1" type="MeshInstance3D" parent="Chunks" unique_id=1103525588]
 cast_shadow = 0
-mesh = ExtResource("33_xbdjq")
+mesh = ExtResource("35_7oh5f")
 
-[node name="Far_-2_2" type="MeshInstance3D" parent="Chunks" unique_id=1434808222]
+[node name="Far_-2_2" type="MeshInstance3D" parent="Chunks" unique_id=664112726]
 cast_shadow = 0
-mesh = ExtResource("34_ulnad")
+mesh = ExtResource("36_5g2ck")
 
-[node name="Far_-1_2" type="MeshInstance3D" parent="Chunks" unique_id=1467855881]
+[node name="Far_-1_2" type="MeshInstance3D" parent="Chunks" unique_id=678661041]
 cast_shadow = 0
-mesh = ExtResource("35_id7ko")
+mesh = ExtResource("37_vpky0")
 
-[node name="Far_0_2" type="MeshInstance3D" parent="Chunks" unique_id=1853899358]
+[node name="Far_0_2" type="MeshInstance3D" parent="Chunks" unique_id=1059580573]
 cast_shadow = 0
-mesh = ExtResource("36_frpdb")
+mesh = ExtResource("38_fmoqw")
 
-[node name="Far_1_2" type="MeshInstance3D" parent="Chunks" unique_id=682825737]
+[node name="Far_1_2" type="MeshInstance3D" parent="Chunks" unique_id=1550215962]
 cast_shadow = 0
-mesh = ExtResource("37_p4ukl")
+mesh = ExtResource("39_5xqly")
 
-[node name="Far_2_2" type="MeshInstance3D" parent="Chunks" unique_id=826005387]
+[node name="Far_2_2" type="MeshInstance3D" parent="Chunks" unique_id=1379949091]
 cast_shadow = 0
-mesh = ExtResource("38_ablum")
+mesh = ExtResource("40_sfef8")
+
+[node name="Far_-2_-7" type="MeshInstance3D" parent="Chunks" unique_id=1246695021]
+cast_shadow = 0
+mesh = ExtResource("41_gshxx")
+
+[node name="Far_-1_-7" type="MeshInstance3D" parent="Chunks" unique_id=933164790]
+cast_shadow = 0
+mesh = ExtResource("42_x8ajt")
+
+[node name="Far_0_-7" type="MeshInstance3D" parent="Chunks" unique_id=1362350038]
+cast_shadow = 0
+mesh = ExtResource("43_akdwf")
+
+[node name="Far_1_-7" type="MeshInstance3D" parent="Chunks" unique_id=1015034886]
+cast_shadow = 0
+mesh = ExtResource("44_vycmj")
+
+[node name="Far_2_-7" type="MeshInstance3D" parent="Chunks" unique_id=1175427461]
+cast_shadow = 0
+mesh = ExtResource("45_41ixh")
+
+[node name="Far_-2_-6" type="MeshInstance3D" parent="Chunks" unique_id=1855261747]
+cast_shadow = 0
+mesh = ExtResource("46_en18o")
+
+[node name="Far_-1_-6" type="MeshInstance3D" parent="Chunks" unique_id=1829688389]
+cast_shadow = 0
+mesh = ExtResource("47_17odm")
+
+[node name="Far_0_-6" type="MeshInstance3D" parent="Chunks" unique_id=812578022]
+cast_shadow = 0
+mesh = ExtResource("48_k77g5")
+
+[node name="Far_1_-6" type="MeshInstance3D" parent="Chunks" unique_id=413172153]
+cast_shadow = 0
+mesh = ExtResource("49_hvxfd")
+
+[node name="Far_2_-6" type="MeshInstance3D" parent="Chunks" unique_id=1226681562]
+cast_shadow = 0
+mesh = ExtResource("50_wopg6")
+
+[node name="Far_-2_-5" type="MeshInstance3D" parent="Chunks" unique_id=207265072]
+cast_shadow = 0
+mesh = ExtResource("51_hkrqg")
+
+[node name="Far_-1_-5" type="MeshInstance3D" parent="Chunks" unique_id=1981694393]
+cast_shadow = 0
+mesh = ExtResource("52_ndw2r")
+
+[node name="Far_0_-5" type="MeshInstance3D" parent="Chunks" unique_id=1672976666]
+cast_shadow = 0
+mesh = ExtResource("53_anwrh")
+
+[node name="Far_1_-5" type="MeshInstance3D" parent="Chunks" unique_id=2120118766]
+cast_shadow = 0
+mesh = ExtResource("54_bbooa")
+
+[node name="Far_2_-5" type="MeshInstance3D" parent="Chunks" unique_id=1615372902]
+cast_shadow = 0
+mesh = ExtResource("55_pv1k1")
+
+[node name="Far_-2_-4" type="MeshInstance3D" parent="Chunks" unique_id=154167671]
+cast_shadow = 0
+mesh = ExtResource("56_n1yq1")
+
+[node name="Far_-1_-4" type="MeshInstance3D" parent="Chunks" unique_id=823836976]
+cast_shadow = 0
+mesh = ExtResource("57_obyw3")
+
+[node name="Far_0_-4" type="MeshInstance3D" parent="Chunks" unique_id=667525638]
+cast_shadow = 0
+mesh = ExtResource("58_d8bcn")
+
+[node name="Far_1_-4" type="MeshInstance3D" parent="Chunks" unique_id=31941907]
+cast_shadow = 0
+mesh = ExtResource("59_4yb1x")
+
+[node name="Far_2_-4" type="MeshInstance3D" parent="Chunks" unique_id=969330752]
+cast_shadow = 0
+mesh = ExtResource("60_7y3fw")
+
+[node name="Far_-2_-3" type="MeshInstance3D" parent="Chunks" unique_id=980674551]
+cast_shadow = 0
+mesh = ExtResource("61_q2h3i")
+
+[node name="Far_-1_-3" type="MeshInstance3D" parent="Chunks" unique_id=1728863394]
+cast_shadow = 0
+mesh = ExtResource("62_v8ih8")
+
+[node name="Far_0_-3" type="MeshInstance3D" parent="Chunks" unique_id=785304976]
+cast_shadow = 0
+mesh = ExtResource("63_6sfsn")
+
+[node name="Far_1_-3" type="MeshInstance3D" parent="Chunks" unique_id=1175761228]
+cast_shadow = 0
+mesh = ExtResource("64_wps4y")
+
+[node name="Far_2_-3" type="MeshInstance3D" parent="Chunks" unique_id=1550673379]
+cast_shadow = 0
+mesh = ExtResource("65_ka16c")
+
+[node name="Far_3_-2" type="MeshInstance3D" parent="Chunks" unique_id=675876587]
+cast_shadow = 0
+mesh = ExtResource("66_hpaa2")
+
+[node name="Far_4_-2" type="MeshInstance3D" parent="Chunks" unique_id=204279684]
+cast_shadow = 0
+mesh = ExtResource("67_cbemi")
+
+[node name="Far_5_-2" type="MeshInstance3D" parent="Chunks" unique_id=335220502]
+cast_shadow = 0
+mesh = ExtResource("68_elwa2")
+
+[node name="Far_6_-2" type="MeshInstance3D" parent="Chunks" unique_id=1432034708]
+cast_shadow = 0
+mesh = ExtResource("69_be5to")
+
+[node name="Far_7_-2" type="MeshInstance3D" parent="Chunks" unique_id=308854208]
+cast_shadow = 0
+mesh = ExtResource("70_vflbs")
+
+[node name="Far_3_-1" type="MeshInstance3D" parent="Chunks" unique_id=535755606]
+cast_shadow = 0
+mesh = ExtResource("71_h0yti")
+
+[node name="Far_4_-1" type="MeshInstance3D" parent="Chunks" unique_id=1296278341]
+cast_shadow = 0
+mesh = ExtResource("72_yv64m")
+
+[node name="Far_5_-1" type="MeshInstance3D" parent="Chunks" unique_id=1804735657]
+cast_shadow = 0
+mesh = ExtResource("73_x0qey")
+
+[node name="Far_6_-1" type="MeshInstance3D" parent="Chunks" unique_id=328120489]
+cast_shadow = 0
+mesh = ExtResource("74_e7lfk")
+
+[node name="Far_7_-1" type="MeshInstance3D" parent="Chunks" unique_id=1998436290]
+cast_shadow = 0
+mesh = ExtResource("75_3m6rx")
+
+[node name="Far_3_0" type="MeshInstance3D" parent="Chunks" unique_id=1928624084]
+cast_shadow = 0
+mesh = ExtResource("76_yvdjx")
+
+[node name="Far_4_0" type="MeshInstance3D" parent="Chunks" unique_id=1584820823]
+cast_shadow = 0
+mesh = ExtResource("77_y7ym8")
+
+[node name="Far_5_0" type="MeshInstance3D" parent="Chunks" unique_id=1740260364]
+cast_shadow = 0
+mesh = ExtResource("78_y1ijt")
+
+[node name="Far_6_0" type="MeshInstance3D" parent="Chunks" unique_id=1708685028]
+cast_shadow = 0
+mesh = ExtResource("79_ganbf")
+
+[node name="Far_7_0" type="MeshInstance3D" parent="Chunks" unique_id=261415065]
+cast_shadow = 0
+mesh = ExtResource("80_1hgjm")
+
+[node name="Far_3_1" type="MeshInstance3D" parent="Chunks" unique_id=712552548]
+cast_shadow = 0
+mesh = ExtResource("81_irrhp")
+
+[node name="Far_4_1" type="MeshInstance3D" parent="Chunks" unique_id=1967564104]
+cast_shadow = 0
+mesh = ExtResource("82_lw07s")
+
+[node name="Far_5_1" type="MeshInstance3D" parent="Chunks" unique_id=1231606639]
+cast_shadow = 0
+mesh = ExtResource("83_lavrs")
+
+[node name="Far_6_1" type="MeshInstance3D" parent="Chunks" unique_id=1253286494]
+cast_shadow = 0
+mesh = ExtResource("84_x81uj")
+
+[node name="Far_7_1" type="MeshInstance3D" parent="Chunks" unique_id=1968792972]
+cast_shadow = 0
+mesh = ExtResource("85_sreyh")
+
+[node name="Far_3_2" type="MeshInstance3D" parent="Chunks" unique_id=813246473]
+cast_shadow = 0
+mesh = ExtResource("86_253vp")
+
+[node name="Far_4_2" type="MeshInstance3D" parent="Chunks" unique_id=952270251]
+cast_shadow = 0
+mesh = ExtResource("87_sw86b")
+
+[node name="Far_5_2" type="MeshInstance3D" parent="Chunks" unique_id=529267590]
+cast_shadow = 0
+mesh = ExtResource("88_6qolg")
+
+[node name="Far_6_2" type="MeshInstance3D" parent="Chunks" unique_id=1711030582]
+cast_shadow = 0
+mesh = ExtResource("89_p6lj0")
+
+[node name="Far_7_2" type="MeshInstance3D" parent="Chunks" unique_id=734159599]
+cast_shadow = 0
+mesh = ExtResource("90_7xw4x")

@@ -20,6 +20,8 @@
 - Công trình mới: scene có body gốc kèm `Mesh`, `Damageable`, `BuildingPiece`; file `.tres` kiểu `BuildingData` trong `resources/buildings/`; thêm vào `catalog` trong `scenes/player/builder.tscn`.
 - Thành phố do `tools/build_city.gd` sinh ra. Chạy lại sẽ ghi đè mọi chỉnh tay trong `scenes/city/` và `assets/city/`; muốn đổi bố cục thì sửa script.
 - Thành phố chia ô 34 m (`ChunkStreamer`), scene ở `scenes/city/chunks/`. Ô ở xa bị gỡ khỏi cây cảnh nhưng không giải phóng: đừng đọc `global_position` của node có thể nằm trong ô đã cất. Thứ phải luôn chạy thì đặt trực tiếp dưới `City`.
+- Rừng (phía bắc) và nông trại (phía đông) do `tools/build_wild.gd` dựng, được `build_city.gd` gọi sau cùng; đừng chạy riêng. Mỗi ô là một chữ cái trong `FOREST` và `FARM`. Vùng mới: thêm `Rect2i` ô vào `build_city.gd`, và vách đá phải kín (`wild_test` kiểm tra).
+- Khối tròn, nón, thân cây: `Kit.frustum()` trong `tools/kit.gd`.
 - Tường phá được: `Kit.wall()` với `wall_kind` (`BreakableWalls.Kind`, hoặc `Kit.SOLID` nếu không cho phá). Sức phá của vũ khí: `wall_damage`, `breaks_brick`; của zombie: `wall_damage`.
 - Trang trí thành phố dùng `_decor_random`, không dùng `_random`, để không làm đổi vị trí nhà cửa.
 - Máy chủ đường đi nối ô ở luồng phụ theo giờ thật; test cần chờ bằng điều kiện, không đếm khung hình.

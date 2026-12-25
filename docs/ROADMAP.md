@@ -57,7 +57,10 @@ Làm lần lượt. Xong và chơi thử ổn một giai đoạn mới sang giai
 - [x] Dấu vết chiến tranh: xe tăng, xe buýt, hố bom, nửa máy bay rơi, zombie lính
 - [x] Dây điện, đèn giao thông, cây cỏ, biển quảng cáo, tháp đồng hồ, tháp phát sóng; chỉnh ánh sáng
 - [x] 6 súng mới, tối đa 28 zombie quanh người chơi
-- [ ] Mở rộng bản đồ ra 510 x 510 m: rừng và nông trại trước, rồi 6 vùng còn lại
+- [x] Rừng thông 170 x 170 m phía bắc: chòi canh, nhà thợ săn, hồ, trại cắm, xưởng cưa, bãi đá
+- [x] Nông trại 170 x 170 m phía đông: nhà nông dân, kho thóc, ruộng lúa mì và ngô, đồng cỏ, nhà kính, cối gió, vườn cây, bãi máy
+- [ ] Người làm game chơi thử rừng và nông trại, chỉnh độ rậm của cây và số zombie
+- [ ] Mở rộng bản đồ ra đủ 510 x 510 m: 6 vùng còn lại
 - [ ] Các phe còn lại, nhiệm vụ
 - [ ] Sự kiện, thời tiết
 

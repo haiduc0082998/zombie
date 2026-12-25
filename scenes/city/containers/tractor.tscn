@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/loot/loot_container.gd" id="1_cct48"]
+[ext_resource type="ArrayMesh" path="res://assets/city/tractor.res" id="2_yujsl"]
+[ext_resource type="Script" path="res://scripts/world/interactable.gd" id="3_2e4va"]
+[ext_resource type="Script" path="res://scripts/inventory/inventory.gd" id="4_blc1w"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ch44f"]
+size = Vector3(2.2, 1.5, 3.4)
+
+[node name="Tractor" type="StaticBody3D" unique_id=1916479777 groups=["nav_source"]]
+script = ExtResource("1_cct48")
+display_name = "máy kéo"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1015415998]
+visibility_range_end = 80.0
+mesh = ExtResource("2_yujsl")
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=2078556244]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0.1)
+shape = SubResource("BoxShape3D_ch44f")
+
+[node name="Interactable" type="Node" parent="." unique_id=1987930479]
+script = ExtResource("3_2e4va")
+
+[node name="Inventory" type="Node" parent="." unique_id=368719032]
+script = ExtResource("4_blc1w")
+capacity = 18

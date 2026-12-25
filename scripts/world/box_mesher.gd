@@ -38,6 +38,30 @@ func add_box(size: Vector3, at: Vector3, color: Color, basis := Basis.IDENTITY) 
 				colors.append(Color(color.r * shade, color.g * shade, color.b * shade).clamp())
 
 
+## Khối tròn thuôn (nón, trụ, thân cây): `at` là tâm đáy. `top` bằng 0 thì thành hình nón.
+func add_frustum(bottom: float, top: float, height: float, at: Vector3, color: Color, sides := 7, basis := Basis.IDENTITY) -> void:
+	var base := at
+	var peak := at + basis * Vector3(0, height, 0)
+	for i in sides:
+		var from := basis * Vector3.RIGHT.rotated(Vector3.UP, i * TAU / sides)
+		var to := basis * Vector3.RIGHT.rotated(Vector3.UP, (i + 1) * TAU / sides)
+		var out := ((from + to).normalized() * height + basis.y * (bottom - top)).normalized()
+		_add_triangle(base + from * bottom, base + to * bottom, peak + from * top, out, color)
+		_add_triangle(base + from * bottom, base + to * bottom, base, -basis.y, color.darkened(0.3))
+		if top > 0.01:
+			_add_triangle(base + to * bottom, peak + from * top, peak + to * top, out, color)
+			_add_triangle(peak + from * top, peak + to * top, peak, basis.y, color.lightened(0.06))
+
+
+# Tự đảo thứ tự đỉnh cho mặt trước quay về phía `normal`.
+func _add_triangle(a: Vector3, b: Vector3, c: Vector3, normal: Vector3, color: Color) -> void:
+	var is_flipped := (b - a).cross(c - a).dot(normal) > 0.0
+	for corner: Vector3 in ([a, c, b] if is_flipped else [a, b, c]):
+		vertices.append(corner)
+		normals.append(normal)
+		colors.append(color)
+
+
 ## Một lá cỏ hình tam giác, thấy được từ hai phía. Pháp tuyến hướng lên để cả bụi sáng đều.
 func add_blade(base: Vector3, side: Vector3, tip: Vector3, color: Color) -> void:
 	for corner: Vector3 in [base - side, base + side, tip, base + side, base - side, tip]:

@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/city/props_7_4.res" id="1_kbomy"]
+[ext_resource type="ArrayMesh" path="res://assets/city/decor_5_2.res" id="2_fl8ys"]
+[ext_resource type="ArrayMesh" path="res://assets/city/grass_5_2.res" id="3_x11p0"]
+[ext_resource type="NavigationMesh" path="res://assets/city/nav_5_2.res" id="4_xf62w"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dt65l"]
+size = Vector3(0.1, 2, 0.1)
+
+[node name="Chunk_5_2" type="Node3D" unique_id=643792112]
+
+[node name="Props73" type="Node3D" parent="." unique_id=1514856408]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 170, 0, 68)
+
+[node name="Mesh" type="MeshInstance3D" parent="Props73" unique_id=1884390489]
+mesh = ExtResource("1_kbomy")
+
+[node name="Body" type="StaticBody3D" parent="Props73" unique_id=104932326 groups=["nav_source"]]
+
+[node name="Shape" type="CollisionShape3D" parent="Props73/Body" unique_id=1500890763]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.30611372, 1, -2.2315795)
+shape = SubResource("BoxShape3D_dt65l")
+
+[node name="Decor" type="Node3D" parent="." unique_id=654561652]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 170, 0, 68)
+
+[node name="Mesh" type="MeshInstance3D" parent="Decor" unique_id=241739471]
+mesh = ExtResource("2_fl8ys")
+
+[node name="Body" type="StaticBody3D" parent="Decor" unique_id=978334872 groups=["nav_source"]]
+
+[node name="Grass" type="MeshInstance3D" parent="." unique_id=200785646]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 170, 0, 68)
+cast_shadow = 0
+visibility_range_end = 62.0
+mesh = ExtResource("3_x11p0")
+
+[node name="Navigation" type="NavigationRegion3D" parent="." unique_id=2007578829]
+navigation_mesh = ExtResource("4_xf62w")
