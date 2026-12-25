@@ -23,6 +23,8 @@ func _start() -> void:
 	# Đứng yên ở 8 giờ sáng, trời quang; weather_test tự cho chạy lại.
 	if _room.has_node("WorldClock"):
 		_room.get_node("WorldClock").set_process(false)
+		# Trạm buôn chỉ dựng khi mission_test gọi.
+		_room.get_node("Missions").set_physics_process(false)
 	# Zombie của phòng mẫu làm nhiễu các test khác; test zombie tự thả con của nó.
 	if _room.has_node("Zombies"):
 		_room.get_node("Zombies").free()

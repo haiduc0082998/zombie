@@ -88,7 +88,7 @@ func drop_supplies() -> bool:
 		return false
 	for i in DROP_TRIES:
 		var offset := Vector2.from_angle(randf() * TAU) * randf_range(DROP_MIN_DISTANCE, DROP_MAX_DISTANCE)
-		var spot := _open_ground(player, player.global_position + Vector3(offset.x, 0.0, offset.y))
+		var spot := open_ground(player.get_world_3d(), player.global_position + Vector3(offset.x, 0.0, offset.y))
 		if spot.is_finite():
 			var drop := SupplyDrop.new()
 			drop.position = spot
@@ -98,19 +98,21 @@ func drop_supplies() -> bool:
 	return false
 
 
-# Mặt đất ngoài trời mà đi bộ tới được; Vector3.INF nếu chỗ này không dùng được.
-func _open_ground(player: Player, near: Vector3) -> Vector3:
-	var world := player.get_world_3d()
+## Mặt đất ngoài trời gần `near` mà đi bộ tới được, trống trong khoảng `clearance` mỗi phía;
+## Vector3.INF nếu chỗ này không dùng được.
+static func open_ground(world: World3D, near: Vector3, clearance := 1.0) -> Vector3:
+	if NavigationServer3D.map_get_iteration_id(world.navigation_map) == 0:
+		return Vector3.INF
 	var spot := NavigationServer3D.map_get_closest_point(world.navigation_map, Vector3(near.x, 0.0, near.z))
 	if Vector2(spot.x - near.x, spot.z - near.z).length() > 4.0 or absf(spot.y) > 0.6:
 		return Vector3.INF
-	# Dò cả bốn góc để thùng và dù không vướng mái hiên hay thân cây.
-	for corner: Vector3 in [Vector3.ZERO, Vector3(1, 0, 1), Vector3(-1, 0, 1), Vector3(1, 0, -1), Vector3(-1, 0, -1)]:
-		var from := Vector3(spot.x, 80.0, spot.z) + corner
+	# Dò cả bốn góc để không vướng mái hiên hay thân cây.
+	for side: Vector3 in [Vector3.ZERO, Vector3(1, 0, 1), Vector3(-1, 0, 1), Vector3(1, 0, -1), Vector3(-1, 0, -1)]:
+		var from := Vector3(spot.x, 80.0, spot.z) + side * clearance
 		var hit := world.direct_space_state.intersect_ray(
 				PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 90.0, 1))
 		if hit.is_empty() or absf(hit.position.y - spot.y) > 0.5:
 			return Vector3.INF
-		if corner == Vector3.ZERO:
+		if side == Vector3.ZERO:
 			spot.y = hit.position.y
 	return spot

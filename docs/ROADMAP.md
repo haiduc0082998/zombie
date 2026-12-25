@@ -70,7 +70,10 @@ Làm lần lượt. Xong và chơi thử ổn một giai đoạn mới sang giai
 - [x] Tủ, thùng, ngăn kéo, cốp xe, rương kho có cánh hoặc nắp mở ra
 - [x] Súng, đồ vật và nhân vật gộp thành một mesh để giảm lượt vẽ
 - [ ] Người làm game chơi thử 8 vùng ngoài, chỉnh số zombie, đồ lục và độ rậm của cây
-- [ ] Các phe còn lại, nhiệm vụ
+- [x] The Scavengers: trạm buôn đổi đồ, uy tín, ba loại nhiệm vụ (tìm đồ, dọn khu, cứu người)
+- [x] Âm thanh tự tổng hợp: súng, zombie, bước chân, cửa, tường, giao diện, mưa, gió, sấm, lửa
+- [ ] Người làm game nghe thử, chỉnh độ lớn từng tiếng
+- [ ] Các phe còn lại
 - [x] Ngày đêm (3 phút / 2 phút), sương mù, bão cát, mưa, bão; ảnh hưởng tới mắt, tai và tốc độ zombie; đèn pin
 - [x] Sự kiện: bầy zombie ban đêm, thùng tiếp tế thả dù, radio buổi sáng
 - [ ] Người làm game chơi thử, chỉnh độ dài ngày đêm, độ tối và cỡ bầy

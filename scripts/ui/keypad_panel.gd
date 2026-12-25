@@ -64,6 +64,7 @@ func button_for(key: String) -> Button:
 
 ## `key` là một mục trong KEYS.
 func press(key: String) -> void:
+	Sfx.play(self, "beep", 0.0, 0.03)
 	if key == "Xóa":
 		_set_entered("")
 	elif key != "Mở":
@@ -74,6 +75,7 @@ func press(key: String) -> void:
 		solved.emit()
 	else:
 		_set_entered("")
+		Sfx.play(self, "wrong")
 		_display.text = "SAI MÃ"
 		_display.modulate = COLOR_WRONG
 

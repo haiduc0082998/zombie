@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://scripts/ui/scope_view.gd" id="7"]
 [ext_resource type="Script" path="res://scripts/ui/keypad_panel.gd" id="8"]
 [ext_resource type="Script" path="res://scripts/ui/world_status.gd" id="9"]
+[ext_resource type="Script" path="res://scripts/ui/trade_panel.gd" id="10"]
 
 [sub_resource type="StyleBoxFlat" id="back"]
 bg_color = Color(0, 0, 0, 0.55)
@@ -197,6 +198,18 @@ theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 15
 horizontal_alignment = 1
 
+[node name="Mission" type="Label" parent="WorldStatus"]
+offset_left = 16.0
+offset_top = 230.0
+offset_right = 236.0
+offset_bottom = 280.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.4, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 2
+
 [node name="Radio" type="Label" parent="WorldStatus"]
 anchor_left = 0.5
 anchor_right = 0.5
@@ -383,6 +396,17 @@ anchor_bottom = 0.5
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("8")
+
+[node name="TradePanel" type="PanelContainer" parent="."]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("10")
 
 [node name="DeathScreen" type="ColorRect" parent="."]
 visible = false

@@ -130,7 +130,7 @@ func _test_supplies() -> void:
 		await physics_frame
 		OS.delay_msec(5)
 		var offset := Vector2.from_angle(randf() * TAU) * 40.0
-		probe = _events._open_ground(_player, _player.global_position + Vector3(offset.x, 0.0, offset.y))
+		probe = WorldEvents.open_ground(_player.get_world_3d(), _player.global_position + Vector3(offset.x, 0.0, offset.y))
 	_clock.hour = 10.0
 	_clock.hour_passed.emit(2, WorldEvents.DROP_HOUR)
 	var drops := get_nodes_in_group(SupplyDrop.GROUP)

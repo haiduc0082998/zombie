@@ -68,6 +68,12 @@ func _start_clock() -> void:
 	var events := WorldEvents.new()
 	events.setup(clock, get_node_or_null("ZombieSpawner"))
 	add_child(events)
+	var missions := Missions.new()
+	missions.setup(clock, get_node_or_null("ZombieSpawner"), map_seed)
+	add_child(missions)
+	var ambience := Ambience.new()
+	ambience.setup(clock)
+	add_child(ambience)
 
 
 func _announce() -> void:

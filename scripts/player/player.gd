@@ -14,6 +14,9 @@ const WEAPON_ACTIONS: Array[StringName] = [&"weapon_1", &"weapon_2", &"weapon_3"
 ## Zombie nghe thấy tiếng chạy trong bán kính này.
 const SPRINT_NOISE_RADIUS := 7.0
 const SPRINT_NOISE_INTERVAL := 0.5
+## Đi được chừng này mét thì nghe một bước chân.
+const STEP_LENGTH := 1.7
+const LANDING_SPEED := 4.0
 ## Tiếp đất nhanh hơn mức này (rơi khoảng 5,5 m) thì đau.
 const SAFE_FALL_SPEED := 10.5
 const FALL_DAMAGE_PER_SPEED := 9.0
@@ -44,6 +47,7 @@ var _prompt := ""
 var _base_fov := 0.0
 var _pocket_slots := 0
 var _step_noise_left := 0.0
+var _step_distance := 0.0
 var _stagger_left := 0.0
 ## Cánh cửa đang đạp dở; null nếu không đạp.
 var _kick_door: Node3D
@@ -80,6 +84,7 @@ func _ready() -> void:
 	_hud.inventory_panel.detach_requested.connect(detach)
 	_hud.keypad.solved.connect(_close_menus)
 	stats.died.connect(_on_died)
+	stats.hurt.connect(Sfx.play.bind(self, "hurt", 0.0, 0.08))
 	grapple.changed.connect(_on_grapple_changed)
 	for item in starting_gear:
 		pick_up(item.make_instance(), 1)
@@ -123,7 +128,10 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not _has_control():
 		return
-	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_M:
+		AudioServer.set_bus_mute(0, not AudioServer.is_bus_mute(0))
+		notified.emit("Đã tắt tiếng" if AudioServer.is_bus_mute(0) else "Đã bật tiếng")
+	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		# Phóng to bao nhiêu thì chuột chậm lại bấy nhiêu.
 		var sensitivity := mouse_sensitivity * _camera.fov / _base_fov
 		rotate_y(-event.screen_relative.x * sensitivity)
@@ -180,6 +188,7 @@ func use_slot(slot: int) -> void:
 	elif not stats.is_consumable(item):
 		notified.emit("Thứ này không dùng trực tiếp được")
 	elif stats.consume(item):
+		Sfx.play(self, "eat")
 		inventory.remove_at(slot)
 	else:
 		notified.emit("Bạn chưa cần dùng thứ này")
@@ -217,6 +226,7 @@ func pick_up(item: ItemData, amount: int) -> int:
 	if slot < 0 or equipment.item_in(slot):
 		return inventory.add(item, amount)
 	_set_equipped(slot, item)
+	Sfx.play(self, "equip")
 	if item is WeaponData and (weapon.equipped == null or weapon.equipped.is_melee):
 		weapon.toggle(item)
 	return 0
@@ -327,6 +337,12 @@ func _find_drop_point() -> Vector3:
 
 
 ## Không bị cắn, chưa chết và chưa mở bảng nào.
+func open_trade(post: TradePost) -> void:
+	_close_menus()
+	_hud.trade_panel.open(post, self)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
 func can_open_menu() -> bool:
 	return _has_control()
 
@@ -437,6 +453,8 @@ func _move(delta: float) -> void:
 		_advance_kick(delta)
 	var fall_speed := -velocity.y
 	move_and_slide()
+	if is_on_floor() and fall_speed > LANDING_SPEED:
+		Sfx.play(self, "land")
 	if is_on_floor() and fall_speed > SAFE_FALL_SPEED:
 		stats.take_damage((fall_speed - SAFE_FALL_SPEED) * FALL_DAMAGE_PER_SPEED, true)
 	if stats.is_sprinting:
@@ -507,6 +525,11 @@ func _ram_blocking_door(run_velocity: Vector3) -> void:
 
 
 func _make_step_noise(delta: float) -> void:
+	if is_on_floor():
+		_step_distance += Vector2(velocity.x, velocity.z).length() * delta
+	if _step_distance >= STEP_LENGTH * (1.35 if stats.is_sprinting else 1.0):
+		_step_distance = 0.0
+		Sfx.play(self, "step_%d" % (randi() % 3), -6.0 if stats.is_sprinting else -13.0, 0.1)
 	_step_noise_left -= delta
 	if stats.is_sprinting and is_on_floor() and _step_noise_left <= 0.0:
 		_step_noise_left = SPRINT_NOISE_INTERVAL

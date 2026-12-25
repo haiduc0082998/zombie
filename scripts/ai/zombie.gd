@@ -28,6 +28,7 @@ const SMASH_LOOKAHEAD := 12.0
 ## Con đang lang thang ở xa hơn chừng này chỉ tính một trong FAR_STRIDE bước vật lý.
 const FAR_DISTANCE := 26.0
 const FAR_STRIDE := 3
+const GROAN_REACH := 28.0
 
 ## Trời tối và thời tiết đổi các hệ số này, xem WorldClock.
 static var sight_scale := 1.0
@@ -103,6 +104,7 @@ var _shove_velocity := Vector3.ZERO
 ## Tay vung chính của đòn này: -1 trái, 1 phải; đổi bên sau mỗi đòn.
 var _strike_side := 1.0
 var _scream_left := 0.0
+var _groan_left := randf_range(1.0, 14.0)
 var _steer_left := 0.0
 var _is_far := false
 var _skipped_seconds := 0.0
@@ -152,6 +154,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_cooldown_left -= delta
 	_scream_left -= delta
+	_groan(delta)
 	_perception_left -= delta
 	if _perception_left <= 0.0:
 		_perception_left = PERCEPTION_INTERVAL
@@ -300,10 +303,19 @@ func _can_reach(body: Node3D, reach: float) -> bool:
 			and _is_clear(body, chest_height, PREY_CHEST_HEIGHT))
 
 
+func _groan(delta: float) -> void:
+	_groan_left -= delta
+	if _groan_left > 0.0:
+		return
+	_groan_left = randf_range(3.0, 6.5) if state == State.CHASE else randf_range(8.0, 20.0)
+	Sfx.play_at(self, "groan_%d" % (get_instance_id() % 3), global_position + Vector3.UP * eye_height, 0.0, 0.12, GROAN_REACH)
+
+
 func _scream() -> void:
 	if scream_radius <= 0.0 or _scream_left > 0.0:
 		return
 	_scream_left = scream_cooldown
+	Sfx.play_at(self, "scream", global_position + Vector3.UP * eye_height, 4.0, 0.06, 70.0)
 	get_tree().call_group(GROUP, "hear_noise", _target.global_position, scream_radius)
 	_player.notified.emit("Có con vừa hét gọi bầy!")
 
@@ -418,6 +430,7 @@ func _start_attack(target: Node3D) -> void:
 	if _cooldown_left > 0.0:
 		return
 	_attack_target = target
+	Sfx.play_at(self, "attack", global_position + Vector3.UP * eye_height, -2.0, 0.12, GROAN_REACH)
 	_windup_left = attack_windup
 	_is_bite = target is Player and randf() < bite_chance
 	_strike_side = -_strike_side
@@ -460,6 +473,8 @@ func _on_damaged(amount: float, by: Node3D) -> void:
 
 func _die() -> void:
 	state = State.DEAD
+	Sfx.play_at(self, "zombie_death", global_position + Vector3.UP, 0.0, 0.1, GROAN_REACH)
+	get_tree().call_group("missions", "on_zombie_died", global_position)
 	for i in drops.size():
 		var item := drops[i].make_instance()
 		if item is WeaponData:

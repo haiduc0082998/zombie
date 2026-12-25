@@ -206,6 +206,7 @@ func _shoot() -> void:
 	_rounds -= 1
 	_recoil = 1.0
 	_flash_left = FLASH_SECONDS
+	Sfx.play_at(self, Sfx.shot_id(weapon), global_position + Vector3.UP * 1.4, 4.0, 0.05, 110.0)
 	get_tree().call_group("zombies", "hear_noise", global_position, weapon.noise_radius)
 	if randf() > hit_chance(_target) or not _is_clear(_target):
 		return

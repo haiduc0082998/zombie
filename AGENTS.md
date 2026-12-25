@@ -17,6 +17,9 @@
 - Phụ kiện mới: `.tres` kiểu `AttachmentData`; súng nhận loại nào thì bật ở `accepts` và đặt `*_mount`. Đọc chỉ số súng qua hàm (`recoil()`, `capacity()`, `noise()`...), đừng đọc thẳng thuộc tính gốc.
 - Chỗ lục đồ mới phải có `OpeningData` (cánh, nắp hoặc ngăn kéo); lúc đóng chỉ là một mesh. `opening_test` kiểm tra mọi scene trong `scenes/city/containers/`.
 - Giờ, trời và ánh sáng do `WorldClock` đặt lúc chơi (đổi màu gốc trong `tools/build_city.gd`); sự kiện theo giờ thêm vào `WorldEvents`. Test đứng yên ở 8 giờ sáng, trời quang, vì `test_case.gd` tắt đồng hồ.
+- Âm thanh: sửa công thức trong `tools/make_sounds.gd` rồi chạy lại; phát bằng `Sfx.play()` (trong tai) hoặc `Sfx.play_at()` (trong thế giới). Zombie không nghe `Sfx`, vẫn phải gọi `hear_noise`.
+- Vật phẩm mới: đồ thường và đạn thêm giá vào `TradePrices`; súng, đồ mặc, phụ kiện tự có giá.
+- Nhiệm vụ mới: thêm vào `Missions.Kind`. Chỗ trống ngoài trời lúc chơi tìm bằng `WorldEvents.open_ground()`.
 - Icon vật phẩm tự render từ `mesh`, không cần vẽ riêng.
 - Bản đồ đi lại của zombie là navmesh nướng sẵn; vật cản mới phải vào group `nav_source`. Phòng mẫu: chọn node `Navigation` rồi nhấn Bake NavigationMesh. Thành phố: chạy lại `tools/build_city.gd`, mỗi ô một navmesh.
 - Đồ mặc mới: `.tres` kiểu `GearData`, đặt `kind` theo `ItemData.Kind`. Đổi trang bị luôn qua `Player` để số ô túi và giáp được cập nhật.

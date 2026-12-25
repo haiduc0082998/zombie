@@ -20,6 +20,7 @@ Mở `project.godot` bằng Godot 4.8 rồi nhấn F5.
 | B | Bảng xây dựng. Khi đang đặt: chuột trái đặt, R xoay, chuột phải thôi |
 | N | Bảng cộng đồng: xem và giao việc cho thành viên |
 | T | Bật / tắt đèn pin |
+| M | Tắt / bật tiếng |
 | X | Tháo dỡ công trình đang nhìn, hoàn lại nửa vật liệu |
 | Tab | Mở / đóng túi đồ (chuột trái: dùng, mặc, tháo; chuột phải: bỏ ra) |
 | Esc / click chuột | Thả / bắt lại con trỏ |
@@ -53,6 +54,8 @@ Ngày dài 3 phút, đêm 2 phút. Ban đêm zombie nhìn kém hơn nhưng chạ
 
 Đêm và mưa bão làm bạn mất thân nhiệt. Lạnh quá thì run (thể lực hồi chậm, máu không tự hồi), cạn hẳn thì mất máu. Giữ ấm bằng áo khoác, quần dài, giày, vào trong nhà, hoặc dựng đống lửa (B, 3 gỗ) và thêm gỗ cho cháy tiếp; mưa làm lửa ngoài trời mau tàn.
 
+Trạm buôn của The Scavengers nằm gần chỗ bạn bắt đầu (chấm cam trên bản đồ). Bán đồ lục được lấy điểm đổi rồi mua thứ mình cần; hàng mới về lúc 6 giờ sáng. Lúc 9 và 14 giờ radio giao việc nếu bạn đang rảnh, hoặc tới trạm bấm "Xin việc": tìm đồ mang về, dọn sạch một khu, hoặc cứu người bị zombie vây. Chỗ cần tới là hình thoi vàng trên bản đồ. Mỗi việc xong được điểm đổi và 1 uy tín, mỗi uy tín giảm giá 5% (tối đa 25%).
+
 Muốn thử nhanh từng hệ thống: mở `scenes/world/test_room.tscn` và nhấn F6.
 
 ## Chạy test
@@ -72,6 +75,8 @@ godot --headless --fixed-fps 60 --path . --script res://tests/attachment_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/opening_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/weather_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/warmth_test.gd
+godot --headless --fixed-fps 60 --path . --script res://tests/mission_test.gd
+godot --headless --fixed-fps 60 --path . --script res://tests/sound_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/zombie_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/equipment_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/building_test.gd

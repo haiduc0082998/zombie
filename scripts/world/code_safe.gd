@@ -32,6 +32,7 @@ func try_code(entered: String) -> bool:
 	if is_open or entered != code:
 		return false
 	is_open = true
+	Sfx.play_at(self, "unlock", global_position + Vector3.UP)
 	_interactable.queue_free()
 	$DoorShape.set_deferred("disabled", true)
 	$Lamp.show()

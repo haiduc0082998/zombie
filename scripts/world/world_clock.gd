@@ -5,6 +5,7 @@ extends Node3D
 
 signal hour_passed(day: int, hour: int)
 signal weather_changed(weather: Weather)
+signal lightning_struck
 
 enum Weather { CLEAR, FOG, RAIN, STORM }
 
@@ -146,6 +147,11 @@ func is_raining() -> bool:
 	return _rain > 0.3
 
 
+## Người chơi đang ở dưới mái.
+func is_roofed() -> bool:
+	return _is_roofed
+
+
 ## Có mái hay tán cây che phía trên không.
 static func has_roof(node: Node3D, height := 1.7) -> bool:
 	var from := node.global_position + Vector3.UP * height
@@ -211,6 +217,7 @@ func _strike_lightning(delta: float) -> void:
 	if _bolt_left <= 0.0:
 		_bolt_left = randf_range(5.0, 14.0)
 		_flash = 0.8
+		lightning_struck.emit()
 
 
 func _follow_camera(delta: float) -> void:

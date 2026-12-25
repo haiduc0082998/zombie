@@ -15,6 +15,7 @@ var is_running := false
 var fuel_seconds := 0.0
 
 var _noise_left := 0.0
+var _sound: AudioStreamPlayer3D
 
 @onready var _interactable: Interactable = $Interactable
 @onready var _mesh: MeshInstance3D = $Mesh
@@ -23,6 +24,7 @@ var _noise_left := 0.0
 func _ready() -> void:
 	add_to_group(GROUP)
 	_interactable.interacted.connect(_on_interacted)
+	_sound = Sfx.loop_on(self, "generator", 0.0, 24.0)
 	_update_prompt()
 
 
@@ -64,6 +66,8 @@ func _on_interacted(by: Node3D) -> void:
 
 
 func _update_prompt() -> void:
+	if _sound.playing != is_running:
+		_sound.playing = is_running
 	if is_running:
 		_interactable.prompt = "Tắt máy phát (còn %d giây)" % ceili(fuel_seconds)
 	elif fuel_seconds > 0.0:

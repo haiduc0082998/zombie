@@ -44,6 +44,8 @@ func _on_interacted(by: Node3D) -> void:
 	if player == null or is_queued_for_deletion():
 		return
 	var left := player.pick_up(item, count)
+	if left < count:
+		Sfx.play(player, "pickup")
 	if left == 0:
 		queue_free()
 	else:

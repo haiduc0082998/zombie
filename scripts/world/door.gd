@@ -50,6 +50,7 @@ func _on_interacted(by: Node3D) -> void:
 			_try_kick(by)
 		return
 	is_open = not is_open
+	Sfx.play_at(self, "door_open", global_position + Vector3.UP, 0.0, 0.1, 18.0)
 	var target := _closed_rotation_y
 	if is_open:
 		target += deg_to_rad(open_angle_degrees) * _push_side(by)
@@ -88,6 +89,7 @@ func _hit_jam(by: Player, force: int, cost: float) -> bool:
 		_jolt(by, 1.0)
 		return false
 	get_tree().call_group("zombies", "hear_noise", global_position, IMPACT_NOISE_RADIUS)
+	Sfx.play_at(self, "door_bang", global_position + Vector3.UP)
 	jam_strength -= force
 	if jam_strength > 0:
 		_jolt(by, 1.5 * force)
@@ -124,6 +126,7 @@ func _on_damaged(amount: float, by: Node3D) -> void:
 	if is_broken:
 		return
 	health -= amount
+	Sfx.play_at(self, "door_bang", global_position + Vector3.UP, -3.0)
 	if health <= 0.0:
 		_break(by)
 		return
@@ -135,6 +138,7 @@ func _on_damaged(amount: float, by: Node3D) -> void:
 # Cửa đổ nằm xuống sàn, ngã về phía đối diện với bên tấn công.
 func _break(by: Node3D) -> void:
 	is_broken = true
+	Sfx.play_at(self, "smash", global_position + Vector3.UP)
 	set_deferred("collision_layer", 0)
 	set_deferred("collision_mask", 0)
 	_interactable.queue_free()

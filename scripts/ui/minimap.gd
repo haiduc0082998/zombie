@@ -5,12 +5,14 @@ extends Control
 const PIXELS_PER_METER := 1.35
 const REDRAW_INTERVAL := 0.07
 const BUILDING := Color(0.62, 0.6, 0.55, 0.85)
+const MISSION := Color(1.0, 0.85, 0.2)
 const SUPPLIES := Color(1.0, 0.3, 0.2)
 const BACKGROUND := Color(0.1, 0.12, 0.13, 0.75)
 ## Nhóm hiện thành chấm và màu của nó.
 const BLIPS: Dictionary[StringName, Color] = {
 	&"storages": Color(0.55, 0.85, 0.45), &"beds": Color(0.55, 0.85, 0.45),
 	&"generators": Color(0.95, 0.75, 0.3), &"survivors": Color(0.4, 0.75, 1.0),
+	&"trade_posts": Color(1.0, 0.6, 0.2),
 }
 
 var player: Node3D
@@ -61,5 +63,10 @@ func _draw() -> void:
 	for drop: Node3D in get_tree().get_nodes_in_group(SupplyDrop.GROUP):
 		var point := to_map * (Vector2(drop.global_position.x, drop.global_position.z) - center)
 		draw_circle(point.limit_length(radius - 5.0), 4.0, SUPPLIES)
+	var missions: Missions = get_tree().get_first_node_in_group(Missions.GROUP)
+	var goal := missions.marker(player as Player) if missions else Vector3.INF
+	if goal.is_finite():
+		var at := (to_map * (Vector2(goal.x, goal.z) - center)).limit_length(radius - 6.0)
+		draw_colored_polygon([at + Vector2(0, -6), at + Vector2(5, 0), at + Vector2(0, 6), at + Vector2(-5, 0)], MISSION)
 	draw_arc(Vector2.ZERO, radius, 0, TAU, 48, Color(0.85, 0.85, 0.8, 0.8), 1.5, true)
 	draw_colored_polygon([Vector2(0, -8), Vector2(5, 6), Vector2(0, 3), Vector2(-5, 6)], Color.WHITE)

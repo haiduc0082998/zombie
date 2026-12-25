@@ -18,6 +18,7 @@ const CHECK_INTERVAL := 0.25
 var _check_left := 0.0
 var _is_wet := false
 var _glow := 0.0
+var _sound: AudioStreamPlayer3D
 
 @onready var _interactable: Interactable = $Interactable
 @onready var _light: OmniLight3D = $Light
@@ -27,6 +28,7 @@ var _glow := 0.0
 func _ready() -> void:
 	add_to_group(GROUP)
 	_glow = _light.light_energy
+	_sound = Sfx.loop_on(self, "fire", 0.0, 16.0)
 	_interactable.interacted.connect(_on_interacted)
 	_refresh()
 
@@ -71,6 +73,8 @@ func _on_interacted(by: Node3D) -> void:
 func _refresh() -> void:
 	_light.visible = is_burning()
 	_flames.emitting = is_burning()
+	if _sound.playing != is_burning():
+		_sound.playing = is_burning()
 	if is_burning():
 		_interactable.prompt = "Thêm gỗ (còn %d giây%s)" % [ceili(fuel_seconds), ", đang dính mưa" if _is_wet else ""]
 	else:

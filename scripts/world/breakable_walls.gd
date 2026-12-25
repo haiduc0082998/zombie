@@ -74,6 +74,7 @@ func _on_struck(point: Vector3, amount: float, is_heavy: bool, by: Node3D) -> vo
 
 
 func _break(key: Vector2i, kind: Kind, by: Node3D) -> void:
+	Sfx.play_at(self, "smash", to_global(_panel_box(key).get_center()))
 	_broken[key] = true
 	_mark_dirty(key.x)
 	var center := to_global(_panel_box(key).get_center())

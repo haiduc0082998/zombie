@@ -39,6 +39,7 @@ func _ready() -> void:
 
 func _land() -> void:
 	has_landed = true
+	Sfx.play_at(self, "crash", global_position, 6.0, 0.05, 90.0)
 	_set_solid(true)
 	_parachute.queue_free()
 	add_child(_make_smoke())

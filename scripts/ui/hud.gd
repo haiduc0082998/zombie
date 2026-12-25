@@ -16,6 +16,7 @@ var _notice_tween: Tween
 @onready var build_menu: BuildMenu = $BuildMenu
 @onready var community_panel: CommunityPanel = $CommunityPanel
 @onready var keypad: KeypadPanel = $KeypadPanel
+@onready var trade_panel: TradePanel = $TradePanel
 @onready var _build_hint: Label = $BuildHint
 @onready var _prompt: Label = $Prompt
 @onready var _hurt_flash: ColorRect = $HurtFlash
@@ -42,6 +43,7 @@ func bind(player: Player) -> void:
 	build_menu.bind(player)
 	($Compass as Compass).player = player
 	($Minimap as Minimap).player = player
+	($WorldStatus as WorldStatus).player = player
 	player.builder.mode_changed.connect(_on_build_mode_changed)
 	player.builder.notified.connect(_on_player_notified)
 	inventory_panel.notified.connect(_on_player_notified)
@@ -56,7 +58,8 @@ func bind(player: Player) -> void:
 
 
 func is_menu_open() -> bool:
-	return inventory_panel.visible or build_menu.visible or community_panel.visible or keypad.visible
+	return inventory_panel.visible or build_menu.visible or community_panel.visible or keypad.visible \
+			or trade_panel.visible
 
 
 func close_menus() -> void:
@@ -64,6 +67,7 @@ func close_menus() -> void:
 	build_menu.hide()
 	community_panel.hide()
 	keypad.hide()
+	trade_panel.hide()
 
 
 func _refresh_stats() -> void:

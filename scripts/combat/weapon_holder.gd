@@ -191,8 +191,10 @@ func try_fire() -> bool:
 	if equipped.is_melee:
 		_cooldown = equipped.fire_interval
 		_start_swing()
+		Sfx.play(self, "swing", 0.0, 0.1)
 		return true
 	if not equipped.infinite_ammo and equipped.rounds_loaded <= 0:
+		Sfx.play(self, "dry_fire")
 		notified.emit("Băng đạn trống, nhấn R để nạp" if reserve_rounds() > 0 else "Hết đạn")
 		return false
 	if not equipped.infinite_ammo:
@@ -200,6 +202,7 @@ func try_fire() -> bool:
 	_cooldown = equipped.fire_interval
 	_flash_left = 0.0 if equipped.hides_flash() else FLASH_SECONDS
 	_kick = KICK_DISTANCE
+	Sfx.play(self, Sfx.shot_id(equipped), -4.0, 0.05)
 	for i in equipped.pellets:
 		_shoot_ray()
 	fired.emit(equipped.recoil())
@@ -219,6 +222,7 @@ func start_reload() -> void:
 		notified.emit("Không còn đạn trong túi")
 		return
 	is_reloading = true
+	Sfx.play(self, "reload")
 	_reload_left = equipped.reload_seconds() * (1.0 - _equipment.reload_bonus())
 	changed.emit()
 
@@ -247,6 +251,10 @@ func _shoot_ray() -> void:
 		return
 	if not equipped.is_melee:
 		_add_bullet_hole(hit.collider, hit.position)
+	if hit.collider is CharacterBody3D:
+		Sfx.play_at(self, "hit_flesh", hit.position)
+	elif equipped.is_melee:
+		Sfx.play_at(self, "hit_hard", hit.position)
 	var damageable := Damageable.find_on(hit.collider)
 	if damageable:
 		damageable.apply_damage_at(hit.position, equipped.damage, _shooter, equipped.wall_damage, equipped.breaks_brick)

@@ -5,17 +5,22 @@ extends Control
 const REFRESH_INTERVAL := 0.25
 const RADIO_SECONDS := 9.0
 
+var player: Player
+
 var _clock: WorldClock
+var _missions: Missions
 var _refresh_left := 0.0
 var _radio_tween: Tween
 
 @onready var _time: Label = $Time
+@onready var _mission: Label = $Mission
 @onready var _radio: Label = $Radio
 
 
 func _ready() -> void:
 	_time.text = ""
 	_radio.text = ""
+	_mission.text = ""
 
 
 func _process(delta: float) -> void:
@@ -26,15 +31,20 @@ func _process(delta: float) -> void:
 	if _clock == null:
 		_clock = get_tree().get_first_node_in_group(WorldClock.GROUP)
 		var events: WorldEvents = get_tree().get_first_node_in_group(WorldEvents.GROUP)
-		if _clock == null or events == null:
+		_missions = get_tree().get_first_node_in_group(Missions.GROUP)
+		if _clock == null or events == null or _missions == null:
+			_clock = null
 			return
+		_missions.announced.connect(show_radio)
 		events.announced.connect(show_radio)
 	_time.text = "%s\n%s" % [_clock.clock_text(), _clock.weather_name()]
+	_mission.text = _missions.summary(player) if player else ""
 	_time.modulate = Color(0.65, 0.75, 1.0) if _clock.is_night() else Color.WHITE
 
 
 func show_radio(text: String) -> void:
 	_radio.text = text
+	Sfx.play(self, "radio", -3.0)
 	if _radio_tween:
 		_radio_tween.kill()
 	_radio_tween = create_tween()

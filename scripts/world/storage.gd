@@ -25,6 +25,7 @@ func _on_interacted(by: Node3D) -> void:
 	if _opening == null:
 		_opening = Opening.attach($Mesh, opening_data)
 	_opening.swing(true)
+	Sfx.play_at(self, "container", global_position + Vector3.UP * 0.5)
 	player.open_storage(_inventory, "Kho", _opening.swing.bind(false))
 
 

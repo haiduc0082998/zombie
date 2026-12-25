@@ -37,6 +37,7 @@ func _on_interacted(by: Node3D) -> void:
 	# Mở rồi để nguyên như vậy, nhìn từ xa cũng biết chỗ này đã lục.
 	_opening = Opening.attach($Mesh, opening_data)
 	_opening.swing(true)
+	Sfx.play_at(self, "container", global_position + Vector3.UP * 0.5)
 	var tween := create_tween()
 	tween.tween_interval(REVEAL_SECONDS)
 	tween.tween_callback(_show_contents.bind(player, player.global_position))
