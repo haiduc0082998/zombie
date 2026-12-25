@@ -55,6 +55,16 @@ func slot_for(item: ItemData) -> int:
 	return fallback
 
 
+## Các khẩu súng đang mang, `held` (nếu là súng) đứng đầu.
+func guns(held: ItemData = null) -> Array[WeaponData]:
+	var result: Array[WeaponData] = []
+	for item: ItemData in [held, item_in(Slot.PRIMARY_1), item_in(Slot.PRIMARY_2), item_in(Slot.SIDEARM)]:
+		var gun := item as WeaponData
+		if gun and not gun.is_melee and not result.has(gun):
+			result.append(gun)
+	return result
+
+
 ## Đặt món đồ vào ô (null để tháo). Trả về món cũ.
 func put(slot: Slot, item: ItemData) -> ItemData:
 	var old := item_in(slot)

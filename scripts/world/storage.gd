@@ -3,6 +3,9 @@ extends StaticBody3D
 
 ## Mỗi mục được bỏ sẵn vào rương một chồng đầy.
 @export var starting_items: Array[ItemData] = []
+@export var opening_data: OpeningData
+
+var _opening: Opening
 
 @onready var _inventory: Inventory = $Inventory
 
@@ -17,8 +20,12 @@ func _ready() -> void:
 
 func _on_interacted(by: Node3D) -> void:
 	var player := by as Player
-	if player:
-		player.open_storage(_inventory)
+	if player == null:
+		return
+	if _opening == null:
+		_opening = Opening.attach($Mesh, opening_data)
+	_opening.swing(true)
+	player.open_storage(_inventory, "Kho", _opening.swing.bind(false))
 
 
 func _spill() -> void:

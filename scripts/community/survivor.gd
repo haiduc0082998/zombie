@@ -73,9 +73,7 @@ func _ready() -> void:
 	_work_left = work_seconds
 	_interactable.prompt = "Nói chuyện với " + display_name
 	_interactable.interacted.connect(_on_interacted)
-	var shirt := StandardMaterial3D.new()
-	shirt.albedo_color = shirt_color
-	($Model/Torso as MeshInstance3D).material_override = shirt
+	CharacterLook.apply($Model, [scene_file_path], Color(0.8, 0.62, 0.48), shirt_color, Color(0.2, 0.22, 0.27))
 
 
 func is_member() -> bool:

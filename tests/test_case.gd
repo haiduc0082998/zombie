@@ -15,8 +15,14 @@ func _initialize() -> void:
 func _start() -> void:
 	OS.add_logger(_errors)
 	_room = load(_scene_path()).instantiate()
+	# Tọa độ trong test là tọa độ lúc dựng; layout_test tự chọn bản đồ khác.
+	if _room is City:
+		(_room as City).map_seed = _map_seed()
 	root.add_child(_room)
 	_player = _room.get_node("Player")
+	# Đứng yên ở 8 giờ sáng, trời quang; weather_test tự cho chạy lại.
+	if _room.has_node("WorldClock"):
+		_room.get_node("WorldClock").set_process(false)
 	# Zombie của phòng mẫu làm nhiễu các test khác; test zombie tự thả con của nó.
 	if _room.has_node("Zombies"):
 		_room.get_node("Zombies").free()
@@ -32,6 +38,10 @@ func _start() -> void:
 
 func _scene_path() -> String:
 	return "res://scenes/world/test_room.tscn"
+
+
+func _map_seed() -> int:
+	return 0
 
 
 func _run() -> void:

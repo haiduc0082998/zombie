@@ -14,13 +14,20 @@
 - Vật tương tác được: thêm node `Interactable` làm con trực tiếp của physics body, rồi nghe signal `interacted`. Không thêm trường hợp riêng vào `player.gd`.
 - Vật phẩm mới: thêm file `.tres` kiểu `ItemData` trong `resources/items/`, đặt ra thế giới bằng `scenes/items/pickup.tscn`.
 - Súng mới: file `.tres` kiểu `WeaponData`. Vật nhận sát thương: thêm node `Damageable` làm con trực tiếp của physics body ở lớp `world` hoặc `enemy`.
+- Phụ kiện mới: `.tres` kiểu `AttachmentData`; súng nhận loại nào thì bật ở `accepts` và đặt `*_mount`. Đọc chỉ số súng qua hàm (`recoil()`, `capacity()`, `noise()`...), đừng đọc thẳng thuộc tính gốc.
+- Chỗ lục đồ mới phải có `OpeningData` (cánh, nắp hoặc ngăn kéo); lúc đóng chỉ là một mesh. `opening_test` kiểm tra mọi scene trong `scenes/city/containers/`.
+- Giờ, trời và ánh sáng do `WorldClock` đặt lúc chơi (đổi màu gốc trong `tools/build_city.gd`); sự kiện theo giờ thêm vào `WorldEvents`. Test đứng yên ở 8 giờ sáng, trời quang, vì `test_case.gd` tắt đồng hồ.
 - Icon vật phẩm tự render từ `mesh`, không cần vẽ riêng.
 - Bản đồ đi lại của zombie là navmesh nướng sẵn; vật cản mới phải vào group `nav_source`. Phòng mẫu: chọn node `Navigation` rồi nhấn Bake NavigationMesh. Thành phố: chạy lại `tools/build_city.gd`, mỗi ô một navmesh.
 - Đồ mặc mới: `.tres` kiểu `GearData`, đặt `kind` theo `ItemData.Kind`. Đổi trang bị luôn qua `Player` để số ô túi và giáp được cập nhật.
 - Công trình mới: scene có body gốc kèm `Mesh`, `Damageable`, `BuildingPiece`; file `.tres` kiểu `BuildingData` trong `resources/buildings/`; thêm vào `catalog` trong `scenes/player/builder.tscn`.
 - Thành phố do `tools/build_city.gd` sinh ra. Chạy lại sẽ ghi đè mọi chỉnh tay trong `scenes/city/` và `assets/city/`; muốn đổi bố cục thì sửa script.
 - Thành phố chia ô 34 m (`ChunkStreamer`), scene ở `scenes/city/chunks/`. Ô ở xa bị gỡ khỏi cây cảnh nhưng không giải phóng: đừng đọc `global_position` của node có thể nằm trong ô đã cất. Thứ phải luôn chạy thì đặt trực tiếp dưới `City`.
-- Rừng (phía bắc) và nông trại (phía đông) do `tools/build_wild.gd` dựng, được `build_city.gd` gọi sau cùng; đừng chạy riêng. Mỗi ô là một chữ cái trong `FOREST` và `FARM`. Vùng mới: thêm `Rect2i` ô vào `build_city.gd`, và vách đá phải kín (`wild_test` kiểm tra).
+- Thế giới 510 x 510 m, 15 x 15 ô, chia 9 vùng 5 x 5 ô (`AREAS` trong `tools/build_city.gd`). `tools/build_wild.gd` dựng rừng và nông trại, `tools/build_outskirts.gd` dựng 6 vùng còn lại, phần chung ở `tools/region_builder.gd`; đều do `build_city.gd` gọi sau cùng, đừng chạy riêng. Mỗi ô là một chữ cái trong bố cục của vùng.
+- Mỗi lần chơi một bản đồ: `WorldLayout` đổi chỗ các khu phố trong thành phố, đổi chỗ và xoay 8 vùng ngoài. Tọa độ trong `tools/` và trong test là tọa độ lúc dựng (bản đồ số 0); lúc chơi phải qua `layout.transform_of()` hoặc `map_point()`. Trong ô dùng `global_position`, đừng dùng `position` như tọa độ thế giới.
+- Vì ô đổi chỗ được: không đặt gì lấn qua mép ô, đồ trên đường phố dùng `_lane()`, thứ nối hai ô (dây điện, đường vành đai, vách đá) vào `_frame`. Vách đá không được vào `nav_source`. Chữ trên biển không nói hướng.
+- Bốn vùng khô (`WorldLayout.DESERT`) luôn liền nhau, dùng `_add_desert_growth()`; bốn vùng xanh (`PLAINS`) dùng `_add_flowers()`. Màu cát, cỏ trên đường thành phố do `shaders/street.gdshader` tính lúc chơi.
+- Đồ trong mỗi ô ngoài thành phố nằm trong khoảng ±13 m quanh tâm; dải ngoài để đi lại và thả zombie. Chạy `region_test` và `layout_test` (vài số khác nhau) sau khi đổi bố cục.
 - Khối tròn, nón, thân cây: `Kit.frustum()` trong `tools/kit.gd`.
 - Tường phá được: `Kit.wall()` với `wall_kind` (`BreakableWalls.Kind`, hoặc `Kit.SOLID` nếu không cho phá). Sức phá của vũ khí: `wall_damage`, `breaks_brick`; của zombie: `wall_damage`.
 - Trang trí thành phố dùng `_decor_random`, không dùng `_random`, để không làm đổi vị trí nhà cửa.

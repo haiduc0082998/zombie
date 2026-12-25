@@ -7,7 +7,7 @@ signal slot_pressed(slot: Equipment.Slot, button: MouseButton)
 signal slot_hovered(slot: int)
 
 const WIDTH := 250.0
-const HEIGHT := 58.0
+const HEIGHT := 50.0
 const ROWS: Array[Array] = [
 	[Equipment.Slot.PRIMARY_1],
 	[Equipment.Slot.PRIMARY_2],

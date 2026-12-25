@@ -59,10 +59,22 @@ Làm lần lượt. Xong và chơi thử ổn một giai đoạn mới sang giai
 - [x] 6 súng mới, tối đa 28 zombie quanh người chơi
 - [x] Rừng thông 170 x 170 m phía bắc: chòi canh, nhà thợ săn, hồ, trại cắm, xưởng cưa, bãi đá
 - [x] Nông trại 170 x 170 m phía đông: nhà nông dân, kho thóc, ruộng lúa mì và ngô, đồng cỏ, nhà kính, cối gió, vườn cây, bãi máy
-- [ ] Người làm game chơi thử rừng và nông trại, chỉnh độ rậm của cây và số zombie
-- [ ] Mở rộng bản đồ ra đủ 510 x 510 m: 6 vùng còn lại
+- [x] Bản đồ đủ 510 x 510 m, 225 ô, thêm 6 vùng: sân bay (tây), khu quân sự (tây nam), khu công nghiệp (nam), ngoại ô (đông nam), mỏ đá do kẻ cướp chiếm (tây bắc), đầm lầy (đông bắc)
+- [x] Mỗi lần chơi một bản đồ: khu phố đổi chỗ, 8 vùng ngoài đổi chỗ và xoay; đường vành đai nối các vùng; chơi lại được theo số bản đồ
+- [x] Nửa sa mạc (xương rồng, sa thạch, cồn cát) và nửa đồng bằng (cỏ, hoa, rừng, đầm); thành phố phủ cát hoặc cỏ theo từng nửa
+- [x] Thêm 24 món mặc và 8 vũ khí, mỗi ô trang bị có nhiều lựa chọn đánh đổi giữa giáp, số ô, tốc độ đi và nạp đạn
+- [x] Tối đa 50 zombie quanh người chơi, gấp đôi số điểm thả, hồi lại sau 180 giây; con ở xa chạy thưa nhịp
+- [x] Két khóa mã trong căn hộ khởi đầu, bên trong là M4A1 vô hạn đạn
+- [x] Phụ kiện súng: ống ngắm, đầu nòng, tay cầm, băng đạn; ngắm qua vòng kính
+- [x] AWM, M700, Barrett M82, P90, mỗi khẩu một loại đạn riêng
+- [x] Tủ, thùng, ngăn kéo, cốp xe, rương kho có cánh hoặc nắp mở ra
+- [x] Súng, đồ vật và nhân vật gộp thành một mesh để giảm lượt vẽ
+- [ ] Người làm game chơi thử 8 vùng ngoài, chỉnh số zombie, đồ lục và độ rậm của cây
 - [ ] Các phe còn lại, nhiệm vụ
-- [ ] Sự kiện, thời tiết
+- [x] Ngày đêm (3 phút / 2 phút), sương mù, bão cát, mưa, bão; ảnh hưởng tới mắt, tai và tốc độ zombie; đèn pin
+- [x] Sự kiện: bầy zombie ban đêm, thùng tiếp tế thả dù, radio buổi sáng
+- [ ] Người làm game chơi thử, chỉnh độ dài ngày đêm, độ tối và cỡ bầy
+- [ ] Trời lạnh và nhiệt độ cơ thể
 
 ## 7. Nội dung hoàn chỉnh
 - [ ] Hệ thống Sinh – Hóa

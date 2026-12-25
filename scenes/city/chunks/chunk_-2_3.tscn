@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/city/warehouse.tscn" id="1_n5x4m"]
+[ext_resource type="PackedScene" path="res://scenes/city/containers/cargo.tscn" id="2_5tocf"]
+[ext_resource type="Resource" path="res://resources/loot/warehouse.tres" id="3_jiuoq"]
+[ext_resource type="ArrayMesh" path="res://assets/city/grass_-2_3.res" id="4_r5av7"]
+[ext_resource type="NavigationMesh" path="res://assets/city/nav_-2_3.res" id="5_h6xju"]
+
+[node name="Chunk_-2_3" type="Node3D" unique_id=1730209654]
+
+[node name="Warehouse3" parent="." unique_id=1860102790 instance=ExtResource("1_n5x4m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -68, 0, 99)
+
+[node name="Cargo7" parent="." unique_id=1157812621 instance=ExtResource("2_5tocf")]
+transform = Transform3D(0.034899496, 0, 0.99939084, 0, 1, 0, -0.99939084, 0, 0.034899496, -74, 0, 112.5)
+table = ExtResource("3_jiuoq")
+
+[node name="Props176" type="Node3D" parent="." unique_id=260450331]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -68, 0, 102)
+
+[node name="Body" type="StaticBody3D" parent="Props176" unique_id=264439875 groups=["nav_source"]]
+
+[node name="Grass" type="MeshInstance3D" parent="." unique_id=1334115878]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -68, 0, 102)
+cast_shadow = 0
+visibility_range_end = 62.0
+mesh = ExtResource("4_r5av7")
+
+[node name="Navigation" type="NavigationRegion3D" parent="." unique_id=1110970156]
+navigation_mesh = ExtResource("5_h6xju")

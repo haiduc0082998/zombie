@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AttachmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attachment_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/red_dot_mesh.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"red_dot"
+display_name = "Kính chấm đỏ"
+description = "Phụ kiện ống ngắm: ngắm nhanh và rõ, bắn hông gọn hơn 10%. Bấm trong túi để gắn."
+max_stack = 3
+mesh = ExtResource("2")
+slot = 0
+aim_fov = 40.0
+sight_height = 0.027
+spread_scale = 0.9

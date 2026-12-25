@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="GearData" format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/gear_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/tactical_gloves_mesh.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"tactical_gloves"
+display_name = "Găng chiến thuật"
+description = "Nạp đạn nhanh hơn 35%."
+max_stack = 1
+mesh = ExtResource("2")
+kind = 9
+reload_bonus = 0.35

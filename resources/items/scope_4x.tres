@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AttachmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attachment_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/scope_4x_mesh.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"scope_4x"
+display_name = "Ống ngắm 4x"
+description = "Phụ kiện ống ngắm: phóng to 4 lần. Bấm trong túi để gắn."
+max_stack = 3
+mesh = ExtResource("2")
+slot = 0
+aim_fov = 21.0
+has_lens = true
+sight_height = 0.036

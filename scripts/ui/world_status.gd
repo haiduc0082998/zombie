@@ -1,0 +1,42 @@
+class_name WorldStatus
+extends Control
+## Ngày giờ và thời tiết dưới bản đồ nhỏ, bản tin radio ở phía trên. Chỉ hiện khi có WorldClock.
+
+const REFRESH_INTERVAL := 0.25
+const RADIO_SECONDS := 9.0
+
+var _clock: WorldClock
+var _refresh_left := 0.0
+var _radio_tween: Tween
+
+@onready var _time: Label = $Time
+@onready var _radio: Label = $Radio
+
+
+func _ready() -> void:
+	_time.text = ""
+	_radio.text = ""
+
+
+func _process(delta: float) -> void:
+	_refresh_left -= delta
+	if _refresh_left > 0.0:
+		return
+	_refresh_left = REFRESH_INTERVAL
+	if _clock == null:
+		_clock = get_tree().get_first_node_in_group(WorldClock.GROUP)
+		var events: WorldEvents = get_tree().get_first_node_in_group(WorldEvents.GROUP)
+		if _clock == null or events == null:
+			return
+		events.announced.connect(show_radio)
+	_time.text = "%s\n%s" % [_clock.clock_text(), _clock.weather_name()]
+	_time.modulate = Color(0.65, 0.75, 1.0) if _clock.is_night() else Color.WHITE
+
+
+func show_radio(text: String) -> void:
+	_radio.text = text
+	if _radio_tween:
+		_radio_tween.kill()
+	_radio_tween = create_tween()
+	_radio_tween.tween_interval(RADIO_SECONDS)
+	_radio_tween.tween_callback(_radio.set_text.bind(""))

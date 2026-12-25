@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/weapon_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/m700_mesh.tres" id="2"]
+[ext_resource type="Resource" path="res://resources/items/ammo_308.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"m700"
+display_name = "M700"
+description = "Súng săn khóa nòng rất chính xác, ổ 5 viên. Nên gắn ống ngắm. Dùng đạn .308."
+max_stack = 1
+mesh = ExtResource("2")
+kind = 1
+rest_rotation_degrees = Vector3(0, 0, 90)
+ammo = ExtResource("3")
+magazine_size = 5
+damage = 145.0
+max_range = 200.0
+fire_interval = 1.15
+reload_time = 2.7
+recoil_degrees = 4.4
+hip_spread_degrees = 5.0
+aim_fov = 40.0
+sight_height = 0.051
+muzzle_position = Vector3(0, 0.016, -0.72)
+noise_radius = 52.0
+support_position = Vector3(0, -0.035, -0.24)
+grip_position = Vector3(0, -0.06, 0.12)
+accepts = 3
+optic_mount = Vector3(0, 0.037, -0.02)

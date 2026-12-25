@@ -1,36 +1,20 @@
-extends RefCounted
+extends "res://tools/region_builder.gd"
 ## Dựng rừng thông (phía bắc) và nông trại (phía đông) quanh thành phố. Do tools/build_city.gd gọi, không chạy riêng.
-## Mỗi ô 34 m theo một chữ cái trong bố cục; hàng đầu là phía bắc, cột đầu là phía tây.
 
-const Builder := preload("res://tools/build_city.gd")
-const Kit := preload("res://tools/kit.gd")
-const PITCH := Builder.PITCH
 ## D rừng rậm, T chòi canh, H nhà thợ săn, L hồ, C trại cắm, S xưởng cưa, Q bãi đá.
 const FOREST: Array[String] = ["DCDDQ", "DDLHD", "SDDDD", "DDDTD", "DQDDD"]
 ## F nhà nông dân, B kho thóc, W lúa mì, C ngô, V vườn rau, P đồng cỏ rào, G nhà kính, M cối gió, O vườn cây, T bãi máy.
 const FARM: Array[String] = ["OOWWG", "PMCCW", "VFBCW", "WPTFP", "CWWOO"]
-const FOREST_FLOOR := Color(0.27, 0.27, 0.15)
-const FARM_FLOOR := Color(0.43, 0.42, 0.22)
-const DIRT := Color(0.41, 0.31, 0.2)
-const PINE := Color(0.13, 0.25, 0.14)
-const BARK := Color(0.28, 0.2, 0.14)
+const FOREST_FLOOR := Color(0.24, 0.29, 0.14)
+const FARM_FLOOR := Color(0.36, 0.42, 0.19)
 const WHEAT := Color(0.74, 0.6, 0.27)
 const CORN := Color(0.3, 0.44, 0.16)
 const HAY := Color(0.72, 0.58, 0.3)
-const WATER := Color(0.17, 0.3, 0.33)
-const STONE := Color(0.42, 0.42, 0.4)
 const BARN_RED := Color(0.5, 0.17, 0.13)
-## Góc mỗi ô luôn để trống, test dùng để kiểm tra đường đi.
-const CLEAR_CORNER := Vector2(14.8, 13.5)
 ## Bán kính không mọc cây của từng loại ô.
 const CLEARINGS: Dictionary[String, float] = {"T": 8.5, "H": 9.0, "L": 13.0, "C": 8.0, "S": 11.5, "Q": 7.0}
 
-## Script đang chạy tools/build_city.gd; bản chạy bằng --script không cùng kiểu với bản preload.
-var _builder: SceneTree
-var _city: Node3D
-var _random := RandomNumberGenerator.new()
-## Đường mòn trong rừng, mỗi đường là các điểm (x, z).
-var _trails: Array[PackedVector2Array] = [
+const TRAILS: Array[PackedVector2Array] = [
 	[Vector2(17, -84), Vector2(15, -108), Vector2(19, -128), Vector2(16, -150), Vector2(18, -172), Vector2(21, -190), Vector2(31, -197)],
 	[Vector2(16, -150), Vector2(-6, -154), Vector2(-30, -164), Vector2(-56, -167)],
 	[Vector2(-30, -164), Vector2(-38, -188), Vector2(-34, -230)],
@@ -38,18 +22,11 @@ var _trails: Array[PackedVector2Array] = [
 	[Vector2(21, -190), Vector2(11, -199)],
 ]
 ## Đường đất nông trại: [điểm đầu, điểm cuối, bề rộng].
-var _lanes: Array[Array] = [
+const LANES: Array[Array] = [
 	[Vector2(119, -82), Vector2(119, 82), 3.0], [Vector2(187, -82), Vector2(187, 82), 3.0],
 	[Vector2(90, -51), Vector2(252, -51), 2.4], [Vector2(90, -17), Vector2(252, -17), 2.4], [Vector2(90, 51), Vector2(252, 51), 2.4],
 	[Vector2(84, 17), Vector2(252, 17), 4.6],
 ]
-var _trees := PackedVector2Array()
-var _patches := 0
-
-
-func _init(builder: SceneTree) -> void:
-	_builder = builder
-	_random.seed = 510
 
 
 ## Nhà và đồ lục được dùng riêng cho hai vùng này.
@@ -60,112 +37,18 @@ func build_assets() -> void:
 	_build_barn()
 
 
-func build(city: Node3D, ground_node: Node3D, ground: Kit) -> void:
+func build(city: Node3D, ground_node: Node3D) -> void:
 	_city = city
-	var half := Builder.CLIFF
-	# Khối đá bịt góc giữa rừng và nông trại.
-	ground.shapes.append([Vector3(10, 14, 10), Vector3(half - 3.0, 7, -half + 3.0), Basis()])
-
-	var forest := Kit.new()
-	var north := -half - PITCH * 5
-	var edge := -PITCH * 2.5 - 2.0
-	forest.box(Vector3(half * 2 + 30, 0.4, edge - north + 15), Vector3(0, -0.19, (edge + north - 15) / 2.0), FOREST_FLOOR, false)
-	_add_patches(forest, Rect2(-half, north, half * 2, edge - north - 3.0), 150, [DIRT.darkened(0.3), Color(0.2, 0.25, 0.12), Color(0.33, 0.28, 0.15)])
-	for trail in _trails:
-		_draw_path(forest, trail, 2.6, DIRT)
-	_add_cliff_row(forest, ground, Vector2(-half, north), Vector2(half, north))
-	_add_cliff_row(forest, ground, Vector2(-half, north), Vector2(-half, -half))
-	_add_cliff_row(forest, ground, Vector2(half, north), Vector2(half, -half))
-	_save_ground(ground_node, forest, "Forest")
+	_random.seed = 510
+	_trails = TRAILS
+	_build_ground(ground_node, Builder.FOREST_CELLS, "Forest", FOREST_FLOOR, [DIRT.darkened(0.3), Color(0.2, 0.25, 0.12), Color(0.33, 0.28, 0.15)], 150, DIRT)
+	_add_region_signs(Builder.FOREST_CELLS, "RỪNG THÔNG\ncoi chừng lạc")
 	_each_cell(Builder.FOREST_CELLS, FOREST, _build_forest_cell)
-
-	var farm := Kit.new()
-	var east := half + PITCH * 5
-	farm.box(Vector3(east + edge + 15, 0.4, half * 2 + 30), Vector3((east + 15 - edge) / 2.0, -0.2, 0), FARM_FLOOR, false)
-	_add_patches(farm, Rect2(-edge + 3.0, -half, east + edge - 3.0, half * 2), 110, [DIRT, Color(0.36, 0.4, 0.18), Color(0.5, 0.46, 0.26)])
-	for lane in _lanes:
-		_draw_path(farm, [lane[0], lane[1]], lane[2], DIRT.lightened(0.02 * lane[2]))
-	_add_cliff_row(farm, ground, Vector2(half, -half), Vector2(east, -half))
-	_add_cliff_row(farm, ground, Vector2(half, half), Vector2(east, half))
-	_add_cliff_row(farm, ground, Vector2(east, -half), Vector2(east, half))
-	_save_ground(ground_node, farm, "Farm")
+	_trails = []
+	_lanes = LANES
+	_build_ground(ground_node, Builder.FARM_CELLS, "Farm", FARM_FLOOR, [DIRT, Color(0.36, 0.4, 0.18), Color(0.5, 0.46, 0.26)], 110, DIRT)
+	_add_region_signs(Builder.FARM_CELLS, "NÔNG TRẠI\nđi thẳng")
 	_each_cell(Builder.FARM_CELLS, FARM, _build_farm_cell)
-
-	_add_road_sign(Vector3(20.6, 0, -89.5), 0.0, "RỪNG THÔNG\ncoi chừng lạc")
-	_add_road_sign(Vector3(90.0, 0, 21.4), -90.0, "NÔNG TRẠI\nđường cụt")
-
-
-func _each_cell(area: Rect2i, layout: Array[String], build_cell: Callable) -> void:
-	for row in area.size.y:
-		for column in area.size.x:
-			var cell := area.position + Vector2i(column, row)
-			var props := Kit.new()
-			var center := Vector3(cell.x, 0, cell.y) * PITCH
-			build_cell.call(layout[row][column], cell, center, props)
-			_builder._add_props(_city, props, center)
-
-
-# --- Mặt đất và vách đá ---
-
-func _save_ground(ground_node: Node3D, kit: Kit, id: String) -> void:
-	var mesh := MeshInstance3D.new()
-	mesh.mesh = _builder._save_mesh(kit, "ground_" + id.to_lower())
-	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_builder._add(ground_node, mesh, id, _city)
-
-
-## Mảng màu loang trên đất, mỗi mảng một độ cao để không chớp hình.
-func _add_patches(kit: Kit, area: Rect2, count: int, colors: Array[Color]) -> void:
-	for i in count:
-		var spot := area.position + Vector2(_random.randf(), _random.randf()) * area.size
-		kit.frustum(_random.randf_range(2.5, 7.0), 2.0, 0.004, Vector3(spot.x, 0.012 + i * 0.0001, spot.y),
-				colors[i % colors.size()].lerp(FOREST_FLOOR, _random.randf_range(0.2, 0.7)), false, 8, Vector3(0, _random.randf() * 90.0, 0))
-
-
-func _draw_path(kit: Kit, points: PackedVector2Array, width: float, color: Color) -> void:
-	for i in points.size() - 1:
-		var from := points[i]
-		var to := points[i + 1]
-		var middle := (from + to) / 2.0
-		_patches += 1
-		kit.box(Vector3(width, 0.008, from.distance_to(to) + width * 0.4), Vector3(middle.x, 0.03 + _patches * 0.0008, middle.y), color, false,
-				Vector3(0, rad_to_deg(atan2(to.x - from.x, to.y - from.y)), 0))
-
-
-## Vách đá từ a tới b, dọc theo một trục, mặt chắn nằm đúng trên đường nối.
-func _add_cliff_row(kit: Kit, ground: Kit, a: Vector2, b: Vector2) -> void:
-	var middle := (a + b) / 2.0
-	var length := a.distance_to(b)
-	var is_along_x := absf(b.x - a.x) > absf(b.y - a.y)
-	ground.shapes.append([Vector3(length + 8, 12, 2) if is_along_x else Vector3(2, 12, length + 8), Vector3(middle.x, 6, middle.y), Basis()])
-	# Đẩy đá ra phía ngoài vùng đi lại.
-	var center := Vector2(0, -PITCH * 5) if kit.vertices[0].z < -PITCH * 3 else Vector2(PITCH * 5, 0)
-	var out := (middle - center) * (Vector2(0, 1) if is_along_x else Vector2(1, 0))
-	out = out.normalized() * 4.0
-	var count := roundi(length / 7.0)
-	for i in count:
-		var spot := a.lerp(b, (i + 0.5) / count) + out
-		var height := _random.randf_range(6.0, 16.0)
-		kit.box(Vector3(_random.randf_range(8, 11), height, _random.randf_range(5, 9)), Vector3(spot.x, height / 2.0 - 0.8, spot.y),
-				Builder.ROCK.darkened(_random.randf_range(0.0, 0.15)), false,
-				Vector3(_random.randf_range(-7, 7), (0.0 if is_along_x else 90.0) + _random.randf_range(-18, 18), _random.randf_range(-7, 7)))
-
-
-func _add_road_sign(at: Vector3, yaw: float, words: String) -> void:
-	_builder._at(at, yaw)
-	for x: float in [-1.0, 1.0]:
-		_builder._deco(Vector3(0.12, 2.6, 0.12), Vector3(x, 1.3, 0), Builder.WOOD.darkened(0.3), true)
-	_builder._deco(Vector3(2.6, 1.0, 0.1), Vector3(0, 2.2, 0), Builder.WOOD)
-	var text := Label3D.new()
-	text.text = words
-	text.font_size = 64
-	text.pixel_size = 0.005
-	text.outline_size = 8
-	text.modulate = Color(0.95, 0.92, 0.82)
-	text.visibility_range_end = 50.0
-	text.rotation_degrees.y = yaw
-	text.position = at + Vector3(0, 2.2, 0) + Basis(Vector3.UP, deg_to_rad(yaw)) * Vector3(0, 0, 0.07)
-	_builder._add(_city, text, "RoadSign", _city)
 
 
 # --- Rừng ---
@@ -188,21 +71,13 @@ func _build_forest_cell(kind: String, cell: Vector2i, center: Vector3, props: Ki
 			_add_boulders(center, props)
 	_plant_forest(kind, cell, center, props)
 	for i in 2 if kind == "D" else 3:
-		_add_spawn(center, 12.0)
+		_add_spawn(center)
 
 
 func _plant_forest(kind: String, cell: Vector2i, center: Vector3, props: Kit) -> void:
 	var clearing: float = CLEARINGS.get(kind, 0.0)
 	var low := Vector2(-16.4, -16.4)
 	var high := Vector2(16.4, 16.4)
-	# Ô rìa trồng lấn ra tới chân vách đá.
-	for axis in 2:
-		var step := Vector2i.ZERO
-		step[axis] = 1
-		if not _builder._cells.has(cell - step):
-			low[axis] -= 6.0
-		if not _builder._cells.has(cell + step):
-			high[axis] += 6.0
 	for attempt in 95:
 		var spot := Vector2(_random.randf_range(low.x, high.x), _random.randf_range(low.y, high.y))
 		if not _is_free(spot, center, clearing, 2.5):
@@ -229,95 +104,7 @@ func _plant_forest(kind: String, cell: Vector2i, center: Vector3, props: Kit) ->
 		else:
 			_add_boulder(props, Vector3(spot.x, 0, spot.y), _random.randf_range(0.5, 1.1))
 	_add_undergrowth(cell, center, clearing, 330, Color(0.2, 0.31, 0.12), 9)
-
-
-## Bụi cây, dương xỉ và cỏ của một ô.
-func _add_undergrowth(cell: Vector2i, center: Vector3, clearing: float, tufts: int, tint: Color, bushes: int) -> void:
-	for i in tufts:
-		var spot := Vector2(_random.randf_range(-16.8, 16.8), _random.randf_range(-16.8, 16.8))
-		if spot.length() < clearing * 0.8 or _trail_distance(Vector2(center.x, center.z) + spot) < 1.4:
-			continue
-		_add_tuft(cell, spot, _random.randf_range(0.2, 0.6), tint.lerp(Color(0.5, 0.45, 0.2), _random.randf_range(0.0, 0.5)))
-	var planted := 0
-	for attempt in 120:
-		if planted == bushes:
-			break
-		var spot := Vector2(_random.randf_range(-15, 15), _random.randf_range(-15, 15))
-		if spot.length() < clearing or _trail_distance(Vector2(center.x, center.z) + spot) < 2.0:
-			continue
-		planted += 1
-		_builder._at(center + Vector3(spot.x, 0, spot.y), _random.randf() * 360.0)
-		for part in 2:
-			var size := _random.randf_range(0.5, 1.0)
-			_builder._deco(Vector3(size, size * 0.7, size), Vector3(part * 0.45, size * 0.28, part * 0.2), tint.darkened(_random.randf_range(0.0, 0.3)), false,
-					Vector3(_random.randf_range(-14, 14), part * 40, 0))
-
-
-func _add_tuft(cell: Vector2i, spot: Vector2, height: float, tint: Color, blades := 5, width := 0.035) -> void:
-	var grass: BoxMesher = _builder._grass.get_or_add(cell, BoxMesher.new())
-	var turn := _random.randf() * TAU
-	for blade in blades:
-		var out := Vector3.FORWARD.rotated(Vector3.UP, turn + blade * TAU / blades)
-		var base := Vector3(spot.x, 0.04, spot.y) + out * 0.07
-		grass.add_blade(base, out.cross(Vector3.UP) * width, base + out * height * 0.4 + Vector3.UP * height, tint.lightened(0.05 * (blade % 3)))
-
-
-func _is_free(spot: Vector2, center: Vector3, clearing: float, spacing: float) -> bool:
-	if spot.length() < clearing or spot.distance_to(CLEAR_CORNER) < 2.2:
-		return false
-	var point := Vector2(center.x, center.z) + spot
-	if _trail_distance(point) < 2.4:
-		return false
-	for tree in _trees:
-		if absf(tree.x - point.x) < spacing and tree.distance_to(point) < spacing:
-			return false
-	return true
-
-
-func _trail_distance(point: Vector2) -> float:
-	var best := INF
-	for trail in _trails:
-		for i in trail.size() - 1:
-			best = minf(best, point.distance_to(Geometry2D.get_closest_point_to_segment(point, trail[i], trail[i + 1])))
-	for lane in _lanes:
-		best = minf(best, point.distance_to(Geometry2D.get_closest_point_to_segment(point, lane[0], lane[1])) - (lane[2] - 2.6) / 2.0)
-	return best
-
-
-func _add_pine(kit: Kit, at: Vector3) -> void:
-	var height := _random.randf_range(7.0, 13.5)
-	var yaw := _random.randf() * 90.0
-	var tint := PINE.lightened(_random.randf_range(0.0, 0.09))
-	kit.frustum(0.24, 0.14, height * 0.5, at, BARK, false, 6)
-	kit.add_far_frustum(0.24, 0.14, height * 0.3, at, BARK, 4)
-	kit.shapes.append([Vector3(0.42, 4.0, 0.42), at + Vector3(0, 2.0, 0), Basis()])
-	for i in 3:
-		var radius := height * (0.215 - 0.05 * i)
-		var base := at + Vector3(0, height * (0.24 + 0.22 * i), 0)
-		var color := tint.lightened(0.035 * i)
-		kit.add_frustum(radius, 0.0, height * 0.36, base, color, 7, Basis.from_euler(Vector3(0, deg_to_rad(yaw + i * 25.0), 0)))
-		kit.add_far_frustum(radius, 0.0, height * 0.36, base, color)
-
-
-func _add_dead_tree(kit: Kit, at: Vector3) -> void:
-	var height := _random.randf_range(4.0, 7.0)
-	var color := Color(0.36, 0.32, 0.28)
-	kit.frustum(0.22, 0.05, height, at, color, false, 6, Vector3(_random.randf_range(-5, 5), 0, _random.randf_range(-5, 5)))
-	kit.shapes.append([Vector3(0.4, 4.0, 0.4), at + Vector3(0, 2.0, 0), Basis()])
-	for i in 4:
-		kit.frustum(0.07, 0.01, _random.randf_range(0.9, 1.7), at + Vector3(0, height * (0.4 + 0.13 * i), 0), color, false, 4,
-				Vector3(_random.randf_range(45, 70), i * 100.0, 0))
-
-
-func _add_stump(kit: Kit, at: Vector3, radius: float) -> void:
-	kit.frustum(radius * 1.25, radius, 0.45, at, BARK, true, 8)
-	kit.frustum(radius * 0.9, radius * 0.9, 0.02, at + Vector3(0, 0.45, 0), Builder.WOOD.lightened(0.25), false, 8)
-
-
-func _add_boulder(kit: Kit, at: Vector3, radius: float) -> void:
-	var tint := STONE.darkened(_random.randf_range(0.0, 0.2))
-	kit.frustum(radius, radius * 0.55, radius * 1.25, at + Vector3(0, -0.15, 0), tint, true, 6,
-			Vector3(_random.randf_range(-9, 9), _random.randf() * 90.0, _random.randf_range(-9, 9)))
+	_add_flowers(cell, center, clearing, 5)
 
 
 func _add_boulders(center: Vector3, props: Kit) -> void:
@@ -329,52 +116,6 @@ func _add_boulders(center: Vector3, props: Kit) -> void:
 		_add_boulder(props, out * _random.randf_range(4.6, 5.6), _random.randf_range(1.2, 2.4))
 	_place_prop("military_crate", center + Vector3(0.4, 0, -0.6), 25, "hunter")
 	_place_prop("box", center + Vector3(-1.6, 0, 0.8), -15, "food")
-
-
-## Chòi canh cao 6,4 m, hai vế thang; trên đỉnh là chỗ có súng tốt.
-func _add_watchtower(center: Vector3, props: Kit) -> void:
-	var top := 6.4
-	var wood := Builder.WOOD.darkened(0.1)
-	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
-		props.box(Vector3(0.28, top + 2.6, 0.28), Vector3(corner.x * 2.3, (top + 2.6) / 2.0, corner.y * 2.3), wood.darkened(0.2))
-		props.add_far_frustum(0.2, 0.2, top, Vector3(corner.x * 2.3, 0, corner.y * 2.3), wood.darkened(0.2), 4)
-	for side in 4:
-		for tilt: float in [-48.0, 48.0]:
-			props.box(Vector3(0.12, 6.2, 0.08), Basis(Vector3.UP, side * PI / 2.0) * Vector3(0, 3.2, 2.3), wood, false, Vector3(0, side * 90.0, tilt))
-	props.box(Vector3(5.0, 0.15, 5.0), Vector3(0, top - 0.075, 0), wood.lightened(0.08))
-	# Lan can, chừa lối vào từ chiếu nghỉ ở mặt trước bên phải.
-	props.box(Vector3(5.0, 1.0, 0.08), Vector3(0, top + 0.5, -2.46), wood)
-	props.box(Vector3(0.08, 1.0, 5.0), Vector3(-2.46, top + 0.5, 0), wood)
-	props.box(Vector3(0.08, 1.0, 4.9), Vector3(2.46, top + 0.5, -0.05), wood)
-	props.box(Vector3(3.3, 1.0, 0.08), Vector3(-0.85, top + 0.5, 2.46), wood)
-	_add_flight(props, 4.95, 0.0, 3.2, 2.3, -2.3)
-	props.box(Vector3(3.2, 0.15, 1.6), Vector3(4.12, 3.125, -3.1), wood)
-	props.box(Vector3(3.2, 1.0, 0.08), Vector3(4.12, 3.7, -3.86), wood)
-	props.box(Vector3(0.08, 1.0, 1.6), Vector3(5.68, 3.7, -3.1), wood)
-	props.box(Vector3(0.08, 1.0, 1.6), Vector3(2.56, 3.7, -3.1), wood)
-	_add_flight(props, 3.3, 3.2, top, -2.3, 2.3)
-	props.box(Vector3(3.2, 0.15, 1.5), Vector3(2.5, top - 0.075, 3.05), wood)
-	props.box(Vector3(3.2, 1.0, 0.08), Vector3(2.5, top + 0.5, 3.76), wood)
-	for post: Vector3 in [Vector3(5.6, 0, -3.8), Vector3(2.6, 0, -3.8)]:
-		props.box(Vector3(0.18, 3.1, 0.18), post + Vector3(0, 1.55, 0), wood.darkened(0.2))
-	props.box(Vector3(0.18, top, 0.18), Vector3(4.0, top / 2.0, 3.7), wood.darkened(0.2))
-	props.box(Vector3(5.8, 0.14, 3.3), Vector3(0, top + 3.0, -1.45), wood.darkened(0.3), false, Vector3(-18, 0, 0))
-	props.box(Vector3(5.8, 0.14, 3.3), Vector3(0, top + 3.0, 1.45), wood.darkened(0.3), false, Vector3(18, 0, 0))
-	_place_prop("gun_rack", center + Vector3(-1.2, top, -2.0), 0, "hunter")
-	_place_prop("military_crate", center + Vector3(-1.9, top, 1.2), 90, "hunter")
-	_place_prop("box", center + Vector3(-4.0, 0, 1.5), 20, "farm")
-
-
-## Một vế thang gỗ dọc trục Z từ z0 (cao y0) tới z1 (cao y1). Va chạm là mặt dốc trơn.
-func _add_flight(kit: Kit, x: float, y0: float, y1: float, z0: float, z1: float) -> void:
-	var run := absf(z1 - z0)
-	var rise := y1 - y0
-	var basis := Basis.from_euler(Vector3(atan2(rise, run) * signf(z0 - z1), 0, 0))
-	var middle := Vector3(x, (y0 + y1) / 2.0, (z0 + z1) / 2.0) + basis * Vector3(0, -0.075, 0)
-	kit.shapes.append([Vector3(1.5, 0.15, Vector2(run, rise).length()), middle, basis])
-	for step in 14:
-		var along := (step + 0.5) / 14.0
-		kit.box(Vector3(1.5, 0.08, run / 14.0 + 0.04), Vector3(x, lerpf(y0, y1, along) - 0.02, lerpf(z0, z1, along)), Builder.WOOD.lightened(0.05 * (step % 2)), false)
 
 
 func _add_lake(cell: Vector2i, center: Vector3, props: Kit) -> void:
@@ -486,9 +227,10 @@ func _build_farm_cell(kind: String, cell: Vector2i, center: Vector3, props: Kit)
 			_add_orchard(center, props)
 		"T":
 			_add_machine_yard(center, props)
-	_add_undergrowth(cell, center, 14.2, 260, Color(0.36, 0.43, 0.18), 5)
+	_add_undergrowth(cell, center, 14.2, 260, Color(0.32, 0.44, 0.17), 5)
+	_add_flowers(cell, center, 13.0, 9)
 	for i in 2 if kind in ["W", "C", "O", "P"] else 4:
-		_add_spawn(center, 11.0)
+		_add_spawn(center)
 
 
 func _add_field(props: Kit, color: Color) -> void:
@@ -557,19 +299,6 @@ func _add_vegetables(center: Vector3, props: Kit) -> void:
 	_place_prop("box", center + Vector3(-9.0, 0, 11.0), 10, "food")
 	_place_prop("box", center + Vector3(-7.4, 0, 11.2), -20, "farm")
 	_add_scarecrow(props, Vector3(3.3, 0, 0))
-
-
-func _rail_fence(props: Kit, a: Vector2, b: Vector2) -> void:
-	var length := a.distance_to(b)
-	var yaw := rad_to_deg(atan2(-(b.y - a.y), b.x - a.x))
-	var middle := Vector3((a.x + b.x) / 2.0, 0, (a.y + b.y) / 2.0)
-	for y: float in [0.5, 0.95]:
-		props.box(Vector3(length, 0.1, 0.06), middle + Vector3(0, y, 0), Builder.WOOD.lightened(0.1), false, Vector3(0, yaw, 0))
-	props.shapes.append([Vector3(length, 1.1, 0.12), middle + Vector3(0, 0.55, 0), Basis(Vector3.UP, deg_to_rad(yaw))])
-	var count := maxi(roundi(length / 2.5), 1)
-	for i in count + 1:
-		var spot := a.lerp(b, i / float(count))
-		props.box(Vector3(0.14, 1.2, 0.14), Vector3(spot.x, 0.6, spot.y), Builder.WOOD.darkened(0.15), false)
 
 
 func _add_pasture(center: Vector3, props: Kit) -> void:
@@ -696,11 +425,6 @@ func _add_machine_yard(center: Vector3, props: Kit) -> void:
 		props.box(Vector3(1.2, 0.8, 0.15), Vector3(9.5, 0.4, z), Builder.METAL.darkened(0.3))
 
 
-func _add_wheel(kit: Kit, at: Vector3, radius: float) -> void:
-	kit.frustum(radius, radius, 0.36, at + Vector3(0.18, 0, 0), Builder.DARK, false, 10, Vector3(0, 0, 90))
-	kit.frustum(radius * 0.5, radius * 0.5, 0.4, at + Vector3(0.2, 0, 0), Color(0.7, 0.55, 0.15), false, 8, Vector3(0, 0, 90))
-
-
 # --- Nhà và đồ dựng một lần ---
 
 func _build_tractor() -> void:
@@ -717,22 +441,10 @@ func _build_tractor() -> void:
 		_add_wheel(kit, Vector3(x * 1.1, 0.45, 1.55), 0.45)
 	kit.box(Vector3(1.5, 0.08, 1.6), Vector3(0, 2.52, -0.65), paint.darkened(0.1), false)
 	kit.box(Vector3(0.09, 0.9, 0.09), Vector3(0.3, 1.85, 1.3), Builder.DARK, false)
+	kit.leaf([[Vector3(0.94, 0.05, 1.5), Vector3(0, 1.48, 1.15), paint.lightened(0.06)]], Vector3(0, 1.47, 0.42), Vector3(-48, 0, 0))
+	kit.recess(Vector3(0.8, 0.015, 1.3), Vector3(0, 1.457, 1.15))
 	kit.shapes.append([Vector3(2.2, 1.5, 3.4), Vector3(0, 0.75, 0.1), Basis()])
 	_builder._save_container(kit, "tractor", "máy kéo")
-
-
-## Mái dốc hai bên, sống mái dọc trục X, đầu hồi bịt kín.
-func _add_gable(kit: Kit, size: Vector3, rise: float, roof: Color, wall: Color) -> void:
-	var half := size.z / 2.0 + 0.5
-	var length := Vector2(half, rise).length() + 0.1
-	for side: float in [-1.0, 1.0]:
-		kit.box(Vector3(size.x + 0.9, 0.16, length), Vector3(0, size.y + rise / 2.0, side * half / 2.0), roof.darkened(0.05 * (side + 1.0)), true,
-				Vector3(rad_to_deg(atan2(rise, half)) * side, 0, 0))
-	var steps := 10
-	for i in steps:
-		var width := minf(half * 2.0 * (1.0 - (i + 0.6) / steps), size.z)
-		for side: float in [-1.0, 1.0]:
-			kit.box(Vector3(0.16, rise / steps, width), Vector3(side * (size.x / 2.0 - 0.1), size.y + rise * (i + 0.5) / steps, 0), wall, false)
 
 
 func _build_cabin() -> void:
@@ -787,17 +499,3 @@ func _build_barn() -> void:
 		["shelf", -6.45, -2.4, 90, "farm"], ["workbench", 6.4, -1.6, -90, "garage"], ["box", -5.4, 4.2, 10, "farm"],
 		["box", 5.4, 4.0, -12, "farm"], ["wood_pile", -4.4, -5.2, 0, "lumber"],
 	])
-
-
-# --- Tiện ích ---
-
-func _place_prop(id: String, at: Vector3, angle: float, table: String) -> void:
-	_builder._prop(_city, id, at, angle, table)
-
-
-func _add_footprint(center: Vector3, size: Vector2) -> void:
-	_builder._footprints.append(Rect2(Vector2(center.x, center.z) - size / 2.0, size))
-
-
-func _add_spawn(center: Vector3, reach: float) -> void:
-	_builder._spawns.append(center + Vector3(_random.randf_range(-reach, reach), 0.05, _random.randf_range(-reach, reach)))

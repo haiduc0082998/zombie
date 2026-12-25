@@ -1,0 +1,87 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/city/props_-5_0.res" id="1_bbw0i"]
+[ext_resource type="ArrayMesh" path="res://assets/city/grass_-7_-2.res" id="2_vtwm1"]
+[ext_resource type="NavigationMesh" path="res://assets/city/nav_-7_-2.res" id="3_foctr"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_383pt"]
+size = Vector3(0.44, 2.1858897, 0.44)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1rsxk"]
+size = Vector3(1.1074198, 0.8651718, 1.1074198)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0etv1"]
+size = Vector3(0.4, 4, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cerln"]
+size = Vector3(0.44, 4.243822, 0.44)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0whvx"]
+size = Vector3(0.44, 4.367501, 0.44)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pycjm"]
+size = Vector3(0.44, 3.9053583, 0.44)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dx1lt"]
+size = Vector3(0.4, 4, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_31lo2"]
+size = Vector3(0.8879908, 0.69374275, 0.8879908)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pcpxf"]
+size = Vector3(1.1795559, 0.92152804, 1.1795559)
+
+[node name="Chunk_-7_-2" type="Node3D" unique_id=2104035351]
+
+[node name="Props126" type="Node3D" parent="." unique_id=1912049524]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -238, 0, -68)
+
+[node name="Mesh" type="MeshInstance3D" parent="Props126" unique_id=1263719922]
+mesh = ExtResource("1_bbw0i")
+
+[node name="Body" type="StaticBody3D" parent="Props126" unique_id=2096623908 groups=["nav_source"]]
+
+[node name="Shape" type="CollisionShape3D" parent="Props126/Body" unique_id=455200421]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.735237, 1.0929449, 6.545336)
+shape = SubResource("BoxShape3D_383pt")
+
+[node name="Shape2" type="CollisionShape3D" parent="Props126/Body" unique_id=1303858491]
+transform = Transform3D(0.83264846, 0.025326395, 0.5532225, -0.060464073, 0.99713945, 0.04535494, -0.5504913, -0.07121481, 0.8317979, -9.263033, 0.28134847, -0.63219833)
+shape = SubResource("BoxShape3D_1rsxk")
+
+[node name="Shape3" type="CollisionShape3D" parent="Props126/Body" unique_id=301058434]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4887486, 2, 3.0416222)
+shape = SubResource("BoxShape3D_0etv1")
+
+[node name="Shape4" type="CollisionShape3D" parent="Props126/Body" unique_id=195626891]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.093669, 2.121911, -4.071908)
+shape = SubResource("BoxShape3D_cerln")
+
+[node name="Shape5" type="CollisionShape3D" parent="Props126/Body" unique_id=1102359645]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7489376, 2.1837504, -1.4754438)
+shape = SubResource("BoxShape3D_0whvx")
+
+[node name="Shape6" type="CollisionShape3D" parent="Props126/Body" unique_id=1925643668]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.495766, 1.9526792, 12.797195)
+shape = SubResource("BoxShape3D_pycjm")
+
+[node name="Shape7" type="CollisionShape3D" parent="Props126/Body" unique_id=2041898571]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.10786533, 2, -7.008568)
+shape = SubResource("BoxShape3D_dx1lt")
+
+[node name="Shape8" type="CollisionShape3D" parent="Props126/Body" unique_id=1438074891]
+transform = Transform3D(0.16645387, -0.062326167, 0.9840775, -0.123272434, 0.98885536, 0.083479956, -0.9783133, -0.1352052, 0.1569157, -12.8609085, 0.19300562, -2.7716656)
+shape = SubResource("BoxShape3D_31lo2")
+
+[node name="Shape9" type="CollisionShape3D" parent="Props126/Body" unique_id=1424962887]
+transform = Transform3D(0.9948864, -0.09654033, 0.02968174, 0.091058485, 0.9844931, 0.14993879, -0.043696612, -0.1464693, 0.9882496, 11.754609, 0.303619, 10.649229)
+shape = SubResource("BoxShape3D_pcpxf")
+
+[node name="Grass" type="MeshInstance3D" parent="." unique_id=1141763834]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -238, 0, -68)
+cast_shadow = 0
+visibility_range_end = 62.0
+mesh = ExtResource("2_vtwm1")
+
+[node name="Navigation" type="NavigationRegion3D" parent="." unique_id=1244411167]
+navigation_mesh = ExtResource("3_foctr")

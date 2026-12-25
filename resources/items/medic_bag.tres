@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="GearData" format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/gear_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/medic_bag_mesh.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"medic_bag"
+display_name = "Túi cứu thương"
+description = "Thêm 8 ô đồ."
+max_stack = 1
+mesh = ExtResource("2")
+rest_rotation_degrees = Vector3(0, 0, 90)
+kind = 14
+extra_slots = 8

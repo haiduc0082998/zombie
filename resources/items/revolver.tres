@@ -25,3 +25,5 @@ sight_height = 0.034
 muzzle_position = Vector3(0, 0.012, -0.24)
 noise_radius = 36.0
 support_position = Vector3(-0.02, -0.09, 0.02)
+accepts = 1
+optic_mount = Vector3(0, 0.0225, -0.01)

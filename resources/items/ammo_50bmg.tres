@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/item_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/ammo_50bmg_mesh.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"ammo_50bmg"
+display_name = "Đạn .50 BMG"
+description = "Đạn cỡ lớn, riêng của Barrett M82."
+max_stack = 10
+mesh = ExtResource("2")

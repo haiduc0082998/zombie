@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/loot/loot_container.gd" id="1_hb8je"]
+[ext_resource type="Resource" path="res://assets/city/cargo_opening.res" id="2_mysew"]
+[ext_resource type="ArrayMesh" path="res://assets/city/cargo.res" id="3_0d4bh"]
+[ext_resource type="Script" path="res://scripts/world/interactable.gd" id="4_y07hw"]
+[ext_resource type="Script" path="res://scripts/inventory/inventory.gd" id="5_etx8q"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_e5wbl"]
+size = Vector3(2.4, 2.56, 6)
+
+[node name="Cargo" type="StaticBody3D" unique_id=1157812621 groups=["nav_source"]]
+script = ExtResource("1_hb8je")
+display_name = "thùng hàng"
+opening_data = ExtResource("2_mysew")
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1521610492]
+visibility_range_end = 80.0
+mesh = ExtResource("3_0d4bh")
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=2093166010]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.28, 0)
+shape = SubResource("BoxShape3D_e5wbl")
+
+[node name="Interactable" type="Node" parent="." unique_id=617828338]
+script = ExtResource("4_y07hw")
+
+[node name="Inventory" type="Node" parent="." unique_id=96406221]
+script = ExtResource("5_etx8q")
+capacity = 18

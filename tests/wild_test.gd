@@ -1,11 +1,15 @@
 extends "res://tests/test_case.gd"
-## Rừng và nông trại: vách đá kín, tải ô khi đi tới, chòi canh leo được, zombie có mặt. Cách chạy: xem README.md.
-## Đường đi tới mọi chỗ lục đồ do city_test kiểm tra.
+## Tám vùng ngoài thành phố: vách đá kín, tải ô khi đi tới, zombie có mặt, chòi canh leo được. Cách chạy: xem README.md.
+## Đường đi tới mọi chỗ lục đồ do region_test kiểm tra.
 
 const Builder := preload("res://tools/build_city.gd")
 const HOME := Vector2i(-1, 0)
 const TRAIL := Vector3(16, 0.05, -150)
-const FARM_ROAD := Vector3(170, 0.05, 17)
+const VISITS: Dictionary[String, Vector3] = {
+	"nông trại": Vector3(170, 0.05, 17), "đầm lầy": Vector3(153, 0.05, -153), "mỏ đá": Vector3(-153, 0.05, -187),
+	"sân bay": Vector3(-153, 0.05, 17), "khu quân sự": Vector3(-153, 0.05, 187), "khu công nghiệp": Vector3(17, 0.05, 187),
+	"ngoại ô": Vector3(187, 0.05, 187),
+}
 const TOWER := Vector3(34, 0, -136)
 
 var _chunks: ChunkStreamer
@@ -22,13 +26,13 @@ func _run() -> void:
 	_test_cliffs()
 	await _test_visit("rừng", TRAIL)
 	await _test_watchtower()
-	await _test_visit("nông trại", FARM_ROAD)
-	_test_farm()
+	for what in VISITS:
+		await _test_visit(what, VISITS[what])
 
 
 func _test_layout() -> void:
-	_check("thế giới có đủ 75 ô", _chunks.cells.size() == 75)
-	for area: Rect2i in [Builder.FOREST_CELLS, Builder.FARM_CELLS]:
+	_check("thế giới có đủ 225 ô", _chunks.cells.size() == 225)
+	for area: Rect2i in Builder.AREAS.slice(1):
 		var center := area.get_center()
 		_check("vùng %s có trong thế giới, chưa tải lúc bắt đầu, có hình nhìn từ xa" % center, _chunks.cells.has(center)
 				and not _chunks.is_loaded(center) and _chunks.has_node("Far_%d_%d" % [center.x, center.y]))
@@ -46,8 +50,8 @@ func _test_cliffs() -> void:
 			var out := Vector3(step.x, 0, step.y)
 			for along: float in [-16.5, -8.0, 0.0, 8.0, 16.5]:
 				edges += 1
-				var from := Vector3(cell.x, 0, cell.y) * 34.0 + out * 20.0 + out.cross(Vector3.UP) * along + Vector3.UP * 2.0
-				var query := PhysicsRayQueryParameters3D.create(from, from + out * 12.0, 1)
+				var from := Vector3(cell.x, 0, cell.y) * 34.0 + out * 14.0 + out.cross(Vector3.UP) * along + Vector3.UP * 2.0
+				var query := PhysicsRayQueryParameters3D.create(from, from + out * 6.0, 1)
 				query.hit_from_inside = true
 				if space.intersect_ray(query).is_empty():
 					gaps.append("%s" % from)
@@ -91,15 +95,6 @@ func _test_watchtower() -> void:
 		return child.scene_file_path.ends_with("gun_rack.tscn"))
 	_check("giá súng nằm trên đỉnh chòi", racks.size() == 1 and absf(racks[0].global_position.y - 6.4) < 0.1)
 	_room.get_node("ZombieSpawner").process_mode = Node.PROCESS_MODE_INHERIT
-
-
-func _test_farm() -> void:
-	var names: PackedStringArray = []
-	for chunk in _chunks.get_children():
-		for child in chunk.get_children():
-			names.append(child.scene_file_path.get_file().get_basename())
-	for id: String in ["farmhouse", "barn", "tractor"]:
-		_check("nông trại có " + id, names.has(id))
 
 
 # Máy chủ đường đi nối ô mới ở luồng phụ theo giờ thật, nên mỗi khung hình phải nhường một chút.

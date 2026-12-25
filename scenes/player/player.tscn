@@ -13,6 +13,7 @@
 [ext_resource type="ArrayMesh" path="res://assets/characters/shin_mesh.tres" id="11"]
 [ext_resource type="Script" path="res://scripts/player/grapple.gd" id="12"]
 [ext_resource type="Script" path="res://scripts/player/climber.gd" id="13"]
+[ext_resource type="Script" path="res://scripts/player/flashlight.gd" id="14"]
 
 [sub_resource type="CapsuleShape3D" id="body"]
 radius = 0.35
@@ -39,6 +40,15 @@ target_position = Vector3(0, 0, -2.2)
 collision_mask = 5
 
 [node name="Weapon" parent="Camera" instance=ExtResource("6")]
+
+[node name="Flashlight" type="SpotLight3D" parent="Camera"]
+position = Vector3(0.15, -0.1, -0.7)
+light_color = Color(1, 0.94, 0.8, 1)
+light_energy = 9.0
+spot_range = 28.0
+spot_attenuation = 0.8
+spot_angle = 30.0
+script = ExtResource("14")
 
 [node name="BraceArm" type="Node3D" parent="Camera"]
 visible = false

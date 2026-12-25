@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AttachmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attachment_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/quick_mag_mesh.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"quick_mag"
+display_name = "Băng đạn thay nhanh"
+description = "Phụ kiện băng đạn: nạp nhanh hơn 30%. Bấm trong túi để gắn."
+max_stack = 3
+mesh = ExtResource("2")
+slot = 3
+reload_scale = 0.7

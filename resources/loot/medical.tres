@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://resources/items/mask.tres" id="mask"]
 [ext_resource type="Resource" path="res://resources/items/gloves.tres" id="gloves"]
 [ext_resource type="Resource" path="res://resources/items/water_bottle.tres" id="water_bottle"]
+[ext_resource type="Resource" path="res://resources/items/medic_bag.tres" id="medic_bag"]
 
 [sub_resource type="Resource" id="r_bandage"]
 script = ExtResource("e")
@@ -43,9 +44,16 @@ weight = 2
 min_count = 1
 max_count = 1
 
+[sub_resource type="Resource" id="r_medic_bag"]
+script = ExtResource("e")
+item = ExtResource("medic_bag")
+weight = 1.6
+min_count = 1
+max_count = 1
+
 [resource]
 script = ExtResource("t")
-entries = Array[ExtResource("e")]([SubResource("r_bandage"), SubResource("r_medkit"), SubResource("r_mask"), SubResource("r_gloves"), SubResource("r_water_bottle")])
+entries = Array[ExtResource("e")]([SubResource("r_bandage"), SubResource("r_medkit"), SubResource("r_mask"), SubResource("r_gloves"), SubResource("r_water_bottle"), SubResource("r_medic_bag")])
 min_rolls = 1
-max_rolls = 3
+max_rolls = 4
 empty_chance = 0.1

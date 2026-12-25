@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AttachmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attachment_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/vertical_grip_mesh.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"vertical_grip"
+display_name = "Tay cầm đứng"
+description = "Phụ kiện tay cầm: giật ít hơn 20%, bắn hông gọn hơn 15%. Bấm trong túi để gắn."
+max_stack = 3
+mesh = ExtResource("2")
+slot = 2
+recoil_scale = 0.8
+spread_scale = 0.85

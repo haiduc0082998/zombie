@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="GearData" format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/gear_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/assault_rig_mesh.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"assault_rig"
+display_name = "Áo đột kích"
+description = "Giảm 8% sát thương, thêm 14 ô đồ, đi chậm hơn 3%."
+max_stack = 1
+mesh = ExtResource("2")
+kind = 6
+extra_slots = 14
+protection = 0.08
+speed_bonus = -0.03

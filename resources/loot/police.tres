@@ -15,6 +15,18 @@
 [ext_resource type="Resource" path="res://resources/items/bandage.tres" id="bandage"]
 [ext_resource type="Resource" path="res://resources/items/revolver.tres" id="revolver"]
 [ext_resource type="Resource" path="res://resources/items/machine_pistol.tres" id="machine_pistol"]
+[ext_resource type="Resource" path="res://resources/items/riot_helmet.tres" id="riot_helmet"]
+[ext_resource type="Resource" path="res://resources/items/stab_vest.tres" id="stab_vest"]
+[ext_resource type="Resource" path="res://resources/items/chest_rig.tres" id="chest_rig"]
+[ext_resource type="Resource" path="res://resources/items/tactical_gloves.tres" id="tactical_gloves"]
+[ext_resource type="Resource" path="res://resources/items/combat_pants.tres" id="combat_pants"]
+[ext_resource type="Resource" path="res://resources/items/heavy_pistol.tres" id="heavy_pistol"]
+[ext_resource type="Resource" path="res://resources/items/p90.tres" id="p90"]
+[ext_resource type="Resource" path="res://resources/items/ammo_57.tres" id="ammo_57"]
+[ext_resource type="Resource" path="res://resources/items/red_dot.tres" id="red_dot"]
+[ext_resource type="Resource" path="res://resources/items/laser_sight.tres" id="laser_sight"]
+[ext_resource type="Resource" path="res://resources/items/quick_mag.tres" id="quick_mag"]
+[ext_resource type="Resource" path="res://resources/items/extended_mag.tres" id="extended_mag"]
 
 [sub_resource type="Resource" id="r_ammo_9mm"]
 script = ExtResource("e")
@@ -107,9 +119,93 @@ weight = 1
 min_count = 1
 max_count = 1
 
+[sub_resource type="Resource" id="r_riot_helmet"]
+script = ExtResource("e")
+item = ExtResource("riot_helmet")
+weight = 1
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_stab_vest"]
+script = ExtResource("e")
+item = ExtResource("stab_vest")
+weight = 1.2
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_chest_rig"]
+script = ExtResource("e")
+item = ExtResource("chest_rig")
+weight = 1
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_tactical_gloves"]
+script = ExtResource("e")
+item = ExtResource("tactical_gloves")
+weight = 0.9
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_combat_pants"]
+script = ExtResource("e")
+item = ExtResource("combat_pants")
+weight = 0.6
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_heavy_pistol"]
+script = ExtResource("e")
+item = ExtResource("heavy_pistol")
+weight = 0.8
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_p90"]
+script = ExtResource("e")
+item = ExtResource("p90")
+weight = 0.8
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_ammo_57"]
+script = ExtResource("e")
+item = ExtResource("ammo_57")
+weight = 1.5
+min_count = 20
+max_count = 50
+
+[sub_resource type="Resource" id="r_red_dot"]
+script = ExtResource("e")
+item = ExtResource("red_dot")
+weight = 1.2
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_laser_sight"]
+script = ExtResource("e")
+item = ExtResource("laser_sight")
+weight = 0.8
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_quick_mag"]
+script = ExtResource("e")
+item = ExtResource("quick_mag")
+weight = 0.8
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_extended_mag"]
+script = ExtResource("e")
+item = ExtResource("extended_mag")
+weight = 0.6
+min_count = 1
+max_count = 1
+
 [resource]
 script = ExtResource("t")
-entries = Array[ExtResource("e")]([SubResource("r_ammo_9mm"), SubResource("r_ammo_12g"), SubResource("r_pistol"), SubResource("r_shotgun"), SubResource("r_smg"), SubResource("r_helmet"), SubResource("r_armor"), SubResource("r_tactical_rig"), SubResource("r_belt"), SubResource("r_boots"), SubResource("r_bandage"), SubResource("r_revolver"), SubResource("r_machine_pistol")])
+entries = Array[ExtResource("e")]([SubResource("r_ammo_9mm"), SubResource("r_ammo_12g"), SubResource("r_pistol"), SubResource("r_shotgun"), SubResource("r_smg"), SubResource("r_helmet"), SubResource("r_armor"), SubResource("r_tactical_rig"), SubResource("r_belt"), SubResource("r_boots"), SubResource("r_bandage"), SubResource("r_revolver"), SubResource("r_machine_pistol"), SubResource("r_riot_helmet"), SubResource("r_stab_vest"), SubResource("r_chest_rig"), SubResource("r_tactical_gloves"), SubResource("r_combat_pants"), SubResource("r_heavy_pistol"), SubResource("r_p90"), SubResource("r_ammo_57"), SubResource("r_red_dot"), SubResource("r_laser_sight"), SubResource("r_quick_mag"), SubResource("r_extended_mag")])
 min_rolls = 1
-max_rolls = 3
+max_rolls = 4
 empty_chance = 0.1

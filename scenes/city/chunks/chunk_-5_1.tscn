@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/city/terminal.tscn" id="1_ft4o4"]
+[ext_resource type="ArrayMesh" path="res://assets/city/props_-3_3.res" id="2_s5l8a"]
+[ext_resource type="ArrayMesh" path="res://assets/city/grass_-5_1.res" id="3_pdnym"]
+[ext_resource type="NavigationMesh" path="res://assets/city/nav_-5_1.res" id="4_x8uus"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qlbbq"]
+size = Vector3(0.44, 2.408931, 0.44)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_btq8u"]
+size = Vector3(0.44, 2.419931, 0.44)
+
+[node name="Chunk_-5_1" type="Node3D" unique_id=2020334045]
+
+[node name="Terminal" parent="." unique_id=1226114151 instance=ExtResource("1_ft4o4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -170, 0, 34)
+
+[node name="Props143" type="Node3D" parent="." unique_id=1884190302]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -170, 0, 34)
+
+[node name="Mesh" type="MeshInstance3D" parent="Props143" unique_id=1703638242]
+mesh = ExtResource("2_s5l8a")
+
+[node name="Body" type="StaticBody3D" parent="Props143" unique_id=2030047435 groups=["nav_source"]]
+
+[node name="Shape" type="CollisionShape3D" parent="Props143/Body" unique_id=1091024629]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.601735, 1.2044655, -9.535652)
+shape = SubResource("BoxShape3D_qlbbq")
+
+[node name="Shape2" type="CollisionShape3D" parent="Props143/Body" unique_id=998313438]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.009182, 1.2099655, 13.720669)
+shape = SubResource("BoxShape3D_btq8u")
+
+[node name="Grass" type="MeshInstance3D" parent="." unique_id=1187747506]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -170, 0, 34)
+cast_shadow = 0
+visibility_range_end = 62.0
+mesh = ExtResource("3_pdnym")
+
+[node name="Navigation" type="NavigationRegion3D" parent="." unique_id=1248784854]
+navigation_mesh = ExtResource("4_x8uus")

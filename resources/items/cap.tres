@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="GearData" format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/gear_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/cap_mesh.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"cap"
+display_name = "Mũ lưỡi trai"
+description = "Giảm 3% sát thương, đi nhanh hơn 2%."
+max_stack = 1
+mesh = ExtResource("2")
+kind = 4
+protection = 0.03
+speed_bonus = 0.02

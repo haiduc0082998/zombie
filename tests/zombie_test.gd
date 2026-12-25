@@ -11,6 +11,22 @@ func _run() -> void:
 	await _test_obstacles()
 	await _test_door()
 	await _test_shooting()
+	await _test_far_away()
+
+
+# Con ở xa chạy thưa nhịp để nhẹ máy, nhưng tốc độ đi không được đổi.
+func _test_far_away() -> void:
+	_player.set_physics_process(false)
+	_player.position = Vector3(5, 0, 60)
+	var zombie := await _spawn(Vector3(5, 0, -6), 0.0)
+	await _frames(20)
+	zombie._go_to(Vector3(5, 0, -11))
+	await _frames(30)
+	var from := zombie.position
+	await _frames(120)
+	var walked := zombie.position.distance_to(from)
+	_check("zombie ở xa vẫn đi đúng tốc độ (%.2f m trong 2 giây)" % walked, zombie._is_far and absf(walked - zombie.wander_speed * 2.0) < 0.2)
+	zombie.free()
 
 
 func _test_sight() -> void:

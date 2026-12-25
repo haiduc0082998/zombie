@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="GearData" format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/gear_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/ammo_belt_mesh.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"ammo_belt"
+display_name = "Đai đạn"
+description = "Thêm 4 ô đồ, nạp đạn nhanh hơn 15%."
+max_stack = 1
+mesh = ExtResource("2")
+kind = 12
+extra_slots = 4
+reload_bonus = 0.15

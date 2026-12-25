@@ -8,33 +8,33 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_dt65l"]
 size = Vector3(0.1, 2, 0.1)
 
-[node name="Chunk_5_2" type="Node3D" unique_id=643792112]
+[node name="Chunk_5_2" type="Node3D" unique_id=1811995]
 
-[node name="Props73" type="Node3D" parent="." unique_id=1514856408]
+[node name="Props73" type="Node3D" parent="." unique_id=486024386]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 170, 0, 68)
 
-[node name="Mesh" type="MeshInstance3D" parent="Props73" unique_id=1884390489]
+[node name="Mesh" type="MeshInstance3D" parent="Props73" unique_id=915240254]
 mesh = ExtResource("1_kbomy")
 
-[node name="Body" type="StaticBody3D" parent="Props73" unique_id=104932326 groups=["nav_source"]]
+[node name="Body" type="StaticBody3D" parent="Props73" unique_id=1062691287 groups=["nav_source"]]
 
-[node name="Shape" type="CollisionShape3D" parent="Props73/Body" unique_id=1500890763]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.30611372, 1, -2.2315795)
+[node name="Shape" type="CollisionShape3D" parent="Props73/Body" unique_id=1070732058]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.768836, 1, 0.54302835)
 shape = SubResource("BoxShape3D_dt65l")
 
-[node name="Decor" type="Node3D" parent="." unique_id=654561652]
+[node name="Decor" type="Node3D" parent="." unique_id=1976447928]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 170, 0, 68)
 
-[node name="Mesh" type="MeshInstance3D" parent="Decor" unique_id=241739471]
+[node name="Mesh" type="MeshInstance3D" parent="Decor" unique_id=1229236415]
 mesh = ExtResource("2_fl8ys")
 
-[node name="Body" type="StaticBody3D" parent="Decor" unique_id=978334872 groups=["nav_source"]]
+[node name="Body" type="StaticBody3D" parent="Decor" unique_id=2051648722 groups=["nav_source"]]
 
-[node name="Grass" type="MeshInstance3D" parent="." unique_id=200785646]
+[node name="Grass" type="MeshInstance3D" parent="." unique_id=1595862752]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 170, 0, 68)
 cast_shadow = 0
 visibility_range_end = 62.0
 mesh = ExtResource("3_x11p0")
 
-[node name="Navigation" type="NavigationRegion3D" parent="." unique_id=2007578829]
+[node name="Navigation" type="NavigationRegion3D" parent="." unique_id=341620741]
 navigation_mesh = ExtResource("4_xf62w")

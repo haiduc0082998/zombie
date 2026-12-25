@@ -7,6 +7,10 @@
 [ext_resource type="Resource" path="res://resources/items/water_bottle.tres" id="water_bottle"]
 [ext_resource type="Resource" path="res://resources/items/crackers.tres" id="crackers"]
 [ext_resource type="Resource" path="res://resources/items/ammo_9mm.tres" id="ammo_9mm"]
+[ext_resource type="Resource" path="res://resources/items/cap.tres" id="cap"]
+[ext_resource type="Resource" path="res://resources/items/motorcycle_helmet.tres" id="motorcycle_helmet"]
+[ext_resource type="Resource" path="res://resources/items/leather_jacket.tres" id="leather_jacket"]
+[ext_resource type="Resource" path="res://resources/items/crowbar.tres" id="crowbar"]
 
 [sub_resource type="Resource" id="r_scrap"]
 script = ExtResource("e")
@@ -43,9 +47,37 @@ weight = 1
 min_count = 3
 max_count = 8
 
+[sub_resource type="Resource" id="r_cap"]
+script = ExtResource("e")
+item = ExtResource("cap")
+weight = 0.4
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_motorcycle_helmet"]
+script = ExtResource("e")
+item = ExtResource("motorcycle_helmet")
+weight = 0.5
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_leather_jacket"]
+script = ExtResource("e")
+item = ExtResource("leather_jacket")
+weight = 0.3
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_crowbar"]
+script = ExtResource("e")
+item = ExtResource("crowbar")
+weight = 0.4
+min_count = 1
+max_count = 1
+
 [resource]
 script = ExtResource("t")
-entries = Array[ExtResource("e")]([SubResource("r_scrap"), SubResource("r_gas_can"), SubResource("r_water_bottle"), SubResource("r_crackers"), SubResource("r_ammo_9mm")])
+entries = Array[ExtResource("e")]([SubResource("r_scrap"), SubResource("r_gas_can"), SubResource("r_water_bottle"), SubResource("r_crackers"), SubResource("r_ammo_9mm"), SubResource("r_cap"), SubResource("r_motorcycle_helmet"), SubResource("r_leather_jacket"), SubResource("r_crowbar")])
 min_rolls = 1
-max_rolls = 2
+max_rolls = 3
 empty_chance = 0.3

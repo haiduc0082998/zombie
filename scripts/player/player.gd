@@ -14,10 +14,10 @@ const WEAPON_ACTIONS: Array[StringName] = [&"weapon_1", &"weapon_2", &"weapon_3"
 ## Zombie nghe thấy tiếng chạy trong bán kính này.
 const SPRINT_NOISE_RADIUS := 7.0
 const SPRINT_NOISE_INTERVAL := 0.5
-## Phải lao nhanh chừng này mới tính là tông cửa.
 ## Tiếp đất nhanh hơn mức này (rơi khoảng 5,5 m) thì đau.
 const SAFE_FALL_SPEED := 10.5
 const FALL_DAMAGE_PER_SPEED := 9.0
+## Phải lao nhanh chừng này mới tính là tông cửa.
 const RAM_MIN_SPEED := 2.6
 const RAM_KNOCKBACK := 3.5
 const RAM_STAGGER_SECONDS := 0.35
@@ -48,6 +48,7 @@ var _stagger_left := 0.0
 ## Cánh cửa đang đạp dở; null nếu không đạp.
 var _kick_door: Node3D
 var _kick_left := 0.0
+var _on_menu_closed := Callable()
 
 @onready var stats: SurvivalStats = $Stats
 @onready var inventory: Inventory = $Inventory
@@ -56,6 +57,7 @@ var _kick_left := 0.0
 @onready var builder: Builder = $Builder
 @onready var _camera: Camera3D = $Camera
 @onready var climber: Climber = $Climber
+@onready var flashlight: Flashlight = $Camera/Flashlight
 @onready var grapple: Grapple = $Grapple
 @onready var _view: ViewMotion = $ViewMotion
 @onready var _ray: RayCast3D = $Camera/InteractionRay
@@ -75,6 +77,8 @@ func _ready() -> void:
 	_hud.inventory_panel.drop_requested.connect(drop_slot)
 	_hud.inventory_panel.unequip_requested.connect(unequip)
 	_hud.inventory_panel.drop_equipped_requested.connect(drop_equipped)
+	_hud.inventory_panel.detach_requested.connect(detach)
+	_hud.keypad.solved.connect(_close_menus)
 	stats.died.connect(_on_died)
 	grapple.changed.connect(_on_grapple_changed)
 	for item in starting_gear:
@@ -120,8 +124,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not _has_control():
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		rotate_y(-event.screen_relative.x * mouse_sensitivity)
-		var pitch: float = _camera.rotation.x - event.screen_relative.y * mouse_sensitivity
+		# Phóng to bao nhiêu thì chuột chậm lại bấy nhiêu.
+		var sensitivity := mouse_sensitivity * _camera.fov / _base_fov
+		rotate_y(-event.screen_relative.x * sensitivity)
+		var pitch: float = _camera.rotation.x - event.screen_relative.y * sensitivity
 		_camera.rotation.x = clampf(pitch, deg_to_rad(-89.0), deg_to_rad(89.0))
 	elif event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -129,6 +135,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event is InputEventKey and event.pressed and event.physical_keycode == KEY_E and is_instance_valid(_focused):
 		_focused.interact(self)
+	elif event.is_action_pressed("flashlight"):
+		flashlight.toggle()
 	elif builder.current:
 		_handle_build_input(event)
 	elif event.is_action_pressed("demolish") and is_instance_valid(_focused_piece):
@@ -146,7 +154,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	weapon.is_aiming = (weapon.equipped != null and not weapon.is_reloading and _has_control()
 			and Input.is_action_pressed("aim"))
-	var fov := weapon.equipped.aim_fov if weapon.is_aiming else _base_fov
+	var fov := weapon.equipped.zoom_fov() if weapon.is_aiming else _base_fov
 	_camera.fov = lerpf(_camera.fov, fov, 1.0 - exp(-14.0 * delta))
 
 
@@ -166,6 +174,8 @@ func use_slot(slot: int) -> void:
 		return
 	if item.kind != ItemData.Kind.NORMAL:
 		_equip_from_bag(slot)
+	elif item is AttachmentData:
+		_attach_from_bag(slot)
 	elif not stats.is_consumable(item):
 		notified.emit("Thứ này không dùng trực tiếp được")
 	elif stats.consume(item):
@@ -174,8 +184,17 @@ func use_slot(slot: int) -> void:
 		notified.emit("Bạn chưa cần dùng thứ này")
 
 
-func open_storage(storage: Inventory, storage_name := "Kho") -> void:
+## `on_close` được gọi một lần khi người chơi đóng bảng đồ.
+func open_storage(storage: Inventory, storage_name := "Kho", on_close := Callable()) -> void:
 	_set_inventory_open(true, storage, storage_name)
+	_on_menu_closed = on_close
+
+
+## Mở bàn phím số. `check` nhận mã vừa nhập, trả về true nếu đúng.
+func open_keypad(title: String, check: Callable) -> void:
+	_close_menus()
+	_hud.keypad.open(title, check)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 ## Đặt một món trong ô xuống sàn trước mặt.
@@ -213,6 +232,48 @@ func _equip_from_bag(bag_slot: int) -> void:
 		return
 	if old and inventory.add(old) > 0:
 		_drop(old, 1)
+
+
+# Gắn vào khẩu đang cầm nếu được, không thì khẩu đầu tiên hợp với phụ kiện.
+func _attach_from_bag(bag_slot: int) -> void:
+	var item := inventory.item_at(bag_slot) as AttachmentData
+	for gun in equipment.guns(weapon.equipped):
+		if not gun.can_attach(item):
+			continue
+		if gun.attachments.get(item.slot) == item:
+			notified.emit("%s đã gắn món này rồi" % gun.display_name)
+			return
+		inventory.remove_at(bag_slot)
+		var old := gun.attach(item)
+		if old and inventory.add(old) > 0:
+			_drop(old, 1)
+		_refresh_gun(gun)
+		notified.emit("Đã gắn %s vào %s" % [item.display_name, gun.display_name])
+		return
+	notified.emit("Không có súng nào gắn được %s" % item.display_name)
+
+
+## Tháo phụ kiện khỏi súng, cất vào túi.
+func detach(gun: WeaponData, slot: AttachmentData.Slot) -> void:
+	var item: AttachmentData = gun.attachments.get(slot)
+	if item == null:
+		return
+	if inventory.add(item) > 0:
+		notified.emit("Không còn chỗ trống")
+		return
+	gun.detach(slot)
+	_refresh_gun(gun)
+
+
+func _refresh_gun(gun: WeaponData) -> void:
+	var excess := gun.unload_excess()
+	if excess > 0:
+		var left := inventory.add(gun.ammo, excess)
+		if left > 0:
+			_drop(gun.ammo, left)
+	if gun == weapon.equipped:
+		weapon.refresh_model()
+	equipment.changed.emit()
 
 
 ## Tháo trang bị, cất vào kho đang mở hoặc vào túi.
@@ -263,6 +324,11 @@ func _find_drop_point() -> Vector3:
 	return ground.position if ground else global_position
 
 
+## Không bị cắn, chưa chết và chưa mở bảng nào.
+func can_open_menu() -> bool:
+	return _has_control()
+
+
 func _has_control() -> bool:
 	return not stats.is_dead and not _hud.is_menu_open() and not grapple.is_active()
 
@@ -283,6 +349,10 @@ func open_community() -> void:
 func _close_menus() -> void:
 	builder.cancel()
 	_hud.close_menus()
+	var on_close := _on_menu_closed
+	_on_menu_closed = Callable()
+	if on_close.is_valid():
+		on_close.call()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
@@ -319,13 +389,13 @@ func _draw_weapon(slot: Equipment.Slot) -> void:
 
 func _fire_automatic() -> void:
 	var gun := weapon.equipped
-	if (gun and gun.automatic and gun.rounds_loaded > 0 and _has_control()
+	if (gun and gun.automatic and (gun.infinite_ammo or gun.rounds_loaded > 0) and _has_control()
 			and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_action_pressed("fire")):
 		weapon.try_fire()
 
 
 func _on_weapon_fired(recoil_degrees: float) -> void:
-	_make_noise(weapon.equipped.noise_radius)
+	_make_noise(weapon.equipped.noise())
 	_camera.rotation.x = minf(_camera.rotation.x + deg_to_rad(recoil_degrees), deg_to_rad(89.0))
 	rotate_y(deg_to_rad(randf_range(-0.3, 0.3) * recoil_degrees))
 

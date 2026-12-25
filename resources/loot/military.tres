@@ -15,6 +15,29 @@
 [ext_resource type="Resource" path="res://resources/items/sniper_rifle.tres" id="sniper_rifle"]
 [ext_resource type="Resource" path="res://resources/items/machine_gun.tres" id="machine_gun"]
 [ext_resource type="Resource" path="res://resources/items/auto_shotgun.tres" id="auto_shotgun"]
+[ext_resource type="Resource" path="res://resources/items/riot_helmet.tres" id="riot_helmet"]
+[ext_resource type="Resource" path="res://resources/items/heavy_armor.tres" id="heavy_armor"]
+[ext_resource type="Resource" path="res://resources/items/assault_rig.tres" id="assault_rig"]
+[ext_resource type="Resource" path="res://resources/items/military_pack.tres" id="military_pack"]
+[ext_resource type="Resource" path="res://resources/items/tactical_gloves.tres" id="tactical_gloves"]
+[ext_resource type="Resource" path="res://resources/items/combat_pants.tres" id="combat_pants"]
+[ext_resource type="Resource" path="res://resources/items/ammo_belt.tres" id="ammo_belt"]
+[ext_resource type="Resource" path="res://resources/items/camo_jacket.tres" id="camo_jacket"]
+[ext_resource type="Resource" path="res://resources/items/medic_bag.tres" id="medic_bag"]
+[ext_resource type="Resource" path="res://resources/items/heavy_pistol.tres" id="heavy_pistol"]
+[ext_resource type="Resource" path="res://resources/items/battle_rifle.tres" id="battle_rifle"]
+[ext_resource type="Resource" path="res://resources/items/m4a1.tres" id="m4a1"]
+[ext_resource type="Resource" path="res://resources/items/awm.tres" id="awm"]
+[ext_resource type="Resource" path="res://resources/items/m82.tres" id="m82"]
+[ext_resource type="Resource" path="res://resources/items/ammo_556.tres" id="ammo_556"]
+[ext_resource type="Resource" path="res://resources/items/ammo_338.tres" id="ammo_338"]
+[ext_resource type="Resource" path="res://resources/items/ammo_50bmg.tres" id="ammo_50bmg"]
+[ext_resource type="Resource" path="res://resources/items/scope_4x.tres" id="scope_4x"]
+[ext_resource type="Resource" path="res://resources/items/scope_8x.tres" id="scope_8x"]
+[ext_resource type="Resource" path="res://resources/items/suppressor.tres" id="suppressor"]
+[ext_resource type="Resource" path="res://resources/items/compensator.tres" id="compensator"]
+[ext_resource type="Resource" path="res://resources/items/vertical_grip.tres" id="vertical_grip"]
+[ext_resource type="Resource" path="res://resources/items/extended_mag.tres" id="extended_mag"]
 
 [sub_resource type="Resource" id="r_ammo_762"]
 script = ExtResource("e")
@@ -107,9 +130,170 @@ weight = 1
 min_count = 1
 max_count = 1
 
+[sub_resource type="Resource" id="r_riot_helmet"]
+script = ExtResource("e")
+item = ExtResource("riot_helmet")
+weight = 0.6
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_heavy_armor"]
+script = ExtResource("e")
+item = ExtResource("heavy_armor")
+weight = 0.9
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_assault_rig"]
+script = ExtResource("e")
+item = ExtResource("assault_rig")
+weight = 0.9
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_military_pack"]
+script = ExtResource("e")
+item = ExtResource("military_pack")
+weight = 0.8
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_tactical_gloves"]
+script = ExtResource("e")
+item = ExtResource("tactical_gloves")
+weight = 0.8
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_combat_pants"]
+script = ExtResource("e")
+item = ExtResource("combat_pants")
+weight = 1
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_ammo_belt"]
+script = ExtResource("e")
+item = ExtResource("ammo_belt")
+weight = 0.6
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_camo_jacket"]
+script = ExtResource("e")
+item = ExtResource("camo_jacket")
+weight = 1
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_medic_bag"]
+script = ExtResource("e")
+item = ExtResource("medic_bag")
+weight = 0.3
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_heavy_pistol"]
+script = ExtResource("e")
+item = ExtResource("heavy_pistol")
+weight = 0.8
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_battle_rifle"]
+script = ExtResource("e")
+item = ExtResource("battle_rifle")
+weight = 1.2
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_m4a1"]
+script = ExtResource("e")
+item = ExtResource("m4a1")
+weight = 1.6
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_awm"]
+script = ExtResource("e")
+item = ExtResource("awm")
+weight = 0.7
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_m82"]
+script = ExtResource("e")
+item = ExtResource("m82")
+weight = 0.5
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_ammo_556"]
+script = ExtResource("e")
+item = ExtResource("ammo_556")
+weight = 4
+min_count = 20
+max_count = 60
+
+[sub_resource type="Resource" id="r_ammo_338"]
+script = ExtResource("e")
+item = ExtResource("ammo_338")
+weight = 1.6
+min_count = 5
+max_count = 15
+
+[sub_resource type="Resource" id="r_ammo_50bmg"]
+script = ExtResource("e")
+item = ExtResource("ammo_50bmg")
+weight = 1.2
+min_count = 3
+max_count = 10
+
+[sub_resource type="Resource" id="r_scope_4x"]
+script = ExtResource("e")
+item = ExtResource("scope_4x")
+weight = 1
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_scope_8x"]
+script = ExtResource("e")
+item = ExtResource("scope_8x")
+weight = 0.8
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_suppressor"]
+script = ExtResource("e")
+item = ExtResource("suppressor")
+weight = 0.9
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_compensator"]
+script = ExtResource("e")
+item = ExtResource("compensator")
+weight = 0.8
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_vertical_grip"]
+script = ExtResource("e")
+item = ExtResource("vertical_grip")
+weight = 0.8
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_extended_mag"]
+script = ExtResource("e")
+item = ExtResource("extended_mag")
+weight = 0.9
+min_count = 1
+max_count = 1
+
 [resource]
 script = ExtResource("t")
-entries = Array[ExtResource("e")]([SubResource("r_ammo_762"), SubResource("r_rifle"), SubResource("r_armor"), SubResource("r_helmet"), SubResource("r_tactical_rig"), SubResource("r_medkit"), SubResource("r_smg"), SubResource("r_ammo_9mm"), SubResource("r_shotgun"), SubResource("r_carbine"), SubResource("r_sniper_rifle"), SubResource("r_machine_gun"), SubResource("r_auto_shotgun")])
+entries = Array[ExtResource("e")]([SubResource("r_ammo_762"), SubResource("r_rifle"), SubResource("r_armor"), SubResource("r_helmet"), SubResource("r_tactical_rig"), SubResource("r_medkit"), SubResource("r_smg"), SubResource("r_ammo_9mm"), SubResource("r_shotgun"), SubResource("r_carbine"), SubResource("r_sniper_rifle"), SubResource("r_machine_gun"), SubResource("r_auto_shotgun"), SubResource("r_riot_helmet"), SubResource("r_heavy_armor"), SubResource("r_assault_rig"), SubResource("r_military_pack"), SubResource("r_tactical_gloves"), SubResource("r_combat_pants"), SubResource("r_ammo_belt"), SubResource("r_camo_jacket"), SubResource("r_medic_bag"), SubResource("r_heavy_pistol"), SubResource("r_battle_rifle"), SubResource("r_m4a1"), SubResource("r_awm"), SubResource("r_m82"), SubResource("r_ammo_556"), SubResource("r_ammo_338"), SubResource("r_ammo_50bmg"), SubResource("r_scope_4x"), SubResource("r_scope_8x"), SubResource("r_suppressor"), SubResource("r_compensator"), SubResource("r_vertical_grip"), SubResource("r_extended_mag")])
 min_rolls = 2
-max_rolls = 4
+max_rolls = 5
 empty_chance = 0

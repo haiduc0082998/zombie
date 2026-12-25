@@ -1,0 +1,266 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/city/site_office.tscn" id="1_6su0w"]
+[ext_resource type="PackedScene" path="res://scenes/city/containers/military_crate.tscn" id="2_gv3hi"]
+[ext_resource type="Resource" path="res://resources/loot/military.tres" id="3_k2qhm"]
+[ext_resource type="PackedScene" path="res://scenes/city/containers/box.tscn" id="4_jyeb1"]
+[ext_resource type="Resource" path="res://resources/loot/food.tres" id="5_5aw2p"]
+[ext_resource type="PackedScene" path="res://scenes/raiders/raider.tscn" id="6_oh7wf"]
+[ext_resource type="Resource" path="res://resources/items/ammo_762.tres" id="7_wd5rm"]
+[ext_resource type="Script" path="res://scripts/combat/attachment_data.gd" id="8_qup3u"]
+[ext_resource type="ArrayMesh" path="res://assets/items/rifle_mesh.tres" id="9_q7bjm"]
+[ext_resource type="Script" path="res://scripts/combat/weapon_data.gd" id="10_sn36l"]
+[ext_resource type="Resource" path="res://resources/items/ammo_12g.tres" id="11_fbrto"]
+[ext_resource type="ArrayMesh" path="res://assets/items/shotgun_mesh.tres" id="12_xj0g5"]
+[ext_resource type="Resource" path="res://resources/items/ammo_9mm.tres" id="13_1m0vg"]
+[ext_resource type="ArrayMesh" path="res://assets/items/smg_mesh.tres" id="14_es3t6"]
+[ext_resource type="ArrayMesh" path="res://assets/items/pistol_mesh.tres" id="15_fdefh"]
+[ext_resource type="ArrayMesh" path="res://assets/city/props_-2_-3.res" id="16_v3uyv"]
+[ext_resource type="ArrayMesh" path="res://assets/city/grass_-4_-5.res" id="17_8fq5b"]
+[ext_resource type="NavigationMesh" path="res://assets/city/nav_-4_-5.res" id="18_apdqv"]
+
+[sub_resource type="Resource" id="Resource_pnvnx"]
+script = ExtResource("10_sn36l")
+ammo = ExtResource("7_wd5rm")
+magazine_size = 30
+damage = 34.0
+max_range = 90.0
+fire_interval = 0.11
+reload_time = 2.2
+recoil_degrees = 1.1
+hip_spread_degrees = 3.0
+aim_fov = 45.0
+automatic = true
+grip_position = Vector3(0, -0.08, 0.09)
+support_position = Vector3(0, -0.03, -0.24)
+sight_height = 0.062
+muzzle_position = Vector3(0, 0.008, -0.6)
+noise_radius = 40.0
+accepts = 15
+optic_mount = Vector3(0, 0.036, 0.02)
+grip_mount = Vector3(0, -0.022, -0.25)
+magazine_mount = Vector3(0, -0.18, -0.115)
+id = &"rifle"
+display_name = "Súng trường"
+description = "Bắn liên thanh, băng 30 viên, dùng đạn 7.62."
+max_stack = 1
+mesh = ExtResource("9_q7bjm")
+rest_rotation_degrees = Vector3(0, 0, 90)
+kind = 1
+
+[sub_resource type="Resource" id="Resource_n1ols"]
+script = ExtResource("10_sn36l")
+ammo = ExtResource("11_fbrto")
+magazine_size = 6
+damage = 16.0
+max_range = 25.0
+fire_interval = 0.8
+reload_time = 2.6
+recoil_degrees = 5.0
+hip_spread_degrees = 4.0
+pellets = 8
+support_position = Vector3(0, -0.04, -0.26)
+sight_height = 0.037
+muzzle_position = Vector3(0, 0.014, -0.56)
+noise_radius = 45.0
+accepts = 1
+optic_mount = Vector3(0, 0.0275, 0)
+id = &"shotgun"
+display_name = "Súng săn"
+description = "Bắn chùm 8 viên, mạnh ở gần. Dùng đạn 12."
+max_stack = 1
+mesh = ExtResource("12_xj0g5")
+rest_rotation_degrees = Vector3(0, 0, 90)
+kind = 1
+
+[sub_resource type="Resource" id="Resource_wpjup"]
+script = ExtResource("10_sn36l")
+ammo = ExtResource("13_1m0vg")
+magazine_size = 25
+damage = 20.0
+max_range = 50.0
+fire_interval = 0.075
+reload_time = 1.8
+recoil_degrees = 0.8
+hip_spread_degrees = 3.0
+automatic = true
+support_position = Vector3(0, -0.06, -0.12)
+sight_height = 0.047
+muzzle_position = Vector3(0, 0, -0.29)
+accepts = 15
+optic_mount = Vector3(0, 0.0275, 0)
+grip_mount = Vector3(0, -0.0275, -0.15)
+magazine_mount = Vector3(0, -0.19, -0.1)
+id = &"smg"
+display_name = "Tiểu liên"
+description = "Bắn rất nhanh, băng 25 viên, dùng đạn 9mm."
+max_stack = 1
+mesh = ExtResource("14_es3t6")
+rest_rotation_degrees = Vector3(0, 0, 90)
+kind = 1
+
+[sub_resource type="Resource" id="Resource_5c0ft"]
+script = ExtResource("10_sn36l")
+ammo = ExtResource("13_1m0vg")
+support_position = Vector3(-0.02, -0.09, 0.02)
+accepts = 10
+magazine_mount = Vector3(0, -0.125, 0.042)
+id = &"pistol"
+display_name = "Súng lục"
+description = "Bán tự động, băng 12 viên, dùng đạn 9mm."
+max_stack = 1
+mesh = ExtResource("15_fdefh")
+rest_rotation_degrees = Vector3(0, 0, 90)
+kind = 2
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_83asl"]
+size = Vector3(4, 0.6, 0.9)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fifdm"]
+size = Vector3(3.68, 0.5, 0.65)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0imtx"]
+size = Vector3(4, 0.6, 0.9)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sx41o"]
+size = Vector3(3.68, 0.5, 0.65)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_371bx"]
+size = Vector3(0.44, 2.8508017, 0.44)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ludfn"]
+size = Vector3(0.4, 4, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_x1pfk"]
+size = Vector3(0.4, 4, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bnuvp"]
+size = Vector3(0.4, 4, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xa6xw"]
+size = Vector3(0.44, 3.7937827, 0.44)
+
+[node name="Chunk_-4_-5" type="Node3D" unique_id=642383827]
+
+[node name="SiteOffice" parent="." unique_id=198909229 instance=ExtResource("1_6su0w")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -141, 0, -176)
+
+[node name="SiteOffice2" parent="." unique_id=1706211945 instance=ExtResource("1_6su0w")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -130, 0, -176)
+
+[node name="MilitaryCrate11" parent="." unique_id=1456756894 instance=ExtResource("2_gv3hi")]
+transform = Transform3D(0.9961947, 0, 0.08715574, 0, 1, 0, -0.08715574, 0, 0.9961947, -135.4, 0, -178.5)
+table = ExtResource("3_k2qhm")
+
+[node name="Box27" parent="." unique_id=472784189 instance=ExtResource("4_jyeb1")]
+transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, -146.5, 0, -168)
+table = ExtResource("5_5aw2p")
+
+[node name="QuarryRaider" parent="." unique_id=1966851050 instance=ExtResource("6_oh7wf")]
+transform = Transform3D(-0.6201687, 0, -0.7844685, 0, 1, 0, 0.7844685, 0, -0.6201687, -140, 0.05, -167)
+weapon = SubResource("Resource_pnvnx")
+ammo_dropped = 24
+shirt_color = Color(0.32, 0.27, 0.2, 1)
+walk_speed = 1.3
+run_speed = 3.4
+patrol_radius = 3.0
+preferred_distance = 10.0
+accuracy = 0.6
+damage_scale = 0.4
+reaction_seconds = 0.8
+melee_damage = 20.0
+
+[node name="QuarryRaider2" parent="." unique_id=1515717220 instance=ExtResource("6_oh7wf")]
+transform = Transform3D(-0.947403, 0, 0.32004294, 0, 1, 0, -0.32004294, 0, -0.947403, -131, 0.05, -168)
+weapon = SubResource("Resource_n1ols")
+ammo_dropped = 8
+shirt_color = Color(0.32, 0.27, 0.2, 1)
+walk_speed = 1.3
+run_speed = 3.4
+patrol_radius = 3.0
+preferred_distance = 10.0
+accuracy = 0.6
+damage_scale = 0.4
+reaction_seconds = 0.8
+melee_damage = 20.0
+
+[node name="QuarryRaider3" parent="." unique_id=1839959409 instance=ExtResource("6_oh7wf")]
+transform = Transform3D(0.21912634, 0, 0.9756965, 0, 1, 0, -0.9756965, 0, 0.21912634, -136, 0.05, -161)
+weapon = SubResource("Resource_wpjup")
+ammo_dropped = 25
+shirt_color = Color(0.32, 0.27, 0.2, 1)
+walk_speed = 1.3
+run_speed = 3.4
+patrol_radius = 3.0
+preferred_distance = 10.0
+accuracy = 0.6
+damage_scale = 0.4
+reaction_seconds = 0.8
+melee_damage = 20.0
+
+[node name="QuarryRaider4" parent="." unique_id=62807136 instance=ExtResource("6_oh7wf")]
+transform = Transform3D(-0.027877044, 0, -0.9996114, 0, 1, 0, 0.9996114, 0, -0.027877044, -126, 0.05, -166)
+weapon = SubResource("Resource_5c0ft")
+ammo_dropped = 14
+shirt_color = Color(0.32, 0.27, 0.2, 1)
+walk_speed = 1.3
+run_speed = 3.4
+patrol_radius = 3.0
+preferred_distance = 10.0
+accuracy = 0.6
+damage_scale = 0.4
+reaction_seconds = 0.8
+melee_damage = 20.0
+
+[node name="Props89" type="Node3D" parent="." unique_id=1840834492]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -136, 0, -170)
+
+[node name="Mesh" type="MeshInstance3D" parent="Props89" unique_id=94873660]
+mesh = ExtResource("16_v3uyv")
+
+[node name="Body" type="StaticBody3D" parent="Props89" unique_id=908718944 groups=["nav_source"]]
+
+[node name="Shape" type="CollisionShape3D" parent="Props89/Body" unique_id=911982640]
+transform = Transform3D(0.9848077, 0, 0.1736482, 0, 1, 0, -0.1736482, 0, 0.9848077, -4, 0.3, 6)
+shape = SubResource("BoxShape3D_83asl")
+
+[node name="Shape2" type="CollisionShape3D" parent="Props89/Body" unique_id=1902303799]
+transform = Transform3D(0.9848077, 0, 0.1736482, 0, 1, 0, -0.1736482, 0, 0.9848077, -4, 0.85, 6)
+shape = SubResource("BoxShape3D_fifdm")
+
+[node name="Shape3" type="CollisionShape3D" parent="Props89/Body" unique_id=493419346]
+transform = Transform3D(0.9781476, 0, -0.2079117, 0, 1, 0, 0.2079117, 0, 0.9781476, 6, 0.3, 7)
+shape = SubResource("BoxShape3D_0imtx")
+
+[node name="Shape4" type="CollisionShape3D" parent="Props89/Body" unique_id=752035318]
+transform = Transform3D(0.9781476, 0, -0.2079117, 0, 1, 0, 0.2079117, 0, 0.9781476, 6, 0.85, 7)
+shape = SubResource("BoxShape3D_sx41o")
+
+[node name="Shape5" type="CollisionShape3D" parent="Props89/Body" unique_id=728242779]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3920352, 1.4254009, -13.703908)
+shape = SubResource("BoxShape3D_371bx")
+
+[node name="Shape6" type="CollisionShape3D" parent="Props89/Body" unique_id=1871008426]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.928185, 2, -13.997018)
+shape = SubResource("BoxShape3D_ludfn")
+
+[node name="Shape7" type="CollisionShape3D" parent="Props89/Body" unique_id=1523631674]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.021123, 2, 13.990415)
+shape = SubResource("BoxShape3D_x1pfk")
+
+[node name="Shape8" type="CollisionShape3D" parent="Props89/Body" unique_id=138723799]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.082365, 2, 6.2247596)
+shape = SubResource("BoxShape3D_bnuvp")
+
+[node name="Shape9" type="CollisionShape3D" parent="Props89/Body" unique_id=1401356093]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.827069, 1.8968914, -4.2106667)
+shape = SubResource("BoxShape3D_xa6xw")
+
+[node name="Grass" type="MeshInstance3D" parent="." unique_id=987266941]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -136, 0, -170)
+cast_shadow = 0
+visibility_range_end = 62.0
+mesh = ExtResource("17_8fq5b")
+
+[node name="Navigation" type="NavigationRegion3D" parent="." unique_id=427507667]
+navigation_mesh = ExtResource("18_apdqv")

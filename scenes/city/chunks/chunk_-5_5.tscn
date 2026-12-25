@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/city/lab.tscn" id="1_ydd6i"]
+[ext_resource type="PackedScene" path="res://scenes/zombies/soldier_zombie.tscn" id="2_0r6vd"]
+[ext_resource type="ArrayMesh" path="res://assets/city/props_-3_7.res" id="3_rejbi"]
+[ext_resource type="ArrayMesh" path="res://assets/city/grass_-5_5.res" id="4_mjdbg"]
+[ext_resource type="NavigationMesh" path="res://assets/city/nav_-5_5.res" id="5_k15lw"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5lcnu"]
+size = Vector3(0.44, 2.9280338, 0.44)
+
+[node name="Chunk_-5_5" type="Node3D" unique_id=6370327]
+
+[node name="Lab" parent="." unique_id=960756170 instance=ExtResource("1_ydd6i")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -170, 0, 168)
+
+[node name="SoldierZombie26" parent="." unique_id=91475613 instance=ExtResource("2_0r6vd")]
+transform = Transform3D(0.87569493, 0, -0.4828648, 0, 1, 0, 0.4828648, 0, 0.87569493, -172.35614, 0.05, 185.08157)
+
+[node name="SoldierZombie27" parent="." unique_id=1612641195 instance=ExtResource("2_0r6vd")]
+transform = Transform3D(-0.7189022, 0, 0.6951112, 0, 1, 0, -0.6951112, 0, -0.7189022, -171.40492, 0.05, 184.60857)
+
+[node name="Props163" type="Node3D" parent="." unique_id=796544992]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -170, 0, 170)
+
+[node name="Mesh" type="MeshInstance3D" parent="Props163" unique_id=916051756]
+mesh = ExtResource("3_rejbi")
+
+[node name="Body" type="StaticBody3D" parent="Props163" unique_id=1676657894 groups=["nav_source"]]
+
+[node name="Shape" type="CollisionShape3D" parent="Props163/Body" unique_id=198328510]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.367833, 1.4640169, -13.984864)
+shape = SubResource("BoxShape3D_5lcnu")
+
+[node name="Grass" type="MeshInstance3D" parent="." unique_id=1278418203]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -170, 0, 170)
+cast_shadow = 0
+visibility_range_end = 62.0
+mesh = ExtResource("4_mjdbg")
+
+[node name="Navigation" type="NavigationRegion3D" parent="." unique_id=221307522]
+navigation_mesh = ExtResource("5_k15lw")

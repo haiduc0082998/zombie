@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/weapon_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/sawed_off_mesh.tres" id="2"]
+[ext_resource type="Resource" path="res://resources/items/ammo_12g.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"sawed_off"
+display_name = "Súng săn cưa nòng"
+description = "Hai phát chùm 10 viên, giắt được bên hông. Chỉ mạnh khi áp sát. Dùng đạn 12."
+max_stack = 1
+mesh = ExtResource("2")
+kind = 2
+rest_rotation_degrees = Vector3(0, 0, 90)
+ammo = ExtResource("3")
+magazine_size = 2
+damage = 17.0
+pellets = 10
+max_range = 15.0
+fire_interval = 0.28
+reload_time = 1.9
+recoil_degrees = 6.5
+hip_spread_degrees = 6.5
+sight_height = 0.036
+muzzle_position = Vector3(0, 0.012, -0.32)
+noise_radius = 45.0
+support_position = Vector3(0, -0.03, -0.14)

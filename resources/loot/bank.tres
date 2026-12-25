@@ -9,6 +9,10 @@
 [ext_resource type="Resource" path="res://resources/items/backpack.tres" id="backpack"]
 [ext_resource type="Resource" path="res://resources/items/shotgun.tres" id="shotgun"]
 [ext_resource type="Resource" path="res://resources/items/ammo_12g.tres" id="ammo_12g"]
+[ext_resource type="Resource" path="res://resources/items/stab_vest.tres" id="stab_vest"]
+[ext_resource type="Resource" path="res://resources/items/heavy_armor.tres" id="heavy_armor"]
+[ext_resource type="Resource" path="res://resources/items/katana.tres" id="katana"]
+[ext_resource type="Resource" path="res://resources/items/heavy_pistol.tres" id="heavy_pistol"]
 
 [sub_resource type="Resource" id="r_pistol"]
 script = ExtResource("e")
@@ -59,9 +63,37 @@ weight = 3
 min_count = 4
 max_count = 10
 
+[sub_resource type="Resource" id="r_stab_vest"]
+script = ExtResource("e")
+item = ExtResource("stab_vest")
+weight = 0.8
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_heavy_armor"]
+script = ExtResource("e")
+item = ExtResource("heavy_armor")
+weight = 0.3
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_katana"]
+script = ExtResource("e")
+item = ExtResource("katana")
+weight = 0.8
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_heavy_pistol"]
+script = ExtResource("e")
+item = ExtResource("heavy_pistol")
+weight = 0.8
+min_count = 1
+max_count = 1
+
 [resource]
 script = ExtResource("t")
-entries = Array[ExtResource("e")]([SubResource("r_pistol"), SubResource("r_ammo_9mm"), SubResource("r_armor"), SubResource("r_medkit"), SubResource("r_backpack"), SubResource("r_shotgun"), SubResource("r_ammo_12g")])
+entries = Array[ExtResource("e")]([SubResource("r_pistol"), SubResource("r_ammo_9mm"), SubResource("r_armor"), SubResource("r_medkit"), SubResource("r_backpack"), SubResource("r_shotgun"), SubResource("r_ammo_12g"), SubResource("r_stab_vest"), SubResource("r_heavy_armor"), SubResource("r_katana"), SubResource("r_heavy_pistol")])
 min_rolls = 1
-max_rolls = 2
+max_rolls = 3
 empty_chance = 0.2

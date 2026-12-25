@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/street.gdshader" id="1_6fbn1"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_6fbn1")
+shader_parameter/desert = null
+shader_parameter/sand = null
+shader_parameter/moss = null

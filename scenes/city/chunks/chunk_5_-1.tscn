@@ -5,29 +5,29 @@
 [ext_resource type="ArrayMesh" path="res://assets/city/grass_5_-1.res" id="3_watow"]
 [ext_resource type="NavigationMesh" path="res://assets/city/nav_5_-1.res" id="4_ygrp7"]
 
-[node name="Chunk_5_-1" type="Node3D" unique_id=522899480]
+[node name="Chunk_5_-1" type="Node3D" unique_id=908575649]
 
-[node name="Props58" type="Node3D" parent="." unique_id=494976532]
+[node name="Props58" type="Node3D" parent="." unique_id=22021174]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 170, 0, -34)
 
-[node name="Mesh" type="MeshInstance3D" parent="Props58" unique_id=1307236786]
+[node name="Mesh" type="MeshInstance3D" parent="Props58" unique_id=1321573236]
 mesh = ExtResource("1_2gia4")
 
-[node name="Body" type="StaticBody3D" parent="Props58" unique_id=1258923713 groups=["nav_source"]]
+[node name="Body" type="StaticBody3D" parent="Props58" unique_id=257664263 groups=["nav_source"]]
 
-[node name="Decor" type="Node3D" parent="." unique_id=1598879038]
+[node name="Decor" type="Node3D" parent="." unique_id=1658643070]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 170, 0, -34)
 
-[node name="Mesh" type="MeshInstance3D" parent="Decor" unique_id=2023058807]
+[node name="Mesh" type="MeshInstance3D" parent="Decor" unique_id=272653026]
 mesh = ExtResource("2_syw4y")
 
-[node name="Body" type="StaticBody3D" parent="Decor" unique_id=1704983874 groups=["nav_source"]]
+[node name="Body" type="StaticBody3D" parent="Decor" unique_id=1267348541 groups=["nav_source"]]
 
-[node name="Grass" type="MeshInstance3D" parent="." unique_id=2025852824]
+[node name="Grass" type="MeshInstance3D" parent="." unique_id=1055166232]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 170, 0, -34)
 cast_shadow = 0
 visibility_range_end = 62.0
 mesh = ExtResource("3_watow")
 
-[node name="Navigation" type="NavigationRegion3D" parent="." unique_id=1060311566]
+[node name="Navigation" type="NavigationRegion3D" parent="." unique_id=162717983]
 navigation_mesh = ExtResource("4_ygrp7")

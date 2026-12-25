@@ -18,6 +18,19 @@
 [ext_resource type="Resource" path="res://resources/items/shotgun.tres" id="shotgun"]
 [ext_resource type="Resource" path="res://resources/items/long_sleeve_shirt.tres" id="long_sleeve_shirt"]
 [ext_resource type="Resource" path="res://resources/items/sling_bag.tres" id="sling_bag"]
+[ext_resource type="Resource" path="res://resources/items/cap.tres" id="cap"]
+[ext_resource type="Resource" path="res://resources/items/bandana.tres" id="bandana"]
+[ext_resource type="Resource" path="res://resources/items/hockey_mask.tres" id="hockey_mask"]
+[ext_resource type="Resource" path="res://resources/items/stab_vest.tres" id="stab_vest"]
+[ext_resource type="Resource" path="res://resources/items/school_bag.tres" id="school_bag"]
+[ext_resource type="Resource" path="res://resources/items/hiking_pack.tres" id="hiking_pack"]
+[ext_resource type="Resource" path="res://resources/items/jeans.tres" id="jeans"]
+[ext_resource type="Resource" path="res://resources/items/sneakers.tres" id="sneakers"]
+[ext_resource type="Resource" path="res://resources/items/leather_jacket.tres" id="leather_jacket"]
+[ext_resource type="Resource" path="res://resources/items/machete.tres" id="machete"]
+[ext_resource type="Resource" path="res://resources/items/baseball_bat.tres" id="baseball_bat"]
+[ext_resource type="Resource" path="res://resources/items/katana.tres" id="katana"]
+[ext_resource type="Resource" path="res://resources/items/sawed_off.tres" id="sawed_off"]
 
 [sub_resource type="Resource" id="r_water_bottle"]
 script = ExtResource("e")
@@ -131,9 +144,100 @@ weight = 1
 min_count = 1
 max_count = 1
 
+[sub_resource type="Resource" id="r_cap"]
+script = ExtResource("e")
+item = ExtResource("cap")
+weight = 1
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_bandana"]
+script = ExtResource("e")
+item = ExtResource("bandana")
+weight = 0.8
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_hockey_mask"]
+script = ExtResource("e")
+item = ExtResource("hockey_mask")
+weight = 0.3
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_stab_vest"]
+script = ExtResource("e")
+item = ExtResource("stab_vest")
+weight = 0.15
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_school_bag"]
+script = ExtResource("e")
+item = ExtResource("school_bag")
+weight = 0.8
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_hiking_pack"]
+script = ExtResource("e")
+item = ExtResource("hiking_pack")
+weight = 0.15
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_jeans"]
+script = ExtResource("e")
+item = ExtResource("jeans")
+weight = 1.4
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_sneakers"]
+script = ExtResource("e")
+item = ExtResource("sneakers")
+weight = 0.7
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_leather_jacket"]
+script = ExtResource("e")
+item = ExtResource("leather_jacket")
+weight = 0.6
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_machete"]
+script = ExtResource("e")
+item = ExtResource("machete")
+weight = 0.3
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_baseball_bat"]
+script = ExtResource("e")
+item = ExtResource("baseball_bat")
+weight = 0.6
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_katana"]
+script = ExtResource("e")
+item = ExtResource("katana")
+weight = 0.12
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_sawed_off"]
+script = ExtResource("e")
+item = ExtResource("sawed_off")
+weight = 0.25
+min_count = 1
+max_count = 1
+
 [resource]
 script = ExtResource("t")
-entries = Array[ExtResource("e")]([SubResource("r_water_bottle"), SubResource("r_canned_food"), SubResource("r_crackers"), SubResource("r_bandage"), SubResource("r_wood"), SubResource("r_scrap"), SubResource("r_gloves"), SubResource("r_cargo_pants"), SubResource("r_belt"), SubResource("r_boots"), SubResource("r_backpack"), SubResource("r_ammo_9mm"), SubResource("r_pistol"), SubResource("r_shotgun"), SubResource("r_long_sleeve_shirt"), SubResource("r_sling_bag")])
+entries = Array[ExtResource("e")]([SubResource("r_water_bottle"), SubResource("r_canned_food"), SubResource("r_crackers"), SubResource("r_bandage"), SubResource("r_wood"), SubResource("r_scrap"), SubResource("r_gloves"), SubResource("r_cargo_pants"), SubResource("r_belt"), SubResource("r_boots"), SubResource("r_backpack"), SubResource("r_ammo_9mm"), SubResource("r_pistol"), SubResource("r_shotgun"), SubResource("r_long_sleeve_shirt"), SubResource("r_sling_bag"), SubResource("r_cap"), SubResource("r_bandana"), SubResource("r_hockey_mask"), SubResource("r_stab_vest"), SubResource("r_school_bag"), SubResource("r_hiking_pack"), SubResource("r_jeans"), SubResource("r_sneakers"), SubResource("r_leather_jacket"), SubResource("r_machete"), SubResource("r_baseball_bat"), SubResource("r_katana"), SubResource("r_sawed_off")])
 min_rolls = 1
-max_rolls = 3
+max_rolls = 4
 empty_chance = 0.15

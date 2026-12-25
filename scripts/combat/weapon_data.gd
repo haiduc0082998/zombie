@@ -37,8 +37,122 @@ extends ItemData
 ## Zombie trong bán kính này nghe thấy tiếng súng.
 @export var noise_radius := 30.0
 
+## Bắn không bao giờ hết đạn, khỏi nạp.
+@export var infinite_ammo := false
+## Súng có sẵn kính ngắm liền thân: ngắm thì hiện vòng kính.
+@export var has_lens := false
+
+@export_group("Phụ kiện")
+## Loại phụ kiện gắn được, theo thứ tự AttachmentData.Slot.
+@export_flags("Ống ngắm", "Đầu nòng", "Tay cầm", "Băng đạn") var accepts := 0
+## Chỗ gắn từng loại; đầu nòng dùng `muzzle_position`.
+@export var optic_mount := Vector3(0.0, 0.035, 0.0)
+@export var grip_mount := Vector3(0.0, -0.025, -0.24)
+@export var magazine_mount := Vector3(0.0, -0.15, -0.08)
+
 @export_storage var rounds_loaded := 0
+@export_storage var attachments: Dictionary[AttachmentData.Slot, AttachmentData] = {}
+## Hình của súng khi chưa gắn gì; null nếu chưa từng gắn.
+@export_storage var _bare_mesh: Mesh
+
+## Mỗi tổ hợp súng và phụ kiện chỉ gộp một lần.
+static var _assembled: Dictionary[Array, ArrayMesh] = {}
 
 
 func make_instance() -> ItemData:
-	return duplicate()
+	var copy: WeaponData = duplicate()
+	copy.attachments = attachments.duplicate()
+	return copy
+
+
+func can_attach(item: AttachmentData) -> bool:
+	return accepts & (1 << item.slot) != 0
+
+
+## Gắn phụ kiện, trả về món cũ ở chỗ đó (null nếu trống).
+func attach(item: AttachmentData) -> AttachmentData:
+	var old: AttachmentData = attachments.get(item.slot)
+	attachments[item.slot] = item
+	_rebuild()
+	return old
+
+
+func detach(slot: AttachmentData.Slot) -> void:
+	attachments.erase(slot)
+	_rebuild()
+
+
+func capacity() -> int:
+	return roundi(magazine_size * _scale(&"magazine_scale"))
+
+
+## Bớt đạn thừa sau khi tháo băng đạn mở rộng, trả về số viên lấy ra.
+func unload_excess() -> int:
+	var excess := maxi(rounds_loaded - capacity(), 0)
+	rounds_loaded -= excess
+	return excess
+
+
+func recoil() -> float:
+	return recoil_degrees * _scale(&"recoil_scale")
+
+
+func spread() -> float:
+	return hip_spread_degrees * _scale(&"spread_scale")
+
+
+func noise() -> float:
+	return noise_radius * _scale(&"noise_scale")
+
+
+func reload_seconds() -> float:
+	return reload_time * _scale(&"reload_scale")
+
+
+func zoom_fov() -> float:
+	var optic: AttachmentData = attachments.get(AttachmentData.Slot.OPTIC)
+	return optic.aim_fov if optic and optic.aim_fov > 0.0 else aim_fov
+
+
+func sight() -> float:
+	var optic: AttachmentData = attachments.get(AttachmentData.Slot.OPTIC)
+	return optic_mount.y + optic.sight_height if optic else sight_height
+
+
+func looks_through_lens() -> bool:
+	var optic: AttachmentData = attachments.get(AttachmentData.Slot.OPTIC)
+	return optic.has_lens if optic else has_lens
+
+
+func hides_flash() -> bool:
+	return attachments.values().any(func(item: AttachmentData) -> bool: return item.hides_flash)
+
+
+func _scale(property: StringName) -> float:
+	var total := 1.0
+	for item: AttachmentData in attachments.values():
+		total *= item.get(property)
+	return total
+
+
+func _mount(slot: AttachmentData.Slot) -> Vector3:
+	return [optic_mount, muzzle_position, grip_mount, magazine_mount][slot]
+
+
+# Gộp súng và phụ kiện thành một mesh, nên hình trên tay, icon và đồ rơi đều tự đúng.
+func _rebuild() -> void:
+	if _bare_mesh == null:
+		_bare_mesh = mesh
+	if attachments.is_empty():
+		mesh = _bare_mesh
+		return
+	var key: Array = [_bare_mesh]
+	for slot: AttachmentData.Slot in AttachmentData.Slot.values():
+		key.append(attachments.get(slot))
+	if not _assembled.has(key):
+		var merger := MeshMerger.new()
+		merger.add(_bare_mesh)
+		for slot in attachments:
+			merger.add(attachments[slot].mesh, Transform3D(Basis.IDENTITY, _mount(slot)))
+		_assembled[key] = merger.commit()
+	mesh = _assembled[key]

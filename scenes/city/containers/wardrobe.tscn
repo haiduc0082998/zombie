@@ -1,28 +1,30 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/loot/loot_container.gd" id="1_f5rje"]
-[ext_resource type="ArrayMesh" path="res://assets/city/wardrobe.res" id="2_i6rgj"]
-[ext_resource type="Script" path="res://scripts/world/interactable.gd" id="3_1oqxh"]
-[ext_resource type="Script" path="res://scripts/inventory/inventory.gd" id="4_omb5l"]
+[ext_resource type="Script" path="res://scripts/loot/loot_container.gd" id="1_i6rgj"]
+[ext_resource type="Resource" path="res://assets/city/wardrobe_opening.res" id="2_1oqxh"]
+[ext_resource type="ArrayMesh" path="res://assets/city/wardrobe.res" id="3_omb5l"]
+[ext_resource type="Script" path="res://scripts/world/interactable.gd" id="4_mw68p"]
+[ext_resource type="Script" path="res://scripts/inventory/inventory.gd" id="5_uiqpw"]
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_mw68p"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_did74"]
 size = Vector3(0.95, 1.9, 0.5)
 
-[node name="Wardrobe" type="StaticBody3D" unique_id=1469685864 groups=["nav_source"]]
-script = ExtResource("1_f5rje")
+[node name="Wardrobe" type="StaticBody3D" unique_id=1563788498 groups=["nav_source"]]
+script = ExtResource("1_i6rgj")
 display_name = "tủ quần áo"
+opening_data = ExtResource("2_1oqxh")
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1899594273]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1706241181]
 visibility_range_end = 45.0
-mesh = ExtResource("2_i6rgj")
+mesh = ExtResource("3_omb5l")
 
-[node name="Shape" type="CollisionShape3D" parent="." unique_id=1809386054]
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=1101505274]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
-shape = SubResource("BoxShape3D_mw68p")
+shape = SubResource("BoxShape3D_did74")
 
-[node name="Interactable" type="Node" parent="." unique_id=543393991]
-script = ExtResource("3_1oqxh")
+[node name="Interactable" type="Node" parent="." unique_id=801339708]
+script = ExtResource("4_mw68p")
 
-[node name="Inventory" type="Node" parent="." unique_id=1254727959]
-script = ExtResource("4_omb5l")
+[node name="Inventory" type="Node" parent="." unique_id=735383785]
+script = ExtResource("5_uiqpw")
 capacity = 18

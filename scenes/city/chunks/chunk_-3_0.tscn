@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/city/hangar.tscn" id="1_dgx4v"]
+[ext_resource type="ArrayMesh" path="res://assets/city/props_-1_2.res" id="2_xaeoc"]
+[ext_resource type="ArrayMesh" path="res://assets/city/grass_-3_0.res" id="3_wfcni"]
+[ext_resource type="NavigationMesh" path="res://assets/city/nav_-3_0.res" id="4_y0kio"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_yc8ih"]
+size = Vector3(0.44, 3.4337957, 0.44)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_nwfqd"]
+size = Vector3(0.44, 2.554984, 0.44)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_oghlu"]
+size = Vector3(0.44, 2.9110708, 0.44)
+
+[node name="Chunk_-3_0" type="Node3D" unique_id=892218878]
+
+[node name="Hangar2" parent="." unique_id=466179371 instance=ExtResource("1_dgx4v")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -102, 0, -2)
+
+[node name="Props140" type="Node3D" parent="." unique_id=141799245]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -102, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Props140" unique_id=1194744259]
+mesh = ExtResource("2_xaeoc")
+
+[node name="Body" type="StaticBody3D" parent="Props140" unique_id=479349204 groups=["nav_source"]]
+
+[node name="Shape" type="CollisionShape3D" parent="Props140/Body" unique_id=1590346798]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.233232, 1.7168978, -13.924171)
+shape = SubResource("BoxShape3D_yc8ih")
+
+[node name="Shape2" type="CollisionShape3D" parent="Props140/Body" unique_id=917763978]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.816454, 1.277492, -14.033879)
+shape = SubResource("BoxShape3D_nwfqd")
+
+[node name="Shape3" type="CollisionShape3D" parent="Props140/Body" unique_id=1137285159]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.1526306, 1.4555354, -14.068003)
+shape = SubResource("BoxShape3D_oghlu")
+
+[node name="Grass" type="MeshInstance3D" parent="." unique_id=1378639154]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -102, 0, 0)
+cast_shadow = 0
+visibility_range_end = 62.0
+mesh = ExtResource("3_wfcni")
+
+[node name="Navigation" type="NavigationRegion3D" parent="." unique_id=491341819]
+navigation_mesh = ExtResource("4_y0kio")

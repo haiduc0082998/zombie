@@ -54,7 +54,7 @@ func show_item(item: ItemData, count: int, icons: ItemIcons, is_held := false) -
 	_style.border_color = COLOR_HELD if is_held else COLOR_BORDER
 	var gun := item as WeaponData
 	if gun and not gun.is_melee:
-		_count.text = "%d/%d" % [gun.rounds_loaded, gun.magazine_size]
+		_count.text = "∞" if gun.infinite_ammo else "%d/%d" % [gun.rounds_loaded, gun.capacity()]
 	else:
 		_count.text = str(count) if count > 1 else ""
 

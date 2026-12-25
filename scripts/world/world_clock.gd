@@ -1,0 +1,272 @@
+class_name WorldClock
+extends Node3D
+## Ngày đêm và thời tiết: đổi mặt trời, bầu trời, sương, mưa; ban đêm và trời xấu làm zombie khó nhìn, khó nghe hơn.
+## City tạo node này lúc vào game. Giờ trong game: 6 giờ sáng tới 18 giờ là ngày.
+
+signal hour_passed(day: int, hour: int)
+signal weather_changed(weather: Weather)
+
+enum Weather { CLEAR, FOG, RAIN, STORM }
+
+const GROUP := "world_clock"
+const DAWN := 6
+const DUSK := 18
+const NAMES: Dictionary[Weather, String] = {
+	Weather.CLEAR: "Quang đãng", Weather.FOG: "Sương mù", Weather.RAIN: "Mưa", Weather.STORM: "Bão",
+}
+const SANDSTORM := "Bão cát"
+## Tỉ lệ gặp từng loại, theo thứ tự Weather.
+const ODDS: Array[float] = [5.0, 2.0, 2.0, 1.0]
+## Mỗi loại: mây che, mật độ sương, lượng mưa, hệ số mắt zombie, hệ số tai zombie.
+const LOOKS: Dictionary[Weather, Array] = {
+	Weather.CLEAR: [0.0, 0.006, 0.0, 1.0, 1.0],
+	Weather.FOG: [0.6, 0.05, 0.0, 0.55, 1.0],
+	Weather.RAIN: [0.65, 0.014, 0.6, 0.85, 0.65],
+	Weather.STORM: [0.95, 0.024, 1.0, 0.7, 0.4],
+}
+const BLEND_SECONDS := 6.0
+const NIGHT_SIGHT := 0.65
+const NIGHT_SPEED := 1.2
+const SUN_ENERGY := 1.05
+const MOON_ENERGY := 0.3
+## Bầu trời đổi màu từng nấc, vì mỗi lần đổi máy phải vẽ lại ảnh phản chiếu của trời.
+const SKY_INTERVAL := 0.5
+const ROOF_INTERVAL := 0.2
+const RAIN_HEIGHT := 7.0
+
+const NIGHT_TOP := Color(0.05, 0.07, 0.14)
+const NIGHT_HORIZON := Color(0.13, 0.16, 0.25)
+const NIGHT_AMBIENT := Color(0.58, 0.66, 0.84)
+const CLOUD := Color(0.5, 0.52, 0.55)
+const SAND := Color(0.72, 0.55, 0.34)
+
+@export var day_seconds := 180.0
+@export var night_seconds := 120.0
+@export var start_hour := 8.0
+## Thời tiết giữ nguyên trong chừng này giây rồi mới có thể đổi.
+@export var min_weather_seconds := 60.0
+@export var max_weather_seconds := 130.0
+
+var day := 1
+var hour := 8.0
+var weather := Weather.CLEAR
+
+var _cloud := 0.0
+var _fog := 0.006
+var _rain := 0.0
+var _sight := 1.0
+var _hearing := 1.0
+var _weather_left := 0.0
+var _sky_left := 0.0
+var _roof_left := 0.0
+var _bolt_left := 0.0
+var _flash := 0.0
+var _is_in_desert := false
+var _is_roofed := false
+var _desert := Vector2.ZERO
+var _sun: DirectionalLight3D
+var _environment: Environment
+var _sky: ProceduralSkyMaterial
+var _base: Dictionary[StringName, Color] = {}
+var _drops := CPUParticles3D.new()
+
+
+func _init() -> void:
+	name = "WorldClock"
+
+
+## Gọi trước khi đưa vào cây cảnh.
+func setup(sun: DirectionalLight3D, world: WorldEnvironment, desert: Vector2) -> void:
+	_sun = sun
+	_desert = desert
+	# Nhà cao ở sau lưng vẫn phải đổ bóng vào tầng bóng gần nhất, dù mặt trời thấp.
+	sun.directional_shadow_pancake_size = 70.0
+	# Bản riêng, để chơi lại thì trời không còn màu của lần trước.
+	_environment = world.environment.duplicate()
+	_environment.sky = _environment.sky.duplicate()
+	_environment.sky.radiance_size = Sky.RADIANCE_SIZE_32
+	_sky = _environment.sky.sky_material.duplicate()
+	_environment.sky.sky_material = _sky
+	world.environment = _environment
+	for property: StringName in [&"sky_top_color", &"sky_horizon_color", &"ground_horizon_color", &"ground_bottom_color"]:
+		_base[property] = _sky.get(property)
+	_base[&"ambient"] = _environment.ambient_light_color
+	_base[&"fog"] = _environment.fog_light_color
+	_base[&"sun"] = sun.light_color
+
+
+func _ready() -> void:
+	add_to_group(GROUP)
+	hour = start_hour
+	_weather_left = max_weather_seconds
+	_build_rain()
+	_apply()
+
+
+func _exit_tree() -> void:
+	Zombie.sight_scale = 1.0
+	Zombie.hearing_scale = 1.0
+	Zombie.speed_scale = 1.0
+
+
+func _process(delta: float) -> void:
+	advance(delta)
+	_blend(delta)
+	_strike_lightning(delta)
+	_follow_camera(delta)
+	_apply()
+
+
+func is_night() -> bool:
+	return hour < DAWN or hour >= DUSK
+
+
+## 1 = ban ngày, 0 = đêm hẳn.
+func daylight() -> float:
+	return smoothstep(5.0, 7.0, hour) * (1.0 - smoothstep(17.0, 19.0, hour))
+
+
+func weather_name() -> String:
+	return SANDSTORM if weather == Weather.FOG and _is_in_desert else NAMES[weather]
+
+
+func clock_text() -> String:
+	return "Ngày %d   %02d:%02d" % [day, int(hour), int(fmod(hour, 1.0) * 6.0) * 10]
+
+
+func advance(seconds: float) -> void:
+	var left := seconds
+	while left > 0.0:
+		var hours_per_second := 12.0 / (night_seconds if is_night() else day_seconds)
+		var before := int(hour)
+		# Dừng ở từng đầu giờ để không bỏ sót giờ nào và đổi đúng nhịp ngày, đêm.
+		var step := minf(left, (before + 1.0 - hour) / hours_per_second)
+		left -= step
+		hour += step * hours_per_second
+		if hour < before + 1.0 - 0.0001:
+			break
+		hour = before + 1.0
+		if hour >= 24.0:
+			hour = 0.0
+			day += 1
+		hour_passed.emit(day, int(hour))
+	_weather_left -= seconds
+	if _weather_left <= 0.0:
+		var random := RandomNumberGenerator.new()
+		random.randomize()
+		set_weather(random.rand_weighted(ODDS) as Weather)
+
+
+func set_weather(next: Weather) -> void:
+	_weather_left = randf_range(min_weather_seconds, max_weather_seconds)
+	if next == weather:
+		return
+	weather = next
+	_bolt_left = randf_range(3.0, 8.0)
+	weather_changed.emit(weather)
+
+
+## Chuyển ngay sang trạng thái hiện tại, khỏi chờ trời đổi dần.
+func settle() -> void:
+	_blend(INF)
+	_sky_left = 0.0
+	_apply()
+
+
+func _blend(delta: float) -> void:
+	var look := LOOKS[weather]
+	var amount := minf(delta / BLEND_SECONDS * 3.0, 1.0)
+	_cloud = lerpf(_cloud, look[0], amount)
+	_fog = lerpf(_fog, look[1], amount)
+	_rain = lerpf(_rain, look[2], amount)
+	_sight = lerpf(_sight, look[3], amount)
+	_hearing = lerpf(_hearing, look[4], amount)
+
+
+# Một chớp sáng rồi tắt dần, không nháy liên tục.
+func _strike_lightning(delta: float) -> void:
+	_flash = move_toward(_flash, 0.0, delta * 2.0)
+	if weather != Weather.STORM:
+		return
+	_bolt_left -= delta
+	if _bolt_left <= 0.0:
+		_bolt_left = randf_range(5.0, 14.0)
+		_flash = 0.8
+
+
+func _follow_camera(delta: float) -> void:
+	var camera := get_viewport().get_camera_3d()
+	if camera == null:
+		return
+	var eye := camera.global_position
+	_drops.global_position = eye + Vector3.UP * RAIN_HEIGHT
+	_roof_left -= delta
+	if _roof_left <= 0.0:
+		_roof_left = ROOF_INTERVAL
+		_is_in_desert = Vector2(eye.x, eye.z).dot(_desert) > 0.0
+		_is_roofed = not get_world_3d().direct_space_state.intersect_ray(
+				PhysicsRayQueryParameters3D.create(eye, eye + Vector3.UP * 60.0, 1)).is_empty()
+	_drops.emitting = _rain > 0.1 and not _is_roofed
+	_drops.visible = not _is_roofed
+
+
+func _apply() -> void:
+	var light := daylight()
+	Zombie.sight_scale = lerpf(NIGHT_SIGHT, 1.0, light) * _sight
+	Zombie.hearing_scale = _hearing
+	Zombie.speed_scale = lerpf(NIGHT_SPEED, 1.0, light)
+	# Cùng một đèn: ban ngày là mặt trời, ban đêm là mặt trăng, đổi vai lúc tối nhất.
+	if light > 0.5:
+		var passed := inverse_lerp(DAWN, DUSK, hour)
+		_sun.rotation_degrees = Vector3(-10.0 - 42.0 * sin(passed * PI), lerpf(-120.0, 30.0, passed), 0.0)
+		_sun.light_color = _base[&"sun"]
+		_sun.light_energy = (light - 0.5) * 2.0 * SUN_ENERGY * (1.0 - 0.8 * _cloud)
+	else:
+		_sun.rotation_degrees = Vector3(-50.0, 40.0, 0.0)
+		_sun.light_color = Color(0.78, 0.85, 1.0)
+		_sun.light_energy = (0.5 - light) * 2.0 * MOON_ENERGY * (1.0 - 0.7 * _cloud)
+	_environment.ambient_light_color = NIGHT_AMBIENT.lerp(_base[&"ambient"], light)
+	_environment.ambient_light_energy = lerpf(0.45, 0.55, light) + _flash
+	_environment.fog_density = _fog
+	var haze := _tinted(NIGHT_HORIZON, _base[&"fog"], light)
+	if _is_in_desert and weather == Weather.FOG:
+		haze = haze.lerp(SAND * lerpf(0.18, 1.0, light), _cloud)
+	_environment.fog_light_color = haze
+	# Sương dày thì nuốt luôn bầu trời, nếu không nhà xa sẽ in bóng lên nền trời trong.
+	_environment.fog_sky_affect = clampf((_fog - 0.006) * 30.0, 0.0, 1.0)
+	_sky_left -= get_process_delta_time()
+	if _sky_left <= 0.0:
+		_sky_left = SKY_INTERVAL
+		_sky.sky_top_color = _tinted(NIGHT_TOP, _base[&"sky_top_color"], light)
+		_sky.sky_horizon_color = _tinted(NIGHT_HORIZON, _base[&"sky_horizon_color"], light)
+		_sky.ground_horizon_color = _tinted(NIGHT_HORIZON, _base[&"ground_horizon_color"], light)
+		_sky.ground_bottom_color = _tinted(NIGHT_TOP, _base[&"ground_bottom_color"], light)
+
+
+func _tinted(night: Color, by_day: Color, light: float) -> Color:
+	return night.lerp(by_day.lerp(CLOUD, _cloud), light)
+
+
+func _build_rain() -> void:
+	var streak := QuadMesh.new()
+	streak.size = Vector2(0.012, 0.5)
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+	material.albedo_color = Color(0.7, 0.78, 0.88, 0.35)
+	streak.material = material
+	_drops.mesh = streak
+	_drops.amount = 320
+	_drops.lifetime = 0.6
+	_drops.emitting = false
+	_drops.local_coords = false
+	_drops.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_drops.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	_drops.emission_box_extents = Vector3(9.0, 1.0, 9.0)
+	_drops.direction = Vector3.DOWN
+	_drops.spread = 2.0
+	_drops.gravity = Vector3.ZERO
+	_drops.initial_velocity_min = 15.0
+	_drops.initial_velocity_max = 18.0
+	add_child(_drops)

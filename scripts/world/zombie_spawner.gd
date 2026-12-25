@@ -3,7 +3,11 @@ extends Node
 ## Chỉ giữ zombie quanh người chơi: điểm ở gần thì thả ra, đi xa thì thu lại.
 ## Nhờ vậy thành phố có hàng trăm điểm mà máy chỉ chạy tối đa `max_alive` con.
 
-const CHECK_INTERVAL := 0.5
+const CHECK_INTERVAL := 0.25
+## Không thả ngay cạnh chỗ người chơi bắt đầu.
+const START_CLEARANCE := 16.0
+## Bầy gom thêm những con vừa thả ra trong chừng này giây.
+const HORDE_SECONDS := 40.0
 
 @export var points: PackedVector3Array = []
 @export var types: Array[PackedScene] = []
@@ -21,6 +25,9 @@ var _blocked_until: Dictionary[int, float] = {}
 var _time := 0.0
 var _check_left := 0.0
 var _random := RandomNumberGenerator.new()
+## Số con còn thiếu của bầy đang kéo tới, và lúc thôi gom thêm.
+var _horde_left := 0
+var _horde_until := 0.0
 
 
 func _physics_process(delta: float) -> void:
@@ -33,6 +40,33 @@ func _physics_process(delta: float) -> void:
 	if player:
 		_collect(player.global_position)
 		_spawn_one(player.global_position)
+
+
+## Dời các điểm theo bố cục của lần chơi này.
+func arrange(layout: WorldLayout, start: Vector3) -> void:
+	var moved: PackedVector3Array = []
+	for point in points:
+		var place := layout.map_point(point)
+		if place.distance_to(start) > START_CLEARANCE:
+			moved.append(place)
+	points = moved
+
+
+## Gọi `count` con gần nhất kéo tới chỗ người chơi; thiếu thì những con thả ra sau đó đi tiếp.
+## Không thả vượt `max_alive` nên không nặng máy hơn bình thường.
+func start_horde(count: int) -> void:
+	var player: Player = get_tree().get_first_node_in_group("player")
+	if player == null:
+		return
+	var center := player.global_position
+	var nearest: Array = _alive.values().filter(func(zombie: Variant) -> bool:
+		return is_instance_valid(zombie) and zombie.state != Zombie.State.DEAD)
+	nearest.sort_custom(func(first: Zombie, second: Zombie) -> bool:
+		return first.global_position.distance_squared_to(center) < second.global_position.distance_squared_to(center))
+	for zombie: Zombie in nearest.slice(0, count):
+		zombie.join_horde(center)
+	_horde_left = maxi(count - nearest.size(), 0)
+	_horde_until = _time + HORDE_SECONDS
 
 
 func alive_count() -> int:
@@ -72,6 +106,9 @@ func _spawn_one(center: Vector3) -> void:
 	zombie.rotation.y = _random.randf() * TAU
 	add_child(zombie)
 	_alive[chosen] = zombie
+	if _horde_left > 0 and _time < _horde_until:
+		_horde_left -= 1
+		zombie.join_horde(center)
 
 
 # Không để zombie hiện ra ngay trước mắt.

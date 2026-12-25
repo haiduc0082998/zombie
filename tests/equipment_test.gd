@@ -33,6 +33,7 @@ func _run() -> void:
 	_check("mũ và giáp chặn 50% sát thương", absf(_player.stats.health - 90.0) < 0.5)
 
 	await _test_weapons()
+	_test_catalog()
 
 	# Tháo và mặc lại qua giao diện.
 	await _press_key(KEY_TAB)
@@ -59,6 +60,34 @@ func _run() -> void:
 
 	await _click(view.slot_view(Equipment.Slot.PRIMARY_1), MOUSE_BUTTON_RIGHT)
 	_check("bỏ súng đang cầm thì rời tay", weapon.equipped == null)
+
+
+# Mọi món mặc và cầm được: đủ thông tin, có chỉ số, và mỗi ô trang bị có từ hai lựa chọn trở lên.
+func _test_catalog() -> void:
+	var broken: PackedStringArray = []
+	var choices: Dictionary[ItemData.Kind, int] = {}
+	for file in ResourceLoader.list_directory("res://resources/items"):
+		var item: ItemData = load("res://resources/items/" + file)
+		if item.kind == ItemData.Kind.NORMAL:
+			continue
+		choices[item.kind] = choices.get(item.kind, 0) + 1
+		var is_useful := item is WeaponData and ((item as WeaponData).is_melee or (item as WeaponData).ammo != null)
+		if item is GearData:
+			var piece := item as GearData
+			is_useful = piece.protection > 0.0 or piece.extra_slots > 0 or piece.speed_bonus > 0.0 or piece.reload_bonus > 0.0
+			# Chỉ món nằm trong CONTAINER_SLOTS mới thêm ô được.
+			if piece.extra_slots > 0 and not Equipment.CONTAINER_SLOTS.any(func(slot: Equipment.Slot) -> bool: return Equipment.SLOT_KINDS[slot] == piece.kind):
+				is_useful = false
+		if not is_useful or item.mesh == null or item.id != StringName(file.get_basename()) or item.display_name.is_empty() or item.description.is_empty() or item.max_stack != 1:
+			broken.append(file)
+	_check("mọi trang bị đều đủ thông tin và có tác dụng [%s]" % " ".join(broken), broken.is_empty())
+	_check("ô nào cũng có ít nhất hai lựa chọn %s" % [choices], choices.size() == 14 and choices.values().all(func(count: int) -> bool: return count >= 2))
+
+	var outfit := Equipment.new()
+	outfit.put(Equipment.Slot.ARMOR, load("res://resources/items/heavy_armor.tres"))
+	outfit.put(Equipment.Slot.BACKPACK, load("res://resources/items/military_pack.tres"))
+	_check("giáp nặng và balo lớn thì đi chậm lại", is_equal_approx(outfit.speed_bonus(), -0.18) and outfit.extra_slots() == 35)
+	outfit.free()
 
 
 func _test_weapons() -> void:

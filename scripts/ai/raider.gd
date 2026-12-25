@@ -72,9 +72,7 @@ func _ready() -> void:
 	weapon = weapon.make_instance()
 	_rounds = weapon.magazine_size
 	_gun.mesh = weapon.mesh
-	var shirt := StandardMaterial3D.new()
-	shirt.albedo_color = shirt_color
-	$Model/Torso.material_override = shirt
+	CharacterLook.apply(_model, [scene_file_path], Color(0.72, 0.54, 0.42), shirt_color, Color(0.12, 0.12, 0.13))
 
 
 func _physics_process(delta: float) -> void:

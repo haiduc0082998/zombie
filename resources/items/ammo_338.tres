@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/item_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/ammo_338_mesh.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"ammo_338"
+display_name = "Đạn .338"
+description = "Đạn .338 Lapua Magnum, riêng của AWM."
+max_stack = 20
+mesh = ExtResource("2")

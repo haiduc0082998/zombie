@@ -28,3 +28,7 @@ muzzle_position = Vector3(0, 0.004, -0.55)
 noise_radius = 38.0
 support_position = Vector3(0, -0.03, -0.24)
 grip_position = Vector3(0, -0.08, 0.09)
+accepts = 15
+optic_mount = Vector3(0, 0.093, 0)
+grip_mount = Vector3(0, -0.025, -0.24)
+magazine_mount = Vector3(0, -0.15, -0.068)

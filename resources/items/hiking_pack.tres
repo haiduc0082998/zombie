@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="GearData" format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/gear_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/hiking_pack_mesh.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"hiking_pack"
+display_name = "Balo leo núi"
+description = "Thêm 28 ô đồ, đi chậm hơn 3%."
+max_stack = 1
+mesh = ExtResource("2")
+kind = 7
+extra_slots = 28
+speed_bonus = -0.03

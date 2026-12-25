@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/weapon_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/battle_rifle_mesh.tres" id="2"]
+[ext_resource type="Resource" path="res://resources/items/ammo_762.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"battle_rifle"
+display_name = "Súng trường hạng nặng"
+description = "Bắn từng phát, băng 20 viên, xuyên khỏe ở tầm xa. Dùng đạn 7.62."
+max_stack = 1
+mesh = ExtResource("2")
+kind = 1
+rest_rotation_degrees = Vector3(0, 0, 90)
+ammo = ExtResource("3")
+magazine_size = 20
+damage = 68.0
+max_range = 130.0
+fire_interval = 0.22
+reload_time = 2.5
+recoil_degrees = 2.6
+hip_spread_degrees = 3.4
+aim_fov = 36.0
+sight_height = 0.066
+muzzle_position = Vector3(0, 0.008, -0.66)
+noise_radius = 48.0
+support_position = Vector3(0, -0.03, -0.26)
+grip_position = Vector3(0, -0.08, 0.09)
+accepts = 15
+optic_mount = Vector3(0, 0.043, 0)
+grip_mount = Vector3(0, -0.029, -0.29)
+magazine_mount = Vector3(0, -0.145, -0.075)

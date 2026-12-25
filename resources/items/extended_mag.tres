@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AttachmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attachment_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/extended_mag_mesh.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"extended_mag"
+display_name = "Băng đạn mở rộng"
+description = "Phụ kiện băng đạn: chứa thêm một nửa số viên. Bấm trong túi để gắn."
+max_stack = 3
+mesh = ExtResource("2")
+slot = 3
+magazine_scale = 1.5

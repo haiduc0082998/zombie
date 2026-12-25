@@ -3,6 +3,7 @@ extends Node3D
 ## Chia thế giới thành ô 34 x 34 m, chỉ giữ các ô quanh người chơi trong cây cảnh.
 ## Ô đi xa được cất nguyên trạng (không giải phóng), nên tủ đã lục, tường đã phá... vẫn y như cũ khi quay lại.
 ## Ô có công trình của người chơi hoặc thành viên cộng đồng luôn được giữ.
+## Mọi tọa độ ô ở đây là chỗ trong thế giới đang chơi; WorldLayout cho biết ô dựng sẵn nào nằm ở đó.
 
 ## Ô vừa vào thế giới lần đầu.
 signal chunk_created(chunk: Node3D)
@@ -26,6 +27,7 @@ const BAKE_MARGIN := 5.0
 ## Bật để giữ toàn bộ thế giới, dùng cho test.
 var keep_everything := false
 
+var _layout: WorldLayout
 var _loaded: Dictionary[Vector2i, Node3D] = {}
 var _stored: Dictionary[Vector2i, Node3D] = {}
 var _requested: Dictionary[Vector2i, bool] = {}
@@ -40,6 +42,11 @@ static func cell_of(point: Vector3) -> Vector2i:
 	return Vector2i(roundi(point.x / SIZE), roundi(point.z / SIZE))
 
 
+## Ô đang mở của một ô dựng sẵn; null nếu nó chưa ở trong thế giới lúc này.
+func chunk_from(source: Vector2i) -> Node3D:
+	return chunk_at(_layout.slot_of(source))
+
+
 ## Từ điểm tới mép ô, 0 nếu đang ở trong.
 static func distance_to_cell(cell: Vector2i, point: Vector3) -> float:
 	return maxf(maxf(absf(point.x - cell.x * SIZE), absf(point.z - cell.y * SIZE)) - SIZE / 2.0, 0.0)
@@ -51,8 +58,13 @@ func _notification(what: int) -> void:
 			chunk.free()
 
 
-## Tải ngay các ô quanh người chơi rồi bắt đầu theo dõi.
-func start() -> void:
+## Xếp hình nhìn từ xa theo bố cục, tải ngay các ô quanh người chơi rồi bắt đầu theo dõi.
+func start(layout: WorldLayout) -> void:
+	_layout = layout
+	for cell in cells:
+		var far := _far_of(cell)
+		if far:
+			far.transform = layout.transform_of(layout.source_of(cell))
 	add_to_group(GROUP)
 	_is_started = true
 	var center := _center()
@@ -61,9 +73,12 @@ func start() -> void:
 			_attach(cell)
 
 
-func load_everything() -> void:
+## Mở và giữ mọi ô, hoặc chỉ các ô trong `area`. Dùng cho test.
+func load_everything(area := Rect2i()) -> void:
 	keep_everything = true
 	for cell in cells:
+		if (area.has_area() and not area.has_point(cell)):
+			continue
 		if not _loaded.has(cell):
 			_attach(cell)
 
@@ -150,7 +165,8 @@ func _adopt_members() -> void:
 
 
 func _path(cell: Vector2i) -> String:
-	return SCENE_PATH % [cell.x, cell.y]
+	var source := _layout.source_of(cell)
+	return SCENE_PATH % [source.x, source.y]
 
 
 # Đã cất sẵn hoặc đọc xong từ đĩa; nếu chưa thì bắt đầu đọc ngầm.
@@ -172,6 +188,7 @@ func _attach(cell: Vector2i) -> void:
 				else load(_path(cell)))
 		_requested.erase(cell)
 		chunk = scene.instantiate()
+		chunk.transform = _layout.transform_of(_layout.source_of(cell))
 	_stored.erase(cell)
 	_loaded[cell] = chunk
 	add_child(chunk)
@@ -196,9 +213,14 @@ func _detach(cell: Vector2i) -> void:
 
 # Khối đơn giản thế chỗ ô chưa tải để nhìn từ xa.
 func _show_far(cell: Vector2i, is_shown: bool) -> void:
-	var far: Node3D = get_node_or_null("Far_%d_%d" % [cell.x, cell.y])
+	var far := _far_of(cell)
 	if far:
 		far.visible = is_shown
+
+
+func _far_of(cell: Vector2i) -> Node3D:
+	var source := _layout.source_of(cell)
+	return get_node_or_null("Far_%d_%d" % [source.x, source.y])
 
 
 func _start_next_bake() -> void:
@@ -224,7 +246,8 @@ func _bake(cell: Vector2i) -> void:
 	for body in bodies:
 		body.add_to_group(BAKE_GROUP)
 	var source := NavigationMeshSourceGeometryData3D.new()
-	NavigationServer3D.parse_source_geometry_data(mesh, source, get_parent())
+	# Navmesh của ô nằm trong hệ tọa độ của ô, ô thì có thể đã dời và xoay.
+	NavigationServer3D.parse_source_geometry_data(mesh, source, _loaded[cell])
 	for body in bodies:
 		body.remove_from_group(BAKE_GROUP)
 	NavigationServer3D.bake_from_source_geometry_data_async(mesh, source, _on_baked.bind(region, mesh))

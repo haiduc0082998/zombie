@@ -6,9 +6,10 @@ signal use_requested(slot: int)
 signal drop_requested(slot: int)
 signal unequip_requested(slot: Equipment.Slot, storage: Inventory)
 signal drop_equipped_requested(slot: Equipment.Slot)
+signal detach_requested(gun: WeaponData, slot: AttachmentData.Slot)
 signal notified(text: String)
 
-const HINT_BAG := "Chuột trái: dùng / trang bị / tháo   |   Chuột phải: bỏ ra   |   Tab: đóng"
+const HINT_BAG := "Chuột trái: dùng / trang bị / gắn / tháo   |   Chuột phải: bỏ ra   |   Tab: đóng"
 const HINT_STORAGE := "Chuột trái: chuyển cả ô   |   Chuột phải: chuyển 1 món   |   Tab: đóng"
 
 var _inventory: Inventory
@@ -18,6 +19,7 @@ var _storage: Inventory
 
 @onready var _icons: ItemIcons = $Icons
 @onready var _equipment_view: EquipmentView = %EquipmentView
+@onready var _attachment_view: AttachmentView = %AttachmentView
 @onready var _pocket_grid: InventoryGrid = %Grid
 ## Lưới và tiêu đề của từng món thêm ô đồ.
 @onready var _gear_grids: Dictionary[Equipment.Slot, InventoryGrid] = {
@@ -46,6 +48,9 @@ func bind(inventory: Inventory, equipment: Equipment) -> void:
 	_equipment_view.bind(equipment, _icons)
 	_equipment_view.slot_pressed.connect(_on_equipment_pressed)
 	_equipment_view.slot_hovered.connect(_describe_equipment)
+	_attachment_view.bind(equipment, _icons)
+	_attachment_view.detach_requested.connect(detach_requested.emit)
+	_attachment_view.item_hovered.connect(_describe)
 	var grids: Array[InventoryGrid] = [_pocket_grid]
 	grids.append_array(_gear_grids.values())
 	for grid in grids:
@@ -73,6 +78,7 @@ func icon_for(item: ItemData) -> Texture2D:
 
 func set_held(item: ItemData) -> void:
 	_equipment_view.held = item
+	_attachment_view.held = item
 
 
 ## Gọi sau khi số ô thay đổi do mặc hoặc tháo áo chiến thuật, balo.

@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/loot/loot_container.gd" id="1_uvpj5"]
+[ext_resource type="Resource" path="res://assets/city/truck_opening.res" id="2_epm5v"]
+[ext_resource type="ArrayMesh" path="res://assets/city/truck.res" id="3_hym4p"]
+[ext_resource type="Script" path="res://scripts/world/interactable.gd" id="4_xtone"]
+[ext_resource type="Script" path="res://scripts/inventory/inventory.gd" id="5_3eaip"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kcycu"]
+size = Vector3(2.4, 2.9, 6.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_inyu6"]
+size = Vector3(2.1, 1.5, 1)
+
+[node name="Truck" type="StaticBody3D" unique_id=892936593 groups=["nav_source"]]
+script = ExtResource("1_uvpj5")
+display_name = "xe tải"
+opening_data = ExtResource("2_epm5v")
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1276742649]
+visibility_range_end = 80.0
+mesh = ExtResource("3_hym4p")
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=1569001664]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0.05)
+shape = SubResource("BoxShape3D_kcycu")
+
+[node name="Shape2" type="CollisionShape3D" parent="." unique_id=1753486261]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 3.6)
+shape = SubResource("BoxShape3D_inyu6")
+
+[node name="Interactable" type="Node" parent="." unique_id=17993542]
+script = ExtResource("4_xtone")
+
+[node name="Inventory" type="Node" parent="." unique_id=1818785367]
+script = ExtResource("5_3eaip")
+capacity = 18

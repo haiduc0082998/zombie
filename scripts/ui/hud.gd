@@ -15,6 +15,7 @@ var _notice_tween: Tween
 @onready var inventory_panel: InventoryPanel = $InventoryPanel
 @onready var build_menu: BuildMenu = $BuildMenu
 @onready var community_panel: CommunityPanel = $CommunityPanel
+@onready var keypad: KeypadPanel = $KeypadPanel
 @onready var _build_hint: Label = $BuildHint
 @onready var _prompt: Label = $Prompt
 @onready var _hurt_flash: ColorRect = $HurtFlash
@@ -36,6 +37,7 @@ func bind(player: Player) -> void:
 	stats.died.connect(_death_screen.show)
 	stats.hurt.connect(_flash_hurt)
 	inventory_panel.bind(player.inventory, player.equipment)
+	($Scope as ScopeView).bind(weapon, _crosshair)
 	build_menu.bind(player)
 	($Compass as Compass).player = player
 	($Minimap as Minimap).player = player
@@ -53,13 +55,14 @@ func bind(player: Player) -> void:
 
 
 func is_menu_open() -> bool:
-	return inventory_panel.visible or build_menu.visible or community_panel.visible
+	return inventory_panel.visible or build_menu.visible or community_panel.visible or keypad.visible
 
 
 func close_menus() -> void:
 	inventory_panel.hide()
 	build_menu.hide()
 	community_panel.hide()
+	keypad.hide()
 
 
 func _refresh_stats() -> void:
@@ -88,6 +91,8 @@ func _refresh_weapon() -> void:
 		_ammo.text = ""
 	elif gun.is_melee:
 		_ammo.text = gun.display_name
+	elif gun.infinite_ammo:
+		_ammo.text = "∞"
 	elif _weapon.is_reloading:
 		_ammo.text = "Đang nạp đạn..."
 	else:

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/item_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/ammo_308_mesh.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"ammo_308"
+display_name = "Đạn .308"
+description = "Đạn riêng của M700."
+max_stack = 30
+mesh = ExtResource("2")

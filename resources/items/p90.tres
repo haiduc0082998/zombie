@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/weapon_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/p90_mesh.tres" id="2"]
+[ext_resource type="Resource" path="res://resources/items/ammo_57.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"p90"
+display_name = "P90"
+description = "Tiểu liên băng 50 viên nằm trên thân, bắn rất nhanh. Dùng đạn 5.7."
+max_stack = 1
+mesh = ExtResource("2")
+kind = 1
+rest_rotation_degrees = Vector3(0, 0, 90)
+ammo = ExtResource("3")
+magazine_size = 50
+damage = 22.0
+max_range = 65.0
+fire_interval = 0.062
+reload_time = 2.1
+recoil_degrees = 0.55
+hip_spread_degrees = 2.2
+aim_fov = 48.0
+automatic = true
+sight_height = 0.064
+muzzle_position = Vector3(0, 0, -0.26)
+noise_radius = 32.0
+support_position = Vector3(0, -0.08, -0.1)
+grip_position = Vector3(0, -0.08, -0.01)
+accepts = 3
+optic_mount = Vector3(0, 0.053, -0.09)

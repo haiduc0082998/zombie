@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="GearData" format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/gear_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/camo_jacket_mesh.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"camo_jacket"
+display_name = "Áo lính rằn ri"
+description = "Giảm 9% sát thương, nạp đạn nhanh hơn 5%."
+max_stack = 1
+mesh = ExtResource("2")
+rest_rotation_degrees = Vector3(0, 0, 90)
+kind = 13
+protection = 0.09
+reload_bonus = 0.05

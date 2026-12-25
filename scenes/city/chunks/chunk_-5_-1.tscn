@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/city/props_-3_1.res" id="1_rwab3"]
+[ext_resource type="ArrayMesh" path="res://assets/city/decor_-5_-1.res" id="2_jn6hc"]
+[ext_resource type="ArrayMesh" path="res://assets/city/grass_-5_-1.res" id="3_jevkl"]
+[ext_resource type="NavigationMesh" path="res://assets/city/nav_-5_-1.res" id="4_u2rnm"]
+
+[node name="Chunk_-5_-1" type="Node3D" unique_id=1940033413]
+
+[node name="Props133" type="Node3D" parent="." unique_id=1895870401]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -170, 0, -34)
+
+[node name="Mesh" type="MeshInstance3D" parent="Props133" unique_id=1429442098]
+mesh = ExtResource("1_rwab3")
+
+[node name="Body" type="StaticBody3D" parent="Props133" unique_id=1782312688 groups=["nav_source"]]
+
+[node name="Decor" type="Node3D" parent="." unique_id=1174979432]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -170, 0, -34)
+
+[node name="Mesh" type="MeshInstance3D" parent="Decor" unique_id=1109581180]
+mesh = ExtResource("2_jn6hc")
+
+[node name="Body" type="StaticBody3D" parent="Decor" unique_id=1276894325 groups=["nav_source"]]
+
+[node name="Grass" type="MeshInstance3D" parent="." unique_id=1044279366]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -170, 0, -34)
+cast_shadow = 0
+visibility_range_end = 62.0
+mesh = ExtResource("3_jevkl")
+
+[node name="Navigation" type="NavigationRegion3D" parent="." unique_id=546618874]
+navigation_mesh = ExtResource("4_u2rnm")

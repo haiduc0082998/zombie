@@ -31,6 +31,8 @@ const HIT_MASK := 1 | 8
 var equipped: WeaponData
 var is_aiming := false
 var is_reloading := false
+## Mắt đã áp vào kính: HUD vẽ vòng kính, khẩu súng tạm ẩn.
+var is_scoped := false
 ## Do ViewMotion đặt mỗi khung hình.
 var sway_position := Vector3.ZERO
 var sway_rotation := Vector3.ZERO
@@ -89,13 +91,14 @@ func _process(delta: float) -> void:
 	_kick = move_toward(_kick, 0.0, 0.4 * delta)
 	var target := HIP_POSITION
 	if is_aiming:
-		target = Vector3(0.0, -equipped.sight_height, -AIM_DISTANCE)
+		target = Vector3(0.0, -equipped.sight(), -AIM_DISTANCE)
 	if is_reloading:
 		target = HIP_POSITION + RELOAD_OFFSET
 	position = position.lerp(target, 1.0 - exp(-14.0 * delta))
+	is_scoped = is_aiming and equipped.looks_through_lens() and position.distance_to(target) < 0.03
 	_hold.position = sway_position + _swing_position + Vector3(0.0, 0.0, _kick)
 	_hold.rotation = sway_rotation + _swing_rotation
-	_hold.visible = climb_progress <= 0.0
+	_hold.visible = climb_progress <= 0.0 and not is_scoped
 	if climb_progress > 0.0:
 		_pose_climbing_arm(_free_left, -1.0)
 		_pose_climbing_arm(_free_right, 1.0)
@@ -158,14 +161,21 @@ func toggle(weapon: WeaponData) -> void:
 	_stop_swing()
 	_swing_position = Vector3.ZERO
 	_swing_rotation = Vector3.ZERO
-	_model.mesh = equipped.mesh if equipped else null
+	refresh_model()
 	if equipped:
-		_flash.position = equipped.muzzle_position
 		_arm_right.position = equipped.grip_position
 		_arm_left.position = equipped.support_position
 	_arm_right.visible = equipped != null
 	_arm_left.visible = equipped != null and equipped.support_position != Vector3.ZERO
 	position = HIP_POSITION + RELOAD_OFFSET
+	changed.emit()
+
+
+## Gọi sau khi gắn hoặc tháo phụ kiện của khẩu đang cầm.
+func refresh_model() -> void:
+	_model.mesh = equipped.mesh if equipped else null
+	if equipped:
+		_flash.position = equipped.muzzle_position
 	changed.emit()
 
 
@@ -182,16 +192,17 @@ func try_fire() -> bool:
 		_cooldown = equipped.fire_interval
 		_start_swing()
 		return true
-	if equipped.rounds_loaded <= 0:
+	if not equipped.infinite_ammo and equipped.rounds_loaded <= 0:
 		notified.emit("Băng đạn trống, nhấn R để nạp" if reserve_rounds() > 0 else "Hết đạn")
 		return false
-	equipped.rounds_loaded -= 1
+	if not equipped.infinite_ammo:
+		equipped.rounds_loaded -= 1
 	_cooldown = equipped.fire_interval
-	_flash_left = FLASH_SECONDS
+	_flash_left = 0.0 if equipped.hides_flash() else FLASH_SECONDS
 	_kick = KICK_DISTANCE
 	for i in equipped.pellets:
 		_shoot_ray()
-	fired.emit(equipped.recoil_degrees)
+	fired.emit(equipped.recoil())
 	changed.emit()
 	return true
 
@@ -199,13 +210,16 @@ func try_fire() -> bool:
 func start_reload() -> void:
 	if equipped == null or is_reloading or equipped.is_melee:
 		return
-	if equipped.rounds_loaded >= equipped.magazine_size:
+	if equipped.infinite_ammo:
+		notified.emit("Súng này không bao giờ hết đạn")
+		return
+	if equipped.rounds_loaded >= equipped.capacity():
 		return
 	if reserve_rounds() == 0:
 		notified.emit("Không còn đạn trong túi")
 		return
 	is_reloading = true
-	_reload_left = equipped.reload_time * (1.0 - _equipment.reload_bonus())
+	_reload_left = equipped.reload_seconds() * (1.0 - _equipment.reload_bonus())
 	changed.emit()
 
 
@@ -216,14 +230,14 @@ func reserve_rounds() -> int:
 
 func _finish_reload() -> void:
 	is_reloading = false
-	var needed := equipped.magazine_size - equipped.rounds_loaded
+	var needed := maxi(equipped.capacity() - equipped.rounds_loaded, 0)
 	equipped.rounds_loaded += _inventory.take(equipped.ammo, needed)
 	changed.emit()
 
 
 func _shoot_ray() -> void:
 	var camera: Node3D = get_parent()
-	var spread := 0.0 if is_aiming and equipped.pellets == 1 else deg_to_rad(equipped.hip_spread_degrees)
+	var spread := 0.0 if is_aiming and equipped.pellets == 1 else deg_to_rad(equipped.spread())
 	var offset := Vector2.from_angle(randf() * TAU) * sqrt(randf()) * tan(spread)
 	var direction := (camera.global_basis * Vector3(offset.x, offset.y, -1.0)).normalized()
 	var from := camera.global_position

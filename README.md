@@ -19,21 +19,37 @@ Mở `project.godot` bằng Godot 4.8 rồi nhấn F5.
 | 1 2 3 4 | Rút / cất súng chính 1, súng chính 2, súng lục, dao |
 | B | Bảng xây dựng. Khi đang đặt: chuột trái đặt, R xoay, chuột phải thôi |
 | N | Bảng cộng đồng: xem và giao việc cho thành viên |
+| T | Bật / tắt đèn pin |
 | X | Tháo dỡ công trình đang nhìn, hoàn lại nửa vật liệu |
 | Tab | Mở / đóng túi đồ (chuột trái: dùng, mặc, tháo; chuột phải: bỏ ra) |
 | Esc / click chuột | Thả / bắt lại con trỏ |
+
+Gắn phụ kiện súng: mở túi (Tab), nhấn chuột trái vào phụ kiện để gắn lên khẩu đang cầm; nhấn vào ô phụ kiện để tháo.
 
 Khi mở rương: chuột trái chuyển cả ô giữa túi và kho, chuột phải chuyển 1 món.
 
 ## Cách chơi
 
-Bắt đầu với một con dao trong căn hộ rộng ở tầng 4; trên bàn có balo (20 ô), áo dài tay và túi đeo chéo (4 ô). Ngoài hành lang có một cảnh sát zombie: hạ nó để lấy súng lục, hoặc trèo cửa sổ ra ban công rồi buông xuống từng tầng. Lục nhà, tủ, xe hỏng để tìm đồ; thùng quân sự ở góc tây nam, xác xe tăng và nửa chiếc máy bay rơi có súng tốt nhất nhưng zombie lính canh dày. Tháp đồng hồ (giữa thành phố) và tháp phát sóng (đông nam) giúp định hướng.
+Bắt đầu với một con dao trong căn hộ rộng ở tầng 4; trên bàn có balo (20 ô), áo dài tay và túi đeo chéo (4 ô). Ngoài hành lang có một cảnh sát zombie: hạ nó để lấy súng lục, hoặc trèo cửa sổ ra ban công rồi buông xuống từng tầng. Trong căn hộ còn có một két sắt khóa mã: nhập 05112012 để lấy khẩu M4A1 vô hạn đạn. Lục nhà, tủ, xe hỏng để tìm đồ; chốt quân sự, xác xe tăng và nửa chiếc máy bay rơi trong thành phố có súng tốt nhất nhưng zombie lính canh dày. Tháp đồng hồ và tháp phát sóng giúp định hướng.
 
-Hết đường phố phía bắc là rừng thông: chòi canh và nhà thợ săn có súng săn, súng bắn tỉa; xưởng cưa có nhiều gỗ. Phía đông là nông trại: nhiều đồ ăn, dụng cụ, xăng; cối gió nhìn thấy từ xa.
+Mỗi lần chơi là một bản đồ khác: các khu phố đổi chỗ cho nhau, tám vùng quanh thành phố đổi chỗ và xoay hướng, đồ lục, cửa kẹt và zombie cũng khác. Một nửa bản đồ là sa mạc, nửa kia là đồng bằng; biển gỗ ở mép vùng cho biết sắp vào đâu.
+
+| Nửa sa mạc | Nửa đồng bằng |
+|---|---|
+| Khu quân sự: súng và giáp tốt nhất, đông zombie lính nhất | Rừng thông: súng săn, súng bắn tỉa, gỗ |
+| Khu công nghiệp: vật liệu, dụng cụ; tháp làm mát là mốc nhìn từ xa | Nông trại: đồ ăn, dụng cụ, xăng; có cối gió |
+| Sân bay | Ngoại ô: nhà dân, thức ăn |
+| Mỏ đá: kẻ cướp chiếm giữ | Đầm lầy: xóm chài, tàu đắm |
+
+Số bản đồ hiện lên lúc vào game. Muốn chơi lại đúng bản đồ đó: `godot --path . -- map=12345`, hoặc đặt `map_seed` của node City trong `scenes/city/city.tscn`.
+
+Mỗi ô trang bị có nhiều món để chọn. Đồ nặng (giáp nặng, balo quân đội, mũ chống bạo động) chặn đòn hoặc chứa được nhiều hơn nhưng làm chậm bước; đồ nhẹ thì ngược lại.
 
 Tường phá được từng mảng: vách trong nhà dùng dao (rất lâu), rìu hoặc súng; tường gạch ngoài cần rìu hoặc búa tạ. Tiếng đập gọi zombie tới, và con to (brute) cũng biết đập tường.
 
-Trong thành phố còn có: kẻ cướp (đeo khăn đỏ) giữ tiệm súng, ngân hàng và một trại ở phía nam; hạ họ thì lấy được vũ khí họ cầm. Xây giường và rương kho, rồi tìm 5 người sống sót (chấm xanh dương trên bản đồ) để lập căn cứ.
+Trong thành phố còn có: kẻ cướp (đeo khăn đỏ) giữ tiệm súng, ngân hàng và một trại riêng; hạ họ thì lấy được vũ khí họ cầm. Xây giường và rương kho, rồi tìm 5 người sống sót (chấm xanh dương trên bản đồ) để lập căn cứ.
+
+Ngày dài 3 phút, đêm 2 phút. Ban đêm zombie nhìn kém hơn nhưng chạy nhanh hơn, và 22 giờ có một bầy kéo tới chỗ bạn, đông dần theo ngày. Bật đèn pin thì trời tối hay sương mù không giấu được bạn nữa. Sương mù (ở nửa sa mạc là bão cát) che mắt zombie, mưa và bão át tiếng động. Radio báo tin lúc 7 giờ; cứ hai ngày một lần, 10 giờ có thùng tiếp tế thả dù, tìm cột khói đỏ hoặc chấm đỏ trên bản đồ.
 
 Muốn thử nhanh từng hệ thống: mở `scenes/world/test_room.tscn` và nhấn F6.
 
@@ -50,6 +66,9 @@ godot --headless --fixed-fps 60 --path . --script res://tests/raider_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/wall_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/chunk_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/weapon_test.gd
+godot --headless --fixed-fps 60 --path . --script res://tests/attachment_test.gd
+godot --headless --fixed-fps 60 --path . --script res://tests/opening_test.gd
+godot --headless --fixed-fps 60 --path . --script res://tests/weather_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/zombie_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/equipment_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/building_test.gd
@@ -57,7 +76,13 @@ godot --headless --fixed-fps 60 --path . --script res://tests/zombie_types_test.
 godot --headless --fixed-fps 60 --path . --script res://tests/community_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/city_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/wild_test.gd
+godot --headless --fixed-fps 60 --path . --script res://tests/region_test.gd
+godot --headless --fixed-fps 60 --path . --script res://tests/layout_test.gd
 ```
+
+`region_test` chạy lâu; muốn chạy riêng hoặc song song từng vùng thì thêm tên vùng vào cuối, ví dụ `-- farm swamp`. Các tên: `forest farm airport industry quarry swamp military suburb`.
+
+`layout_test` thử một bản đồ xáo trộn; thêm số để thử bản đồ khác, ví dụ `-- 4242`. Các test còn lại dùng bản đồ số 0, đúng như lúc dựng.
 
 Project phải được mở trong editor ít nhất một lần trước đó, hoặc chạy `godot --headless --path . --import`.
 

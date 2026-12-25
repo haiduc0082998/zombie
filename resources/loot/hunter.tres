@@ -14,6 +14,17 @@
 [ext_resource type="Resource" path="res://resources/items/shotgun.tres" id="shotgun"]
 [ext_resource type="Resource" path="res://resources/items/rifle.tres" id="rifle"]
 [ext_resource type="Resource" path="res://resources/items/sniper_rifle.tres" id="sniper_rifle"]
+[ext_resource type="Resource" path="res://resources/items/bandana.tres" id="bandana"]
+[ext_resource type="Resource" path="res://resources/items/chest_rig.tres" id="chest_rig"]
+[ext_resource type="Resource" path="res://resources/items/hiking_pack.tres" id="hiking_pack"]
+[ext_resource type="Resource" path="res://resources/items/ammo_belt.tres" id="ammo_belt"]
+[ext_resource type="Resource" path="res://resources/items/camo_jacket.tres" id="camo_jacket"]
+[ext_resource type="Resource" path="res://resources/items/machete.tres" id="machete"]
+[ext_resource type="Resource" path="res://resources/items/lever_rifle.tres" id="lever_rifle"]
+[ext_resource type="Resource" path="res://resources/items/m700.tres" id="m700"]
+[ext_resource type="Resource" path="res://resources/items/ammo_308.tres" id="ammo_308"]
+[ext_resource type="Resource" path="res://resources/items/scope_4x.tres" id="scope_4x"]
+[ext_resource type="Resource" path="res://resources/items/scope_8x.tres" id="scope_8x"]
 
 [sub_resource type="Resource" id="r_ammo_762"]
 script = ExtResource("e")
@@ -99,9 +110,86 @@ weight = 0.6
 min_count = 1
 max_count = 1
 
+[sub_resource type="Resource" id="r_bandana"]
+script = ExtResource("e")
+item = ExtResource("bandana")
+weight = 0.6
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_chest_rig"]
+script = ExtResource("e")
+item = ExtResource("chest_rig")
+weight = 0.6
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_hiking_pack"]
+script = ExtResource("e")
+item = ExtResource("hiking_pack")
+weight = 0.6
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_ammo_belt"]
+script = ExtResource("e")
+item = ExtResource("ammo_belt")
+weight = 0.7
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_camo_jacket"]
+script = ExtResource("e")
+item = ExtResource("camo_jacket")
+weight = 0.7
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_machete"]
+script = ExtResource("e")
+item = ExtResource("machete")
+weight = 1
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_lever_rifle"]
+script = ExtResource("e")
+item = ExtResource("lever_rifle")
+weight = 1.4
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_m700"]
+script = ExtResource("e")
+item = ExtResource("m700")
+weight = 1.5
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_ammo_308"]
+script = ExtResource("e")
+item = ExtResource("ammo_308")
+weight = 3
+min_count = 5
+max_count = 20
+
+[sub_resource type="Resource" id="r_scope_4x"]
+script = ExtResource("e")
+item = ExtResource("scope_4x")
+weight = 1
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_scope_8x"]
+script = ExtResource("e")
+item = ExtResource("scope_8x")
+weight = 0.6
+min_count = 1
+max_count = 1
+
 [resource]
 script = ExtResource("t")
-entries = Array[ExtResource("e")]([SubResource("r_ammo_762"), SubResource("r_ammo_12g"), SubResource("r_canned_food"), SubResource("r_water_bottle"), SubResource("r_bandage"), SubResource("r_axe"), SubResource("r_long_sleeve_shirt"), SubResource("r_boots"), SubResource("r_backpack"), SubResource("r_shotgun"), SubResource("r_rifle"), SubResource("r_sniper_rifle")])
+entries = Array[ExtResource("e")]([SubResource("r_ammo_762"), SubResource("r_ammo_12g"), SubResource("r_canned_food"), SubResource("r_water_bottle"), SubResource("r_bandage"), SubResource("r_axe"), SubResource("r_long_sleeve_shirt"), SubResource("r_boots"), SubResource("r_backpack"), SubResource("r_shotgun"), SubResource("r_rifle"), SubResource("r_sniper_rifle"), SubResource("r_bandana"), SubResource("r_chest_rig"), SubResource("r_hiking_pack"), SubResource("r_ammo_belt"), SubResource("r_camo_jacket"), SubResource("r_machete"), SubResource("r_lever_rifle"), SubResource("r_m700"), SubResource("r_ammo_308"), SubResource("r_scope_4x"), SubResource("r_scope_8x")])
 min_rolls = 2
-max_rolls = 3
+max_rolls = 4
 empty_chance = 0.05

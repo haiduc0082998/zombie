@@ -25,6 +25,14 @@ const SHOVE_SECONDS := 1.3
 const DETOUR_RATIO := 2.0
 const DETOUR_EXTRA := 4.0
 const SMASH_LOOKAHEAD := 12.0
+## Con đang lang thang ở xa hơn chừng này chỉ tính một trong FAR_STRIDE bước vật lý.
+const FAR_DISTANCE := 26.0
+const FAR_STRIDE := 3
+
+## Trời tối và thời tiết đổi các hệ số này, xem WorldClock.
+static var sight_scale := 1.0
+static var hearing_scale := 1.0
+static var speed_scale := 1.0
 
 @export var max_health := 100.0
 @export var wander_speed := 0.8
@@ -96,6 +104,10 @@ var _shove_velocity := Vector3.ZERO
 var _strike_side := 1.0
 var _scream_left := 0.0
 var _steer_left := 0.0
+var _is_far := false
+var _skipped_seconds := 0.0
+## Bù quãng đường cho các bước bị bỏ, vì move_and_slide() luôn tính theo một bước.
+var _stride := 1.0
 var _steer_direction := Vector3.ZERO
 
 @onready var _agent: NavigationAgent3D = $Agent
@@ -116,12 +128,20 @@ func _ready() -> void:
 	_wait_left = randf_range(1.0, 4.0)
 	_player = get_tree().get_first_node_in_group("player")
 	$Damageable.damaged.connect(_on_damaged)
-	_apply_colors()
+	CharacterLook.apply(_model, [scene_file_path], skin_color, shirt_color, pants_color, true)
 
 
 func _physics_process(delta: float) -> void:
 	if state == State.DEAD:
 		return
+	_stride = 1.0
+	if _is_far and state == State.WANDER:
+		_skipped_seconds += delta
+		if (Engine.get_physics_frames() + get_instance_id()) % FAR_STRIDE != 0:
+			return
+		_stride = _skipped_seconds / delta
+		delta = _skipped_seconds
+	_skipped_seconds = 0.0
 	if not is_instance_valid(_target) or not _target.is_inside_tree():
 		_target = null
 	# Cửa, tường đang bị đánh có thể vừa bị cất đi cùng ô của nó.
@@ -196,8 +216,14 @@ func shove_away(from: Vector3) -> void:
 ## Gọi qua group "zombies" khi có tiếng động.
 func hear_noise(origin: Vector3, radius: float) -> void:
 	# Đang đập tường thì tiếng ồn là do chính nó.
-	if not _is_smashing and state in [State.WANDER, State.SEARCH] and global_position.distance_to(origin) <= radius:
+	if not _is_smashing and state in [State.WANDER, State.SEARCH] and global_position.distance_to(origin) <= radius * hearing_scale:
 		_investigate(origin)
+
+
+## Bị bầy kéo đi: tìm tới chỗ này dù không thấy, không nghe gì.
+func join_horde(point: Vector3) -> void:
+	if not _is_smashing and state in [State.WANDER, State.SEARCH]:
+		_investigate(point)
 
 
 ## Con mồi đang bị đuổi; null nếu không đuổi ai.
@@ -206,6 +232,8 @@ func prey() -> Node3D:
 
 
 func _perceive() -> void:
+	_is_far = (is_instance_valid(_player)
+			and global_position.distance_squared_to(_player.global_position) > FAR_DISTANCE * FAR_DISTANCE)
 	var seen := _find_prey()
 	if seen:
 		_target = seen
@@ -248,7 +276,9 @@ func _sees(body: Node3D) -> bool:
 		return false
 	var to_body := body.global_position - global_position
 	var distance := to_body.length()
-	if distance > sight_range:
+	# Người cầm đèn pin sáng thì bóng tối hay sương không che được.
+	var is_lit := body is Player and (body as Player).flashlight.visible
+	if distance > sight_range * (1.0 if is_lit else sight_scale):
 		return false
 	# Khi đã đuổi thì không mất dấu chỉ vì con mồi vòng sang bên.
 	if state != State.CHASE and distance > close_range:
@@ -349,13 +379,15 @@ func _move(direction: Vector3, delta: float) -> void:
 	if direction == Vector3.ZERO and is_on_floor():
 		velocity = Vector3.ZERO
 		return
-	var speed := wander_speed if state == State.WANDER else chase_speed
+	var speed := wander_speed if state == State.WANDER else chase_speed * speed_scale
 	velocity.x = direction.x * speed
 	velocity.z = direction.z * speed
 	velocity.y = 0.0 if is_on_floor() else velocity.y - _gravity * delta
 	if direction != Vector3.ZERO:
 		_turn_toward(direction, delta)
+	velocity *= _stride
 	move_and_slide()
+	velocity /= _stride
 	if direction != Vector3.ZERO and state != State.WANDER:
 		_attack_blocking_obstacle(direction)
 
@@ -511,23 +543,3 @@ func _animate(delta: float) -> void:
 			right = PI * 0.7
 	_arm_left.rotation.x = lerpf(_arm_left.rotation.x, left, weight)
 	_arm_right.rotation.x = lerpf(_arm_right.rotation.x, right, weight)
-
-
-# Các con cùng loại dùng chung vật liệu để không tốn thêm bộ nhớ.
-func _apply_colors() -> void:
-	for part: MeshInstance3D in [$Model/Head, $Model/ArmLeft/Mesh, $Model/ArmRight/Mesh]:
-		part.material_override = _shared_material(skin_color)
-	$Model/Torso.material_override = _shared_material(shirt_color)
-	$Model/LegLeft/Mesh.material_override = _shared_material(pants_color)
-	$Model/LegRight/Mesh.material_override = _shared_material(pants_color)
-
-
-static var _materials: Dictionary[Color, StandardMaterial3D] = {}
-
-
-static func _shared_material(color: Color) -> StandardMaterial3D:
-	if not _materials.has(color):
-		var material := StandardMaterial3D.new()
-		material.albedo_color = color
-		_materials[color] = material
-	return _materials[color]

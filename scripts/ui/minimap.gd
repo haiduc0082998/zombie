@@ -5,6 +5,7 @@ extends Control
 const PIXELS_PER_METER := 1.35
 const REDRAW_INTERVAL := 0.07
 const BUILDING := Color(0.62, 0.6, 0.55, 0.85)
+const SUPPLIES := Color(1.0, 0.3, 0.2)
 const BACKGROUND := Color(0.1, 0.12, 0.13, 0.75)
 ## Nhóm hiện thành chấm và màu của nó.
 const BLIPS: Dictionary[StringName, Color] = {
@@ -56,5 +57,9 @@ func _draw() -> void:
 			var point := to_map * (Vector2(node.global_position.x, node.global_position.z) - center)
 			if point.length() < radius - 4.0:
 				draw_circle(point, 3.0, BLIPS[group])
+	# Thùng tiếp tế ở ngoài bản đồ thì hiện ở mép, để biết hướng.
+	for drop: Node3D in get_tree().get_nodes_in_group(SupplyDrop.GROUP):
+		var point := to_map * (Vector2(drop.global_position.x, drop.global_position.z) - center)
+		draw_circle(point.limit_length(radius - 5.0), 4.0, SUPPLIES)
 	draw_arc(Vector2.ZERO, radius, 0, TAU, 48, Color(0.85, 0.85, 0.8, 0.8), 1.5, true)
 	draw_colored_polygon([Vector2(0, -8), Vector2(5, 6), Vector2(0, 3), Vector2(-5, 6)], Color.WHITE)

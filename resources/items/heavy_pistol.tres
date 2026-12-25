@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/weapon_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/heavy_pistol_mesh.tres" id="2"]
+[ext_resource type="Resource" path="res://resources/items/ammo_762.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"heavy_pistol"
+display_name = "Súng lục hạng nặng"
+description = "Băng 7 viên, sát thương ngang súng trường, giật mạnh. Dùng đạn 7.62."
+max_stack = 1
+mesh = ExtResource("2")
+kind = 2
+rest_rotation_degrees = Vector3(0, 0, 90)
+ammo = ExtResource("3")
+magazine_size = 7
+damage = 62.0
+max_range = 75.0
+fire_interval = 0.3
+reload_time = 1.9
+recoil_degrees = 4.4
+hip_spread_degrees = 1.9
+sight_height = 0.044
+muzzle_position = Vector3(0, 0.012, -0.24)
+noise_radius = 42.0
+support_position = Vector3(-0.02, -0.09, 0.02)
+accepts = 11
+optic_mount = Vector3(0, 0.037, -0.06)
+magazine_mount = Vector3(0, -0.13, 0.04)

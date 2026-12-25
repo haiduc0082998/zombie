@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="GearData" format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/gear_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/jeans_mesh.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"jeans"
+display_name = "Quần jean"
+description = "Giảm 3% sát thương, thêm 3 ô đồ."
+max_stack = 1
+mesh = ExtResource("2")
+kind = 10
+protection = 0.03
+extra_slots = 3

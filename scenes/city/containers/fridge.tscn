@@ -1,28 +1,30 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/loot/loot_container.gd" id="1_qn6na"]
-[ext_resource type="ArrayMesh" path="res://assets/city/fridge.res" id="2_a0sk0"]
-[ext_resource type="Script" path="res://scripts/world/interactable.gd" id="3_r1jqp"]
-[ext_resource type="Script" path="res://scripts/inventory/inventory.gd" id="4_tpena"]
+[ext_resource type="Script" path="res://scripts/loot/loot_container.gd" id="1_a0sk0"]
+[ext_resource type="Resource" path="res://assets/city/fridge_opening.res" id="2_r1jqp"]
+[ext_resource type="ArrayMesh" path="res://assets/city/fridge.res" id="3_tpena"]
+[ext_resource type="Script" path="res://scripts/world/interactable.gd" id="4_h1s42"]
+[ext_resource type="Script" path="res://scripts/inventory/inventory.gd" id="5_4g7dd"]
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_h1s42"]
-size = Vector3(0.7, 1.75, 0.65)
+[sub_resource type="BoxShape3D" id="BoxShape3D_8w3rb"]
+size = Vector3(0.7, 1.75, 0.59)
 
-[node name="Fridge" type="StaticBody3D" unique_id=1395192013 groups=["nav_source"]]
-script = ExtResource("1_qn6na")
+[node name="Fridge" type="StaticBody3D" unique_id=1641204242 groups=["nav_source"]]
+script = ExtResource("1_a0sk0")
 display_name = "tủ lạnh"
+opening_data = ExtResource("2_r1jqp")
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=89020071]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1298662684]
 visibility_range_end = 45.0
-mesh = ExtResource("2_a0sk0")
+mesh = ExtResource("3_tpena")
 
-[node name="Shape" type="CollisionShape3D" parent="." unique_id=1504284674]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.875, 0)
-shape = SubResource("BoxShape3D_h1s42")
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=555487685]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.875, -0.03)
+shape = SubResource("BoxShape3D_8w3rb")
 
-[node name="Interactable" type="Node" parent="." unique_id=608673544]
-script = ExtResource("3_r1jqp")
+[node name="Interactable" type="Node" parent="." unique_id=1126702124]
+script = ExtResource("4_h1s42")
 
-[node name="Inventory" type="Node" parent="." unique_id=1317957281]
-script = ExtResource("4_tpena")
+[node name="Inventory" type="Node" parent="." unique_id=733748167]
+script = ExtResource("5_4g7dd")
 capacity = 18

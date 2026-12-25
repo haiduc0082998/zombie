@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="GearData" format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/gear_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/chest_rig_mesh.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"chest_rig"
+display_name = "Đai đeo ngực"
+description = "Thêm 6 ô đồ, nạp đạn nhanh hơn 10%."
+max_stack = 1
+mesh = ExtResource("2")
+kind = 6
+extra_slots = 6
+reload_bonus = 0.1

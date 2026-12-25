@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/city/containers/military_crate.tscn" id="1_lmkg0"]
+[ext_resource type="Resource" path="res://resources/loot/military.tres" id="2_tb87t"]
+[ext_resource type="PackedScene" path="res://scenes/city/containers/medical_cabinet.tscn" id="3_kxihv"]
+[ext_resource type="Resource" path="res://resources/loot/medical.tres" id="4_w3b5i"]
+[ext_resource type="PackedScene" path="res://scenes/zombies/soldier_zombie.tscn" id="5_315wo"]
+[ext_resource type="ArrayMesh" path="res://assets/city/props_-4_7.res" id="6_q0jvj"]
+[ext_resource type="ArrayMesh" path="res://assets/city/grass_-6_5.res" id="7_1wgse"]
+[ext_resource type="NavigationMesh" path="res://assets/city/nav_-6_5.res" id="8_6wyn4"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_d1d5y"]
+size = Vector3(2.2, 1.9, 5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7o0tw"]
+size = Vector3(2, 1.1, 1.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_x4aod"]
+size = Vector3(0.96, 5.4, 0.96)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wbg5h"]
+size = Vector3(0.44, 3.5699925, 0.44)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_diwrt"]
+size = Vector3(0.44, 4.012926, 0.44)
+
+[node name="Chunk_-6_5" type="Node3D" unique_id=1415411013]
+
+[node name="MilitaryCrate19" parent="." unique_id=1456756894 instance=ExtResource("1_lmkg0")]
+transform = Transform3D(0.76604444, 0, 0.6427876, 0, 1, 0, -0.6427876, 0, 0.76604444, -199.4, 0, 172.6)
+table = ExtResource("2_tb87t")
+
+[node name="MedicalCabinet7" parent="." unique_id=482965715 instance=ExtResource("3_kxihv")]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -213.5, 0, 163)
+table = ExtResource("4_w3b5i")
+
+[node name="SoldierZombie24" parent="." unique_id=277497431 instance=ExtResource("5_315wo")]
+transform = Transform3D(-0.22099087, 0, 0.9752759, 0, 1, 0, -0.9752759, 0, -0.22099087, -201.90425, 0.05, 185.01929)
+
+[node name="SoldierZombie25" parent="." unique_id=1635390634 instance=ExtResource("5_315wo")]
+transform = Transform3D(0.35513192, 0, 0.9348162, 0, 1, 0, -0.9348162, 0, 0.35513192, -206.05618, 0.05, 184.94711)
+
+[node name="Props162" type="Node3D" parent="." unique_id=2120655784]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -204, 0, 170)
+
+[node name="Mesh" type="MeshInstance3D" parent="Props162" unique_id=1773774142]
+mesh = ExtResource("6_q0jvj")
+
+[node name="Body" type="StaticBody3D" parent="Props162" unique_id=578065245 groups=["nav_source"]]
+
+[node name="Shape" type="CollisionShape3D" parent="Props162/Body" unique_id=1583054607]
+transform = Transform3D(0.90630776, 0, 0.42261827, 0, 1, 0, -0.42261827, 0, 0.90630776, 0, 1.7, 0)
+shape = SubResource("BoxShape3D_d1d5y")
+
+[node name="Shape2" type="CollisionShape3D" parent="Props162/Body" unique_id=916337677]
+transform = Transform3D(0.90630776, 0.10224062, 0.4100647, 0, 0.9702957, -0.24192192, -0.42261827, 0.21925572, 0.87938654, 1.225593, 1.8, 2.6282926)
+shape = SubResource("BoxShape3D_7o0tw")
+
+[node name="Shape3" type="CollisionShape3D" parent="Props162/Body" unique_id=2146273125]
+transform = Transform3D(0.90630776, -0.42261827, -1.8473232e-08, 0, -4.371139e-08, 1, -0.42261827, -0.90630776, -3.961597e-08, -2.155353, 2.1, -4.6221695)
+shape = SubResource("BoxShape3D_x4aod")
+
+[node name="Shape4" type="CollisionShape3D" parent="Props162/Body" unique_id=1830888486]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.672773, 1.7849963, -10.7024355)
+shape = SubResource("BoxShape3D_wbg5h")
+
+[node name="Shape5" type="CollisionShape3D" parent="Props162/Body" unique_id=1443964071]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.284884, 2.006463, -14.048954)
+shape = SubResource("BoxShape3D_diwrt")
+
+[node name="Grass" type="MeshInstance3D" parent="." unique_id=1707509299]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -204, 0, 170)
+cast_shadow = 0
+visibility_range_end = 62.0
+mesh = ExtResource("7_1wgse")
+
+[node name="Navigation" type="NavigationRegion3D" parent="." unique_id=334380732]
+navigation_mesh = ExtResource("8_6wyn4")

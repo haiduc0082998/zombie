@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/city/props_-1_1.res" id="1_tc8go"]
+[ext_resource type="ArrayMesh" path="res://assets/city/decor_-3_-1.res" id="2_k4jb8"]
+[ext_resource type="ArrayMesh" path="res://assets/city/grass_-3_-1.res" id="3_6x12f"]
+[ext_resource type="NavigationMesh" path="res://assets/city/nav_-3_-1.res" id="4_05j8m"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wc5nk"]
+size = Vector3(0.12, 2.6, 0.12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_j08wt"]
+size = Vector3(0.12, 2.6, 0.12)
+
+[node name="Chunk_-3_-1" type="Node3D" unique_id=1963460341]
+
+[node name="RoadSign18" type="Label3D" parent="." unique_id=1488621687]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -89.33, 2.2, -20.600004)
+visibility_range_end = 50.0
+modulate = Color(0.95, 0.92, 0.82, 1)
+text = "SÂN BAY
+SAO VIỆT"
+font_size = 64
+outline_size = 8
+
+[node name="Props135" type="Node3D" parent="." unique_id=1705965295]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -102, 0, -34)
+
+[node name="Mesh" type="MeshInstance3D" parent="Props135" unique_id=1743008405]
+mesh = ExtResource("1_tc8go")
+
+[node name="Body" type="StaticBody3D" parent="Props135" unique_id=1239846051 groups=["nav_source"]]
+
+[node name="Decor" type="Node3D" parent="." unique_id=1711200219]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -102, 0, -34)
+
+[node name="Mesh" type="MeshInstance3D" parent="Decor" unique_id=1023548632]
+mesh = ExtResource("2_k4jb8")
+
+[node name="Body" type="StaticBody3D" parent="Decor" unique_id=91999255 groups=["nav_source"]]
+
+[node name="Shape" type="CollisionShape3D" parent="Decor/Body" unique_id=949196656]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12.599998, 1.3, 14.399996)
+shape = SubResource("BoxShape3D_wc5nk")
+
+[node name="Shape2" type="CollisionShape3D" parent="Decor/Body" unique_id=184320708]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12.599998, 1.3, 12.399996)
+shape = SubResource("BoxShape3D_j08wt")
+
+[node name="Grass" type="MeshInstance3D" parent="." unique_id=525901407]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -102, 0, -34)
+cast_shadow = 0
+visibility_range_end = 62.0
+mesh = ExtResource("3_6x12f")
+
+[node name="Navigation" type="NavigationRegion3D" parent="." unique_id=742124388]
+navigation_mesh = ExtResource("4_05j8m")

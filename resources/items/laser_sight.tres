@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AttachmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attachment_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/laser_sight_mesh.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"laser_sight"
+display_name = "Đèn laser"
+description = "Phụ kiện tay cầm: bắn từ hông gọn hơn 50%. Bấm trong túi để gắn."
+max_stack = 3
+mesh = ExtResource("2")
+slot = 2
+spread_scale = 0.5

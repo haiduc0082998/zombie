@@ -1,28 +1,30 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/loot/loot_container.gd" id="1_odvhi"]
-[ext_resource type="ArrayMesh" path="res://assets/city/military_crate.res" id="2_4o6ws"]
-[ext_resource type="Script" path="res://scripts/world/interactable.gd" id="3_k3tdg"]
-[ext_resource type="Script" path="res://scripts/inventory/inventory.gd" id="4_swhn6"]
+[ext_resource type="Script" path="res://scripts/loot/loot_container.gd" id="1_4o6ws"]
+[ext_resource type="Resource" path="res://assets/city/military_crate_opening.res" id="2_k3tdg"]
+[ext_resource type="ArrayMesh" path="res://assets/city/military_crate.res" id="3_swhn6"]
+[ext_resource type="Script" path="res://scripts/world/interactable.gd" id="4_hd2cn"]
+[ext_resource type="Script" path="res://scripts/inventory/inventory.gd" id="5_uelgm"]
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_hd2cn"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_16pcs"]
 size = Vector3(1.1, 0.45, 0.6)
 
-[node name="MilitaryCrate" type="StaticBody3D" unique_id=1792382391 groups=["nav_source"]]
-script = ExtResource("1_odvhi")
+[node name="MilitaryCrate" type="StaticBody3D" unique_id=1456756894 groups=["nav_source"]]
+script = ExtResource("1_4o6ws")
 display_name = "thùng quân sự"
+opening_data = ExtResource("2_k3tdg")
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=742101002]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=2018953658]
 visibility_range_end = 45.0
-mesh = ExtResource("2_4o6ws")
+mesh = ExtResource("3_swhn6")
 
-[node name="Shape" type="CollisionShape3D" parent="." unique_id=941342473]
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=541482402]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, 0)
-shape = SubResource("BoxShape3D_hd2cn")
+shape = SubResource("BoxShape3D_16pcs")
 
-[node name="Interactable" type="Node" parent="." unique_id=1676049919]
-script = ExtResource("3_k3tdg")
+[node name="Interactable" type="Node" parent="." unique_id=496033780]
+script = ExtResource("4_hd2cn")
 
-[node name="Inventory" type="Node" parent="." unique_id=280482631]
-script = ExtResource("4_swhn6")
+[node name="Inventory" type="Node" parent="." unique_id=1183676054]
+script = ExtResource("5_uelgm")
 capacity = 18

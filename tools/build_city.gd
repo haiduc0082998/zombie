@@ -15,16 +15,23 @@ const WINDOW := [1.4, 1.0, 2.1]
 const STOREY := 3.2
 ## Chữ cái = loại khu phố, xem _build_block(). Người chơi bắt đầu trong tòa nhà ở Z.
 const LAYOUT: Array[String] = ["TAWTH", "AMTCB", "HZKPT", "FGSAW", "XTRMK"]
-## Các vùng của thế giới, tính bằng ô. Rừng và nông trại do tools/build_wild.gd dựng.
+## Các vùng của thế giới, tính bằng ô. Rừng và nông trại do tools/build_wild.gd dựng, 6 vùng sau do tools/build_outskirts.gd.
 const CITY_CELLS := Rect2i(-2, -2, 5, 5)
 const FOREST_CELLS := Rect2i(-2, -7, 5, 5)
 const FARM_CELLS := Rect2i(3, -2, 5, 5)
-## Từ tâm thành phố tới vách đá.
-const CLIFF := PITCH * 2.5 + 8.0
+const QUARRY_CELLS := Rect2i(-7, -7, 5, 5)
+const SWAMP_CELLS := Rect2i(3, -7, 5, 5)
+const AIRPORT_CELLS := Rect2i(-7, -2, 5, 5)
+const MILITARY_CELLS := Rect2i(-7, 3, 5, 5)
+const INDUSTRY_CELLS := Rect2i(-2, 3, 5, 5)
+const SUBURB_CELLS := Rect2i(3, 3, 5, 5)
+const AREAS: Array[Rect2i] = [CITY_CELLS, FOREST_CELLS, FARM_CELLS, QUARRY_CELLS, SWAMP_CELLS, AIRPORT_CELLS, MILITARY_CELLS, INDUSTRY_CELLS, SUBURB_CELLS]
 ## Biển hiệu: chữ, độ cao, độ lùi ra trước so với tâm nhà.
 const SIGNS: Dictionary[String, Array] = {
 	"bank": ["NGÂN HÀNG", 4.9, 7.63], "gunshop": ["SÚNG & ĐẠN", 3.0, 4.72], "grocery": ["TẠP HÓA", 3.0, 4.72],
 	"market": ["SIÊU THỊ", 3.7, 7.8], "police": ["CẢNH SÁT", 3.0, 6.78], "clinic": ["PHÒNG KHÁM", 2.45, 4.65],
+	"lab": ["VIỆN NGHIÊN CỨU", 3.05, 7.62], "terminal": ["SÂN BAY SAO VIỆT", 5.2, 8.12], "barracks": ["DOANH TRẠI", 2.75, 4.12],
+	"factory": ["NHÀ MÁY THÉP", 5.6, 8.12],
 	"school": ["TRƯỜNG HỌC", 2.95, 7.62], "home_tower": ["CHUNG CƯ", 2.75, 6.62],
 }
 
@@ -42,6 +49,8 @@ const LEAF := Color(0.26, 0.4, 0.18)
 ## Tâm mặt bàn để đồ khởi đầu, tính từ sàn căn hộ tầng 4.
 const HOME_TABLE := Vector3(4.4, 0.75, 1.5)
 const GLASS := Color(0.2, 0.3, 0.38)
+const RING_ROAD := 6.0
+const RING_COLOR := Color(0.4, 0.36, 0.3)
 
 var _material: StandardMaterial3D
 var _random := RandomNumberGenerator.new()
@@ -61,6 +70,8 @@ var _wreck_floors: Array[Transform3D] = []
 var _spawns: PackedVector3Array = []
 var _start := Transform3D.IDENTITY
 var _cells: Dictionary[Vector2i, bool] = {}
+## Phần đứng yên dù các ô đổi chỗ: đường vành đai, vách đá, dây điện nối các khu phố.
+var _frame := Kit.new()
 
 
 func _initialize() -> void:
@@ -68,8 +79,10 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	# Người và zombie phải đứng yên trong lúc dựng, nếu không sẽ bị lưu ở chỗ đã đi lạc tới.
+	paused = true
 	_random.seed = 2026
-	for area: Rect2i in [CITY_CELLS, FOREST_CELLS, FARM_CELLS]:
+	for area in AREAS:
 		for x in range(area.position.x, area.end.x):
 			for y in range(area.position.y, area.end.y):
 				_cells[Vector2i(x, y)] = true
@@ -84,20 +97,25 @@ func _run() -> void:
 	var grass := ShaderMaterial.new()
 	grass.shader = load("res://shaders/grass.gdshader")
 	ResourceSaver.save(grass, "res://assets/city/grass.tres")
+	var street := ShaderMaterial.new()
+	street.shader = load("res://shaders/street.gdshader")
+	ResourceSaver.save(street, "res://assets/city/street.tres")
 	_build_containers()
 	_build_wrecks()
 	_build_buildings()
 	var wild: RefCounted = load("res://tools/build_wild.gd").new(self)
+	var outskirts: RefCounted = load("res://tools/build_outskirts.gd").new(self)
 	wild.build_assets()
-	await _build_city(wild)
+	outskirts.build_assets()
+	await _build_city(wild, outskirts)
 	quit()
 
 
 # --- Lưu mesh và scene ---
 
 
-func _save_mesh(kit: Kit, mesh_name: String) -> ArrayMesh:
-	return _save_resource(kit.commit(_material), mesh_name)
+func _save_mesh(kit: Kit, mesh_name: String, material: Material = _material) -> ArrayMesh:
+	return _save_resource(kit.commit(material), mesh_name)
 
 
 func _save_resource(resource: Resource, resource_name: String) -> Resource:
@@ -176,45 +194,71 @@ func _build_containers() -> void:
 	var kit := Kit.new()
 	kit.box(Vector3(0.95, 1.9, 0.5), Vector3(0, 0.95, 0), WOOD)
 	for x: float in [-0.23, 0.23]:
-		kit.box(Vector3(0.43, 1.75, 0.03), Vector3(x, 0.97, 0.26), WOOD.lightened(0.12), false)
-		kit.box(Vector3(0.03, 0.16, 0.03), Vector3(x * 0.25, 1.0, 0.285), DARK, false)
+		kit.leaf([[Vector3(0.43, 1.75, 0.03), Vector3(x, 0.97, 0.26), WOOD.lightened(0.12)], [Vector3(0.03, 0.16, 0.03), Vector3(x * 0.25, 1.0, 0.285), DARK]],
+				Vector3(signf(x) * 0.445, 0, 0.26), Vector3(0, 105 * signf(x), 0))
+	kit.hollow(Vector3(0.95, 1.9, 0.5), WOOD, 2)
 	_save_container(kit, "wardrobe", "tủ quần áo")
 
 	kit = Kit.new()
 	kit.box(Vector3(1.6, 0.86, 0.6), Vector3(0, 0.43, 0), Color(0.68, 0.64, 0.55))
 	kit.box(Vector3(1.66, 0.05, 0.66), Vector3(0, 0.88, 0), DARK, false)
 	for x: float in [-0.52, 0.0, 0.52]:
-		kit.box(Vector3(0.47, 0.7, 0.03), Vector3(x, 0.45, 0.31), Color(0.78, 0.74, 0.65), false)
+		var side := -1.0 if x < 0.1 else 1.0
+		kit.leaf([[Vector3(0.47, 0.7, 0.03), Vector3(x, 0.45, 0.31), Color(0.78, 0.74, 0.65)], [Vector3(0.03, 0.12, 0.03), Vector3(x - side * 0.17, 0.62, 0.335), METAL]],
+				Vector3(x + side * 0.235, 0, 0.31), Vector3(0, 100 * side, 0))
+	kit.hollow(Vector3(1.6, 0.86, 0.6), Color(0.68, 0.64, 0.55), 1)
+	kit.frame.box(Vector3(1.66, 0.05, 0.66), Vector3(0, 0.88, 0), DARK, false)
 	_save_container(kit, "counter", "tủ bếp")
 
 	kit = Kit.new()
-	kit.box(Vector3(0.7, 1.75, 0.65), Vector3(0, 0.875, 0), Color(0.82, 0.83, 0.82))
-	kit.box(Vector3(0.68, 0.02, 0.02), Vector3(0, 1.2, 0.33), DARK, false)
-	kit.box(Vector3(0.03, 0.4, 0.04), Vector3(-0.27, 0.9, 0.345), METAL, false)
+	var enamel := Color(0.82, 0.83, 0.82)
+	kit.box(Vector3(0.7, 1.75, 0.59), Vector3(0, 0.875, -0.03), enamel)
+	for door: Array in [[0.6, 1.17, 0.9], [1.475, 0.53, 1.38]]:
+		kit.leaf([[Vector3(0.7, door[1], 0.06), Vector3(0, door[0], 0.297), enamel.lightened(0.04)], [Vector3(0.03, 0.3 if door[1] > 1.0 else 0.18, 0.04), Vector3(-0.27, door[2], 0.345), METAL]],
+				Vector3(0.35, 0, 0.297), Vector3(0, 110 if door[1] > 1.0 else 65, 0))
+	kit.hollow(Vector3(0.7, 1.75, 0.6), Color(0.9, 0.93, 0.95), 4)
 	_save_container(kit, "fridge", "tủ lạnh")
 
 	kit = Kit.new()
-	kit.box(Vector3(1.9, 1.7, 0.08), Vector3(0, 0.85, 0), METAL, false)
+	kit.frame = Kit.new()
+	var pulled := []
 	for y: float in [0.12, 0.62, 1.12]:
-		kit.box(Vector3(1.9, 0.05, 0.7), Vector3(0, y, 0), METAL.lightened(0.15), false)
 		for i in 7:
 			var side := 0.18 if i % 2 == 0 else -0.18
-			kit.box(Vector3(0.16, 0.2 + 0.03 * (i % 3), 0.16), Vector3(-0.78 + i * 0.26, y + 0.13, side),
-					Color.from_hsv(fmod(i * 0.17 + y, 1.0), 0.45, 0.6), false)
+			var goods := [Vector3(0.16, 0.2 + 0.03 * (i % 3), 0.16), Vector3(-0.78 + i * 0.26, y + 0.13, side), Color.from_hsv(fmod(i * 0.17 + y, 1.0), 0.45, 0.6)]
+			if i == 2 or (i == 4 and y > 0.5):
+				pulled.append(goods)
+			else:
+				kit.box(goods[0], goods[1], goods[2], false)
+				kit.frame.box(goods[0], goods[1], goods[2], false)
+	for target: Kit in [kit, kit.frame]:
+		target.box(Vector3(1.9, 1.7, 0.08), Vector3(0, 0.85, 0), METAL, false)
+		for y: float in [0.12, 0.62, 1.12]:
+			target.box(Vector3(1.9, 0.05, 0.7), Vector3(0, y, 0), METAL.lightened(0.15), false)
+	for goods: Array in pulled:
+		kit.leaf([goods], goods[1], Vector3(0, 38, 0), Vector3(0.05, 0, 0.1))
 	kit.shapes.append([Vector3(1.9, 1.7, 0.7), Vector3(0, 0.85, 0), Basis()])
 	_save_container(kit, "shelf", "kệ hàng")
 
 	kit = Kit.new()
 	kit.box(Vector3(1.2, 1.85, 0.5), Vector3(0, 0.925, 0), Color(0.3, 0.38, 0.45))
 	for x: float in [-0.4, 0.0, 0.4]:
-		kit.box(Vector3(0.36, 1.75, 0.02), Vector3(x, 0.93, 0.255), Color(0.36, 0.45, 0.53), false)
-		kit.box(Vector3(0.2, 0.02, 0.02), Vector3(x, 1.6, 0.27), DARK, false)
+		kit.leaf([[Vector3(0.36, 1.75, 0.02), Vector3(x, 0.93, 0.255), Color(0.36, 0.45, 0.53)], [Vector3(0.2, 0.02, 0.02), Vector3(x, 1.6, 0.27), DARK],
+				[Vector3(0.2, 0.02, 0.02), Vector3(x, 1.52, 0.27), DARK], [Vector3(0.03, 0.1, 0.03), Vector3(x + 0.13, 0.95, 0.27), METAL]],
+				Vector3(x - 0.18, 0, 0.255), Vector3(0, -100.0 + x * 60.0, 0))
+	kit.hollow(Vector3(1.2, 1.85, 0.5), Color(0.3, 0.38, 0.45), 1)
+	for x: float in [-0.2, 0.2]:
+		kit.frame.box(Vector3(0.03, 1.8, 0.46), Vector3(x, 0.93, 0), Color(0.24, 0.3, 0.37), false)
 	_save_container(kit, "locker", "tủ sắt")
 
 	kit = Kit.new()
 	kit.box(Vector3(0.9, 1.7, 0.4), Vector3(0, 0.85, 0), Color(0.86, 0.87, 0.86))
-	kit.box(Vector3(0.3, 0.09, 0.02), Vector3(0, 1.25, 0.21), Color(0.75, 0.15, 0.15), false)
-	kit.box(Vector3(0.09, 0.3, 0.02), Vector3(0, 1.25, 0.21), Color(0.75, 0.15, 0.15), false)
+	kit.leaf([[Vector3(0.84, 1.62, 0.025), Vector3(0, 0.85, 0.21), Color(0.92, 0.93, 0.92)], [Vector3(0.3, 0.09, 0.02), Vector3(0, 1.25, 0.225), Color(0.75, 0.15, 0.15)],
+			[Vector3(0.09, 0.3, 0.02), Vector3(0, 1.25, 0.225), Color(0.75, 0.15, 0.15)], [Vector3(0.03, 0.16, 0.03), Vector3(0.36, 0.85, 0.235), METAL]],
+			Vector3(-0.42, 0, 0.21), Vector3(0, -112, 0))
+	kit.hollow(Vector3(0.9, 1.7, 0.4), Color(0.86, 0.87, 0.86), 3)
+	for i in 6:
+		kit.frame.box(Vector3(0.09, 0.14, 0.09), Vector3(-0.28 + (i % 3) * 0.27, 0.51 + (i / 3) * 0.425, 0.02), [Color(0.75, 0.3, 0.2), Color(0.9, 0.88, 0.8), Color(0.3, 0.5, 0.65)][i % 3], false)
 	_save_container(kit, "medical_cabinet", "tủ thuốc")
 
 	kit = Kit.new()
@@ -222,41 +266,60 @@ func _build_containers() -> void:
 	kit.box(Vector3(1.7, 0.84, 0.6), Vector3(0, 0.42, 0), Color(0.55, 0.2, 0.15), false)
 	kit.box(Vector3(0.3, 0.12, 0.2), Vector3(-0.5, 0.98, 0), METAL, false)
 	kit.box(Vector3(0.5, 0.05, 0.08), Vector3(0.3, 0.95, 0.1), METAL, false, Vector3(0, 25, 0))
+	for x: float in [-0.42, 0.42]:
+		_drawer(kit, Vector3(0.74, 0.22, 0.4), Vector3(x, 0.68, 0.3), Color(0.62, 0.25, 0.18), 0.26 if x < 0.0 else 0.0)
 	kit.shapes.append([Vector3(1.8, 0.95, 0.7), Vector3(0, 0.475, 0), Basis()])
 	_save_container(kit, "workbench", "bàn dụng cụ")
 
 	kit = Kit.new()
-	kit.box(Vector3(1.0, 0.8, 1.0), Vector3(0, 0.4, 0), WOOD.lightened(0.1))
-	for y: float in [0.08, 0.72]:
-		kit.box(Vector3(1.05, 0.1, 1.05), Vector3(0, y, 0), WOOD, false)
+	kit.box(Vector3(1.0, 0.74, 1.0), Vector3(0, 0.37, 0), WOOD.lightened(0.1))
+	kit.box(Vector3(1.05, 0.1, 1.05), Vector3(0, 0.08, 0), WOOD, false)
+	kit.leaf([[Vector3(1.05, 0.08, 1.05), Vector3(0, 0.76, 0), WOOD], [Vector3(0.12, 0.03, 1.0), Vector3(-0.3, 0.81, 0), WOOD.darkened(0.15)], [Vector3(0.12, 0.03, 1.0), Vector3(0.3, 0.81, 0), WOOD.darkened(0.15)]],
+			Vector3(0, 0.74, -0.52), Vector3(-72, 0, 0))
+	kit.hollow(Vector3(1.0, 0.72, 1.0), WOOD.lightened(0.1), 0, true)
+	kit.frame.box(Vector3(1.05, 0.1, 0.03), Vector3(0, 0.08, 0.51), WOOD, false)
 	_save_container(kit, "box", "thùng gỗ")
 
 	kit = Kit.new()
 	kit.box(Vector3(1.4, 0.06, 0.7), Vector3(0, 0.74, 0), WOOD.lightened(0.15), false)
 	for x: float in [-0.5, 0.5]:
 		kit.box(Vector3(0.36, 0.7, 0.62), Vector3(x, 0.36, 0), WOOD, false)
+	for x: float in [-0.5, 0.5]:
+		for y: float in [0.24, 0.54]:
+			_drawer(kit, Vector3(0.3, 0.24, 0.4), Vector3(x, y, 0.3), WOOD.lightened(0.08), 0.28 if x > 0.0 and y > 0.5 else (0.16 if x < 0.0 and y < 0.5 else 0.0))
 	kit.shapes.append([Vector3(1.4, 0.77, 0.7), Vector3(0, 0.385, 0), Basis()])
 	_save_container(kit, "desk", "bàn làm việc")
 
 	kit = Kit.new()
 	kit.box(Vector3(1.1, 0.45, 0.6), Vector3(0, 0.225, 0), Color(0.25, 0.3, 0.18))
-	kit.box(Vector3(1.14, 0.08, 0.64), Vector3(0, 0.47, 0), Color(0.18, 0.22, 0.13), false)
+	kit.leaf([[Vector3(1.14, 0.08, 0.64), Vector3(0, 0.47, 0), Color(0.18, 0.22, 0.13)], [Vector3(0.1, 0.1, 0.02), Vector3(-0.35, 0.45, 0.325), METAL], [Vector3(0.1, 0.1, 0.02), Vector3(0.35, 0.45, 0.325), METAL]],
+			Vector3(0, 0.45, -0.32), Vector3(-75, 0, 0))
+	kit.hollow(Vector3(1.1, 0.45, 0.6), Color(0.25, 0.3, 0.18), 0, true)
+	kit.frame.box(Vector3(0.4, 0.12, 0.01), Vector3(0, 0.25, 0.305), Color(0.8, 0.75, 0.5), false)
 	kit.box(Vector3(0.4, 0.12, 0.01), Vector3(0, 0.25, 0.305), Color(0.8, 0.75, 0.5), false)
 	_save_container(kit, "military_crate", "thùng quân sự")
 
 	kit = Kit.new()
+	kit.frame = Kit.new()
 	for row in 3:
 		for i in 4 - row:
-			kit.box(Vector3(2.0, 0.2, 0.22), Vector3(0.03 * row, 0.11 + row * 0.21, -0.36 + row * 0.12 + i * 0.24),
-					WOOD.lightened(0.08 * (i % 3)), false)
+			var log := [Vector3(2.0, 0.2, 0.22), Vector3(0.03 * row, 0.11 + row * 0.21, -0.36 + row * 0.12 + i * 0.24), WOOD.lightened(0.08 * (i % 3))]
+			if row == 2 and i == 1:
+				kit.leaf([log], log[1], Vector3(100, 6, 0), Vector3(0.05, -0.42, 0.5))
+				continue
+			kit.box(log[0], log[1], log[2], false)
+			kit.frame.box(log[0], log[1], log[2], false)
 	kit.shapes.append([Vector3(2.0, 0.65, 1.0), Vector3(0, 0.325, 0), Basis()])
 	_save_container(kit, "wood_pile", "đống gỗ")
 
 	kit = Kit.new()
 	kit.box(Vector3(1.0, 1.5, 0.75), Vector3(0, 0.75, 0), Color(0.34, 0.37, 0.4))
-	kit.box(Vector3(0.86, 1.36, 0.04), Vector3(0, 0.75, 0.38), Color(0.42, 0.45, 0.48), false)
-	kit.box(Vector3(0.3, 0.05, 0.05), Vector3(0.15, 0.8, 0.42), Color(0.8, 0.68, 0.3), false)
-	kit.box(Vector3(0.05, 0.3, 0.05), Vector3(0.15, 0.8, 0.42), Color(0.8, 0.68, 0.3), false)
+	var gold := Color(0.8, 0.68, 0.3)
+	kit.leaf([[Vector3(0.86, 1.36, 0.06), Vector3(0, 0.75, 0.39), Color(0.42, 0.45, 0.48)], [Vector3(0.3, 0.05, 0.05), Vector3(0.15, 0.8, 0.44), gold], [Vector3(0.05, 0.3, 0.05), Vector3(0.15, 0.8, 0.44), gold]],
+			Vector3(-0.43, 0, 0.39), Vector3(0, -115, 0))
+	kit.hollow(Vector3(1.0, 1.5, 0.75), Color(0.34, 0.37, 0.4), 2)
+	for i in 5:
+		kit.frame.box(Vector3(0.2, 0.07, 0.1), Vector3(-0.28 + (i % 3) * 0.24, 0.55 if i < 3 else 0.62, 0.1), gold, false)
 	_save_container(kit, "safe", "két sắt")
 
 	kit = Kit.new()
@@ -265,6 +328,8 @@ func _build_containers() -> void:
 	for i in 3:
 		kit.box(Vector3(1.0, 0.07, 0.05), Vector3(-0.15, 1.1 + i * 0.32, -0.13), DARK, false)
 		kit.box(Vector3(0.35, 0.12, 0.05), Vector3(0.5, 1.07 + i * 0.32, -0.13), WOOD.darkened(0.4), false)
+	for x: float in [-0.44, 0.44]:
+		_drawer(kit, Vector3(0.8, 0.5, 0.36), Vector3(x, 0.45, 0.2), WOOD, 0.26 if x > 0.0 else 0.0)
 	kit.shapes.append([Vector3(1.8, 2.0, 0.12), Vector3(0, 1.0, -0.2), Basis()])
 	_save_container(kit, "gun_rack", "giá súng")
 
@@ -284,7 +349,9 @@ func _build_wrecks() -> void:
 		for i in 6:
 			kit.box(Vector3(0.1, 0.55, 0.55), Vector3(x * 1.2, 0.42, -2.5 + i), olive.darkened(0.35), false, Vector3(i * 15, 0, 0))
 	kit.box(Vector3(2.2, 0.75, 2.7), Vector3(0.05, 1.72, 0.4), olive.lightened(0.05), false, Vector3(0, 14, 0))
-	kit.box(Vector3(0.8, 0.12, 0.8), Vector3(0.45, 2.15, 0.8), olive.darkened(0.2), false, Vector3(0, 14, 0))
+	kit.box(Vector3(0.8, 0.1, 0.8), Vector3(0.45, 2.14, 0.8), olive.darkened(0.3), false, Vector3(0, 14, 0))
+	kit.leaf([[Vector3(0.72, 0.07, 0.72), Vector3(0.45, 2.22, 0.8), olive.darkened(0.15), Vector3(0, 14, 0)]], Vector3(0.45, 2.2, 1.14), Vector3(100, 0, 0))
+	kit.recess(Vector3(0.6, 0.02, 0.6), Vector3(0.45, 2.19, 0.8))
 	kit.box(Vector3(0.2, 0.2, 4.0), Vector3(-0.78, 1.72, -2.9), olive.darkened(0.12), false, Vector3(-4, 14, 0))
 	kit.box(Vector3(0.3, 0.3, 0.5), Vector3(-1.22, 1.86, -4.7), DARK, false, Vector3(-4, 14, 0))
 	kit.box(Vector3(1.6, 0.06, 1.0), Vector3(0, 1.38, 2.5), Color(0.14, 0.12, 0.11), false)
@@ -303,6 +370,10 @@ func _build_wrecks() -> void:
 		for z: float in [-2.9, 2.9]:
 			kit.box(Vector3(0.32, 0.95, 0.95), Vector3(x, 0.48, z), DARK, false)
 	kit.box(Vector3(1.6, 0.3, 0.05), Vector3(0, 2.5, 4.52), Color(0.85, 0.82, 0.7), false)
+	for side: float in [-1.0, 1.0]:
+		kit.leaf([[Vector3(0.05, 2.0, 0.95), Vector3(side * 1.28, 1.42, 3.5), paint.lightened(0.05)], [Vector3(0.06, 0.8, 0.7), Vector3(side * 1.285, 1.9, 3.5), DARK]],
+				Vector3(side * 1.28, 0, 3.5), Vector3.ZERO, Vector3(side * 0.04, 0, -0.9))
+		kit.recess(Vector3(0.02, 1.95, 0.9), Vector3(side * 1.262, 1.42, 3.5))
 	kit.shapes.append([Vector3(2.5, 2.7, 9.0), Vector3(0, 1.35, 0), Basis()])
 	_save_container(kit, "bus", "xe buýt")
 
@@ -312,6 +383,8 @@ func _make_car(color: Color) -> Kit:
 	kit.box(Vector3(1.75, 0.55, 4.1), Vector3(0, 0.6, 0), color, false)
 	kit.box(Vector3(1.55, 0.5, 2.0), Vector3(0, 1.1, 0.25), DARK, false)
 	kit.box(Vector3(1.6, 0.06, 1.8), Vector3(0, 1.38, 0.25), color.darkened(0.15), false)
+	kit.leaf([[Vector3(1.6, 0.05, 1.2), Vector3(0, 0.9, -1.42), color.lightened(0.06)], [Vector3(1.4, 0.03, 1.0), Vector3(0, 0.875, -1.42), DARK]], Vector3(0, 0.89, -0.8), Vector3(52, 0, 0))
+	kit.recess(Vector3(1.4, 0.015, 1.05), Vector3(0, 0.879, -1.42))
 	for x: float in [-0.8, 0.8]:
 		for z: float in [-1.3, 1.3]:
 			kit.box(Vector3(0.22, 0.6, 0.6), Vector3(x, 0.3, z), DARK, false)
@@ -321,15 +394,46 @@ func _make_car(color: Color) -> Kit:
 	return kit
 
 
+## Ngăn kéo: `at` là giữa mặt trước, `size.z` là độ sâu. `pull` = 0 thì chỉ vẽ mặt ngăn, không kéo ra.
+func _drawer(kit: Kit, size: Vector3, at: Vector3, color: Color, pull: float) -> void:
+	var front := [[Vector3(size.x, size.y, 0.03), at + Vector3(0, 0, 0.015), color], [Vector3(size.x * 0.35, 0.03, 0.03), at + Vector3(0, 0, 0.045), DARK]]
+	if pull <= 0.0:
+		for entry: Array in front:
+			kit.box(entry[0], entry[1], entry[2], false)
+		return
+	kit.leaf(front, at, Vector3.ZERO, Vector3(0, 0, pull))
+	# Thân ngăn kéo chỉ thấy khi đã kéo ra.
+	var body := []
+	for x: float in [-1.0, 1.0]:
+		body.append([Vector3(0.02, size.y * 0.75, size.z), at + Vector3(x * (size.x * 0.46), 0, -size.z / 2.0), color.darkened(0.2)])
+	body.append([Vector3(size.x * 0.92, 0.02, size.z), at + Vector3(0, -size.y * 0.36, -size.z / 2.0), color.darkened(0.45)])
+	kit.leaf(body, at, Vector3.ZERO, Vector3(0, 0, pull), true)
+
+
+## null nếu món đồ không có phần nào mở được.
+func _save_opening(kit: Kit, id: String) -> OpeningData:
+	if kit.leaves.is_empty():
+		return null
+	var data := OpeningData.new()
+	data.frame = kit.frame.commit(_material) if kit.frame else null
+	for entry: Array in kit.leaves:
+		data.leaves.append((entry[0] as Kit).commit(_material))
+		data.pivots.append(entry[1])
+		data.turns.append(entry[2])
+		data.slides.append(entry[3])
+	return _save_resource(data, id + "_opening") as OpeningData
+
+
 func _save_container(kit: Kit, id: String, display_name: String) -> void:
 	var body := StaticBody3D.new()
 	body.name = id.to_pascal_case()
 	body.set_script(load("res://scripts/loot/loot_container.gd"))
 	body.set("display_name", display_name)
+	body.set("opening_data", _save_opening(kit, id))
 	body.add_to_group("nav_source", true)
 	var mesh := MeshInstance3D.new()
 	mesh.mesh = _save_mesh(kit, id)
-	mesh.visibility_range_end = 80.0 if id.begins_with("car") or id in ["tank", "bus", "tractor"] else 45.0
+	mesh.visibility_range_end = 80.0 if id.begins_with("car") or id in ["tank", "bus", "tractor", "truck", "cargo"] else 45.0
 	_add(body, mesh, "Mesh", body)
 	_add_shapes(kit, body, body)
 	var interactable := Node.new()
@@ -658,7 +762,47 @@ func _furnish_home(kit: Kit, y: float) -> void:
 	kit.box(Vector3(1.6, 0.75, 0.9), Vector3(-2.4, y + 0.375, 4.4), WOOD.lightened(0.1))
 	kit.box(Vector3(0.9, 0.45, 2.2), Vector3(-6.8, y + 0.225, 3.8), Color(0.5, 0.36, 0.34))
 	kit.box(Vector3(0.25, 0.45, 2.2), Vector3(-7.15, y + 0.65, 3.8), Color(0.44, 0.31, 0.29), false)
-	kit.box(Vector3(2.0, 0.02, 2.6), Vector3(-5.2, y + 0.04, 3.8), Color(0.55, 0.45, 0.33), false)
+	# Tất cả dưới đây nằm chung một mesh với tòa nhà nên không thêm lượt vẽ nào.
+	var trim := Color(0.88, 0.85, 0.78)
+	var rug := Color(0.52, 0.2, 0.17)
+	for ring: Array in [[2.4, 3.0, rug], [2.1, 2.7, Color(0.85, 0.72, 0.5)], [1.9, 2.5, rug.darkened(0.25)], [0.9, 1.3, Color(0.8, 0.62, 0.4)]]:
+		kit.box(Vector3(ring[0], 0.012, ring[1]), Vector3(-5.2, y + 0.045 + 0.004 * (2.4 - ring[0]) * 4.0, 3.8), ring[2], false)
+	# Chân tường.
+	for wall: Array in [[-3.05, 1.3, 8.4], [4.95, 1.3, 4.6]]:
+		kit.box(Vector3(wall[2], 0.12, 0.03), Vector3(wall[0], y + 0.06, 1.115), trim, false)
+	kit.box(Vector3(14.6, 0.12, 0.03), Vector3(0, y + 0.06, 6.285), trim, false)
+	for x: float in [-7.285, 7.285]:
+		kit.box(Vector3(0.03, 0.12, 5.2), Vector3(x, y + 0.06, 3.7), trim, false)
+	# Khung cửa sổ, thanh treo và rèm vén hai bên.
+	for x: float in [-5.6, -1.8, 1.6, 4.4]:
+		kit.box(Vector3(1.6, 0.06, 0.16), Vector3(x, y + 0.97, 6.24), trim, false)
+		kit.box(Vector3(2.1, 0.035, 0.035), Vector3(x, y + 2.3, 6.2), DARK, false)
+		for side: float in [-1.0, 1.0]:
+			for fold in 3:
+				kit.box(Vector3(0.09, 1.5, 0.05 + 0.03 * (fold % 2)), Vector3(x + side * (0.78 + fold * 0.085), y + 1.54, 6.21), Color(0.62, 0.34, 0.26).lightened(0.08 * (fold % 2)), false)
+	# Tranh treo tường: [vị trí, màu nền, màu giữa].
+	for art: Array in [[Vector3(4.4, 1.75, 1.115), Color(0.3, 0.46, 0.55), Color(0.85, 0.66, 0.36)], [Vector3(3.2, 1.8, 1.115), Color(0.45, 0.55, 0.36), Color(0.82, 0.8, 0.66)], [Vector3(-5.9, 1.75, 1.115), Color(0.66, 0.4, 0.28), Color(0.25, 0.28, 0.4)]]:
+		kit.box(Vector3(0.76, 0.56, 0.025), art[0] + Vector3(0, y, 0), WOOD.darkened(0.25), false)
+		kit.box(Vector3(0.66, 0.46, 0.03), art[0] + Vector3(0, y, 0.002), art[1], false)
+		kit.box(Vector3(0.66, 0.16, 0.032), art[0] + Vector3(0, y - 0.15, 0.003), art[1].darkened(0.35), false)
+		kit.box(Vector3(0.14, 0.14, 0.034), art[0] + Vector3(0.14, y + 0.08, 0.004), art[2], false)
+	# Gối ghế, bát đĩa trên bàn ăn, bốn ghế đẩu.
+	for z: float in [3.05, 4.5]:
+		kit.box(Vector3(0.18, 0.36, 0.42), Vector3(-6.92, y + 0.66, z), Color(0.82, 0.66, 0.4), false, Vector3(0, 0, 14))
+	for x: float in [-2.8, -2.0]:
+		kit.box(Vector3(0.24, 0.015, 0.24), Vector3(x, y + 0.758, 4.4), trim, false)
+		kit.box(Vector3(0.07, 0.1, 0.07), Vector3(x + 0.2, y + 0.8, 4.2), Color(0.35, 0.5, 0.6), false)
+	kit.box(Vector3(0.12, 0.2, 0.12), Vector3(-2.4, y + 0.85, 4.5), Color(0.7, 0.42, 0.3), false)
+	kit.box(Vector3(0.26, 0.2, 0.26), Vector3(-2.4, y + 1.03, 4.5), LEAF, false, Vector3(0, 30, 0))
+	# Chậu cây góc phòng.
+	kit.box(Vector3(0.34, 0.36, 0.34), Vector3(-6.95, y + 0.18, 5.9), Color(0.66, 0.4, 0.28))
+	for i in 5:
+		kit.box(Vector3(0.1, 0.7, 0.04), Vector3(-6.95, y + 0.66, 5.9) + Vector3(0.14, 0, 0).rotated(Vector3.UP, i * TAU / 5.0), LEAF.lightened(0.05 * (i % 3)), false, Vector3(12 * sin(i * 2.0), i * 72, 18))
+	# Đèn trần, phần sáng thật do _add_home_plaza đặt.
+	for x: float in [-4.0, 3.6]:
+		kit.box(Vector3(0.025, 0.5, 0.025), Vector3(x, y + 2.8, 3.7), DARK, false)
+		kit.box(Vector3(0.44, 0.16, 0.44), Vector3(x, y + 2.5, 3.7), Color(0.98, 0.9, 0.7), false)
+		kit.box(Vector3(0.5, 0.03, 0.5), Vector3(x, y + 2.59, 3.7), WOOD, false)
 
 
 ## Hai vế thang ngược chiều, chiếu nghỉ ở giữa. Va chạm là mặt dốc trơn, bậc thang chỉ để nhìn.
@@ -725,24 +869,21 @@ func _build_shops() -> void:
 
 # --- Ghép thành phố ---
 
-func _build_city(wild: RefCounted) -> void:
+func _build_city(wild: RefCounted, outskirts: RefCounted) -> void:
 	var city := Node3D.new()
 	city.name = "City"
 	city.set_script(load("res://scripts/world/city.gd"))
+	city.set("map_seed", 0)
 	root.add_child(city)
 	_add_environment(city)
 
 	var ground := Kit.new()
-	# Phía bắc và phía đông mở ra rừng và nông trại nên đất thành phố dừng ở mép đường.
-	var west := -CLIFF - 15.0
-	var edge := PITCH * 2.5 + 2.0
-	ground.box(Vector3(edge - west, 0.4, edge - west), Vector3((edge + west) / 2.0, -0.2, -(edge + west) / 2.0), DUST, false)
+	ground.box(Vector3(PITCH * 5 + 4, 0.4, PITCH * 5 + 4), Vector3(0, -0.2, 0), DUST, false)
 	# Một khối va chạm duy nhất cho cả thế giới, không có mối nối để vấp.
-	var world := Rect2(-CLIFF, -CLIFF, CLIFF * 2, CLIFF * 2)
-	for cell in _cells:
-		world = world.expand(Vector2(cell) * PITCH - Vector2.ONE * (PITCH / 2.0 + 8.0)).expand(Vector2(cell) * PITCH + Vector2.ONE * (PITCH / 2.0 + 8.0))
-	world = world.grow(15.0)
-	ground.shapes.append([Vector3(world.size.x, 0.4, world.size.y), Vector3(world.get_center().x, -0.2, world.get_center().y), Basis()])
+	var world := PITCH * 15.0 + 46.0
+	ground.shapes.append([Vector3(world, 0.4, world), Vector3(0, -0.2, 0), Basis()])
+	_add_ring_roads()
+	_add_cliffs()
 	ground.box(Vector3(PITCH * 5 + 4, 0.012, PITCH * 5 + 4), Vector3(0, 0.0, 0), ASPHALT, false)
 	for i in 6:
 		var line := (i - 2.5) * PITCH
@@ -750,7 +891,6 @@ func _build_city(wild: RefCounted) -> void:
 			var along := (step - 13.5) * 6.0
 			ground.box(Vector3(0.16, 0.012, 2.2), Vector3(line, 0.004, along), Color(0.75, 0.7, 0.55), false)
 			ground.box(Vector3(2.2, 0.012, 0.16), Vector3(along, 0.004, line), Color(0.75, 0.7, 0.55), false)
-	_add_cliffs(ground, CLIFF)
 
 	for row in 5:
 		for column in 5:
@@ -762,7 +902,7 @@ func _build_city(wild: RefCounted) -> void:
 	var ground_node := Node3D.new()
 	_add(city, ground_node, "Ground", city)
 	var mesh := MeshInstance3D.new()
-	mesh.mesh = _save_mesh(ground, "ground")
+	mesh.mesh = _save_mesh(ground, "ground", load("res://assets/city/street.tres"))
 	_add(ground_node, mesh, "Mesh", city)
 	var body := StaticBody3D.new()
 	body.add_to_group("nav_source", true)
@@ -775,13 +915,23 @@ func _build_city(wild: RefCounted) -> void:
 	_add(city, player, "Player", city)
 	_add_survivors(city)
 	_add_raiders(city)
-	# Dựng sau cùng để không làm đổi vị trí ngẫu nhiên của thành phố.
-	wild.build(city, ground_node, ground)
+	print("Thành phố xong lúc %d ms" % Time.get_ticks_msec())
+	wild.build(city, ground_node)
+	print("Rừng, nông trại xong lúc %d ms" % Time.get_ticks_msec())
+	outskirts.build(city, ground_node)
+	print("Vùng ngoài xong lúc %d ms" % Time.get_ticks_msec())
 	_add_shapes(ground, body, city)
+	var frame := MeshInstance3D.new()
+	frame.mesh = _save_mesh(_frame, "frame")
+	_add(ground_node, frame, "Frame", city)
+	var cliffs := StaticBody3D.new()
+	_add(ground_node, cliffs, "Cliffs", city)
+	_add_shapes(_frame, cliffs, city)
 	_add_spawner(city)
 	city.set("footprints", _footprints)
 
 	var chunks := _split_into_chunks(city)
+	print("Ghép xong lúc %d ms" % Time.get_ticks_msec())
 	await _bake_navigation(chunks)
 	root.remove_child(city)
 	var cells: Array[Vector2i] = []
@@ -794,9 +944,43 @@ func _build_city(wild: RefCounted) -> void:
 		chunks.remove_child(chunk)
 		_save_scene(chunk, ChunkStreamer.SCENE_PATH % [cell.x, cell.y])
 	chunks.set("cells", cells)
+	# Lúc chơi thì mỗi lần một bản đồ.
+	city.set("map_seed", -1)
 	var buildings := _footprints.size()
 	_save_scene(city, "res://scenes/city/city.tscn")
 	print("Xong: %d tòa nhà, %d điểm zombie" % [buildings, _spawns.size()])
+
+
+## Đường vành đai chạy dọc ranh giới các vùng, để đường của vùng nào cũng nối được với nhau dù đổi chỗ.
+func _add_ring_roads() -> void:
+	var length := PITCH * 5.0
+	for line: float in [-PITCH * 2.5, PITCH * 2.5]:
+		for side: float in [-1.0, 1.0]:
+			var middle := side * PITCH * 5.0
+			_frame.box(Vector3(RING_ROAD, 0.01, length), Vector3(line, 0.05, middle), RING_COLOR, false)
+			_frame.box(Vector3(length, 0.01, RING_ROAD), Vector3(middle, 0.052, line), RING_COLOR, false)
+			for i in 28:
+				var along := middle + (i - 13.5) * 6.0
+				_frame.box(Vector3(0.16, 0.01, 1.8), Vector3(line, 0.056, along), RING_COLOR.lightened(0.25), false)
+				_frame.box(Vector3(1.8, 0.01, 0.16), Vector3(along, 0.058, line), RING_COLOR.lightened(0.25), false)
+
+
+## Vách đá bốn cạnh thế giới, mặt chắn đúng mép ô ngoài cùng. Không nằm trong nav_source: ô nướng cạnh vách
+## sẽ hụt mép, và hở ra khi vùng xoay cạnh đó vào trong.
+func _add_cliffs() -> void:
+	var random := RandomNumberGenerator.new()
+	random.seed = 263
+	var half := PITCH * 7.5
+	for side in 4:
+		var turn := Basis(Vector3.UP, side * PI / 2.0)
+		_frame.shapes.append([Vector3(half * 2 + 12, 12, 4), turn * Vector3(0, 6, -half - 2), turn])
+		var count := 74
+		for i in count:
+			var along := lerpf(-half - 8.0, half + 8.0, (i + 0.5) / count)
+			var height := random.randf_range(6.0, 16.0)
+			_frame.box(Vector3(random.randf_range(8, 11), height, random.randf_range(5, 9)), turn * Vector3(along, height / 2.0 - 0.8, -half - 5.0),
+					ROCK.darkened(random.randf_range(0.0, 0.15)), false,
+					Vector3(random.randf_range(-7, 7), side * 90.0 + random.randf_range(-18, 18), random.randf_range(-7, 7)))
 
 
 ## Ô chứa điểm; thứ nằm quá mép bản đồ thì tính vào ô gần nhất.
@@ -845,6 +1029,8 @@ func _split_into_chunks(city: Node3D) -> Node3D:
 	for cell in by_cell:
 		_attach_decor(by_cell[cell], cell)
 	for cell in _far_boxes:
+		if _far_boxes[cell].is_empty():
+			continue
 		var kit := Kit.new()
 		for part: Array in _far_boxes[cell]:
 			if part.size() > 4:
@@ -901,10 +1087,11 @@ func _add_props(city: Node3D, props: Kit, center: Vector3) -> void:
 	var holder := Node3D.new()
 	holder.position = center
 	_add(city, holder, "Props", city)
-	var mesh := MeshInstance3D.new()
 	var props_name := "props_%d_%d" % [roundi(center.x / PITCH) + 2, roundi(center.z / PITCH) + 2]
-	mesh.mesh = _save_mesh(props, props_name)
-	_add(holder, mesh, "Mesh", city)
+	if not props.vertices.is_empty():
+		var mesh := MeshInstance3D.new()
+		mesh.mesh = _save_mesh(props, props_name)
+		_add(holder, mesh, "Mesh", city)
 	var body := StaticBody3D.new()
 	body.add_to_group("nav_source", true)
 	_add(holder, body, "Body", city)
@@ -968,6 +1155,21 @@ func _add_home_plaza(city: Node3D, props: Kit, center: Vector3) -> void:
 		pickup.rotation_degrees.y = -90.0
 		_add(city, pickup, id.to_pascal_case(), city)
 		offset += 0.65
+	# Hai đèn trần ấm, không đổ bóng, tắt hẳn khi đứng xa.
+	for x: float in [-4.0, 3.6]:
+		var lamp := OmniLight3D.new()
+		lamp.position = tower + Vector3(x, 3 * STOREY + 2.2, 3.7)
+		lamp.light_color = Color(1.0, 0.8, 0.55)
+		lamp.light_energy = 0.9
+		lamp.omni_range = 5.5
+		lamp.distance_fade_enabled = true
+		lamp.distance_fade_begin = 14.0
+		lamp.distance_fade_length = 6.0
+		_add(city, lamp, "HomeLamp", city)
+	# Đứng cạnh bàn để đồ, lưng dựa vách hành lang.
+	var safe := _instance("res://scenes/buildings/code_safe.tscn")
+	safe.position = tower + Vector3(5.98, 3 * STOREY, 1.4)
+	_add(city, safe, "CodeSafe", city)
 	var guards: Array[Array] = [
 		["police_zombie", Vector3(-0.6, top, 0), 90.0], ["zombie", Vector3(-5.0, STOREY + 0.03, 0), -90.0], ["crawler", Vector3(-3.0, 0.05, 3.4), 180.0],
 	]
@@ -1052,7 +1254,7 @@ func _place(city: Node3D, id: String, at: Vector3, angle: float, has_zombies := 
 	_add(city, building, id.to_pascal_case(), city)
 	_add_far_boxes(_far_parts[id], building.transform)
 	var bounds := (building.get_node("Mesh") as MeshInstance3D).mesh.get_aabb()
-	var size := Vector2(bounds.size.x, bounds.size.z)
+	var size := Vector2(bounds.size.x, bounds.size.z) if absf(angle) != 90.0 else Vector2(bounds.size.z, bounds.size.x)
 	_footprints.append(Rect2(Vector2(at.x, at.z) - size / 2.0, size))
 	# Chỗ kẻ cướp giữ thì không thả zombie.
 	if not has_zombies or id in ["gunshop", "bank"]:
@@ -1070,22 +1272,31 @@ func _prop(city: Node3D, id: String, at: Vector3, angle: float, table: String) -
 	_add(city, container, id.to_pascal_case(), city)
 
 
+## Khu phố đổi chỗ mỗi lần chơi, nên thứ gì trên đường cũng phải nằm trọn về một bên vạch giữa đường (cũng là mép ô).
+## `line` là số thứ tự đường 0-5; hai đường ngoài cùng chỉ dùng nửa phía thành phố.
+func _lane(line: int, offset: float) -> float:
+	var side := 1.0 if line == 0 else (-1.0 if line == 5 else (1.0 if offset >= 0.0 else -1.0))
+	return (line - 2.5) * PITCH + side * absf(offset)
+
+
+## Độ lệch ngẫu nhiên trong một làn xe.
+func _lane_offset(random: RandomNumberGenerator) -> float:
+	return random.randf_range(2.0, 2.6) * (1.0 if random.randf() < 0.5 else -1.0)
+
+
 func _add_streets(city: Node3D) -> void:
 	for i in 6:
-		var line := (i - 2.5) * PITCH
 		for step in 5:
 			var along := (step - 2) * PITCH
-			_spawns.append(Vector3(line, 0.05, along + _random.randf_range(-9, 9)))
-			_spawns.append(Vector3(along + _random.randf_range(-9, 9), 0.05, line))
-			# Hai điểm lệch thêm về hai lề, tính từ vị trí ô nên không đụng tới bộ ngẫu nhiên.
-			_spawns.append(Vector3(line + 2.8, 0.05, along + 12.0))
-			_spawns.append(Vector3(along - 12.0, 0.05, line - 2.8))
+			for spot: Vector2 in [Vector2(0.8, _random.randf_range(-9, 9)), Vector2(-0.8, _random.randf_range(-9, 9)), Vector2(2.8, 12.0), Vector2(-2.8, -12.0)]:
+				_spawns.append(Vector3(_lane(i, spot.x), 0.05, along + spot.y))
+				_spawns.append(Vector3(along + spot.y, 0.05, _lane(i, spot.x)))
 			if _random.randf() < 0.55:
-				_prop(city, "car_%d" % _random.randi_range(0, 2), Vector3(line + _random.randf_range(-2.2, 2.2), 0,
+				_prop(city, "car_%d" % _random.randi_range(0, 2), Vector3(_lane(i, _lane_offset(_random)), 0,
 						along + _random.randf_range(-9, 9)), _random.randf_range(-35, 35), "street")
 			if _random.randf() < 0.45:
 				_prop(city, "car_%d" % _random.randi_range(0, 2), Vector3(along + _random.randf_range(-9, 9), 0,
-						line + _random.randf_range(-2.2, 2.2)), 90 + _random.randf_range(-35, 35), "street")
+						_lane(i, _lane_offset(_random))), 90 + _random.randf_range(-35, 35), "street")
 
 
 func _add_checkpoint(city: Node3D, props: Kit, center: Vector3) -> void:
@@ -1147,7 +1358,7 @@ func _deco(size: Vector3, at: Vector3, color: Color, solid := false, angles := V
 ## Chỗ trống trên đường, cách xe cộ và các món đã đặt. Trả về [vị trí, hướng dọc đường].
 func _free_road_spot(radius: float) -> Array:
 	for attempt in 200:
-		var line := (_decor_random.randi_range(1, 4) - 2.5) * PITCH
+		var line := _lane(_decor_random.randi_range(1, 4), 2.6 if _decor_random.randf() < 0.5 else -2.6)
 		var along := (_decor_random.randi_range(0, 4) - 2) * PITCH + _decor_random.randf_range(-9, 9)
 		var is_north := _decor_random.randf() < 0.5
 		var spot := Vector3(line, 0, along) if is_north else Vector3(along, 0, line)
@@ -1182,7 +1393,7 @@ func _add_decor(city: Node3D) -> void:
 
 func _add_war_remains(city: Node3D) -> void:
 	# Xe tăng đầu tiên chặn đường vào chốt quân sự.
-	var gate := Vector3(-51, 0, 62)
+	var gate := Vector3(-53.6, 0, 62)
 	while not _claim(gate, 4.0):
 		gate.z -= 1.0
 	var tanks: Array[Array] = [[gate, 12.0], _free_road_spot(4.0), _free_road_spot(4.0)]
@@ -1190,7 +1401,7 @@ func _add_war_remains(city: Node3D) -> void:
 		_prop(city, "tank", tank[0], tank[1] + _decor_random.randf_range(-14, 14), "military")
 		_scorch(tank[0], 3.4)
 		for i in 2:
-			_add_soldier(city, tank[0] + Vector3(3.2, 0.05, -1.5 + i * 3.0).rotated(Vector3.UP, deg_to_rad(tank[1])))
+			_add_soldier(city, tank[0] + Vector3(i - 0.5, 0.05, -4.8 + i * 9.6).rotated(Vector3.UP, deg_to_rad(tank[1])))
 	for i in 2:
 		var spot := _free_road_spot(5.0)
 		_prop(city, "bus", spot[0], spot[1] + _decor_random.randf_range(-10, 10), "street")
@@ -1349,15 +1560,21 @@ func _add_street_furniture(center: Vector3, has_next: bool) -> void:
 		_deco(Vector3(0.12, 0.12, 1.4), Vector3(0, 7.1, 0), WOOD.darkened(0.4))
 		if x > 0.0:
 			_deco(Vector3(0.45, 0.75, 0.45), Vector3(0, 6.3, 0.4), METAL.darkened(0.15))
-		if x > 0.0 and not has_next:
+		# Nhịp nối sang khu bên cạnh không thuộc ô nào: khu nào đứng đó cũng có cột ở đúng chỗ này.
+		var is_link := x > 0.0
+		if is_link and not has_next:
 			continue
 		# Dây võng: chia nhịp 17 m thành 6 đoạn theo đường parabol.
 		for z: float in [-0.9, 0.0, 0.9]:
 			for i in 6:
 				var from := Vector3(i * 17.0 / 6.0, _sag(i / 6.0), z)
 				var to := Vector3((i + 1) * 17.0 / 6.0, _sag((i + 1) / 6.0), z)
-				_deco(Vector3(from.distance_to(to) + 0.02, 0.03, 0.03), (from + to) / 2.0, DARK, false,
-						Vector3(0, 0, rad_to_deg(atan2(to.y - from.y, to.x - from.x))))
+				var size := Vector3(from.distance_to(to) + 0.02, 0.03, 0.03)
+				var angles := Vector3(0, 0, rad_to_deg(atan2(to.y - from.y, to.x - from.x)))
+				if is_link:
+					_frame.box(size, _anchor + (from + to) / 2.0, DARK, false, angles)
+				else:
+					_deco(size, (from + to) / 2.0, DARK, false, angles)
 	_at(center + Vector3(12.7, 0, edge + 0.5))
 	_deco(Vector3(0.16, 5.2, 0.16), Vector3(0, 2.6, 0), METAL.darkened(0.45), true)
 	_deco(Vector3(3.4, 0.12, 0.12), Vector3(1.7, 5.1, 0), METAL.darkened(0.45))
@@ -1441,7 +1658,7 @@ func _is_built_on(spot: Vector3, margin: float) -> bool:
 func _add_billboards(city: Node3D) -> void:
 	var signs: Array[Array] = [
 		[Vector3(-7, 0, 12.2), Color(0.62, 0.16, 0.12), "COLA SA MẠC\nmát tới giọt cuối"],
-		[Vector3(-68 + 7, 0, 68 - 12.2), Color(0.18, 0.28, 0.2), "SƠ TÁN  →\nkhu quân sự"],
+		[Vector3(-68 + 7, 0, 68 - 12.2), Color(0.18, 0.28, 0.2), "SƠ TÁN\nvề khu quân sự"],
 		[Vector3(68 - 7, 0, 68 - 12.2), Color(0.16, 0.26, 0.42), "ĐÀI 97.5 FM\nvẫn đang phát sóng"],
 		[Vector3(-68 - 6, 0, 34 - 12.2), Color(0.66, 0.5, 0.16), "BAY CÙNG SAO VIỆT\nan toàn tuyệt đối"],
 	]
@@ -1548,23 +1765,6 @@ func _shed(kit: Kit, at: Vector3) -> void:
 	kit.box(Vector3(2.4, 0.1, 2.4), at + Vector3(0, 1.98, 0), Color(0.45, 0.28, 0.2), false, Vector3(6, 0, 0))
 
 
-func _add_cliffs(kit: Kit, half: float) -> void:
-	for side in 4:
-		var turn := Basis(Vector3.UP, side * PI / 2.0)
-		# Cạnh bắc (0) và đông (3) để ngỏ, nhưng vẫn rút đủ số ngẫu nhiên để nhà cửa giữ nguyên chỗ.
-		var is_open := side in [0, 3]
-		if not is_open:
-			kit.shapes.append([Vector3(half * 2 + 8, 12, 2), turn * Vector3(0, 6, -half), turn])
-		for i in 26:
-			var along := -half + (i + 0.5) * half * 2.0 / 26.0
-			var height := _random.randf_range(5.0, 15.0)
-			var size := Vector3(_random.randf_range(7, 11), height, _random.randf_range(5, 9))
-			var color := ROCK.lightened(_random.randf_range(-0.05, 0.1))
-			var angles := Vector3(_random.randf_range(-7, 7), rad_to_deg(side * PI / 2.0) + _random.randf_range(-18, 18), _random.randf_range(-7, 7))
-			if not is_open:
-				kit.box(size, turn * Vector3(along, height / 2.0 - 0.8, -half - 4.0), color, false, angles)
-
-
 func _add_environment(city: Node3D) -> void:
 	var sky_material := ProceduralSkyMaterial.new()
 	sky_material.sky_top_color = Color(0.32, 0.42, 0.58)
@@ -1643,8 +1843,8 @@ func _add_spawner(city: Node3D) -> void:
 			points.append(point)
 	_spawns = points
 	spawner.set("points", points)
-	spawner.set("max_alive", 28)
-	spawner.set("respawn_seconds", 260.0)
+	spawner.set("max_alive", 50)
+	spawner.set("respawn_seconds", 180.0)
 	# Thu zombie trước khi ô dưới chân nó bị cất.
 	spawner.set("despawn_distance", ChunkStreamer.LOAD_DISTANCE - 2.0)
 	_add(city, spawner, "ZombieSpawner", city)
@@ -1670,28 +1870,29 @@ func _bake_navigation(chunks: Node3D) -> void:
 	var source := NavigationMeshSourceGeometryData3D.new()
 	NavigationServer3D.parse_source_geometry_data(nav, source, chunks.get_parent())
 	var polygons := 0
+	var baking: Dictionary[Vector2i, Array] = {}
 	for chunk in chunks.get_children():
 		if not chunk.name.begins_with("Chunk"):
 			continue
 		var center: Vector3 = chunk.get_meta("center")
 		var low := Vector2(center.x, center.z) - Vector2.ONE * PITCH / 2.0
 		var high := low + Vector2.ONE * PITCH
-		# Ô ngoài rìa lấn thêm dải đất tới chân vách đá.
 		var cell := ChunkStreamer.cell_of(center)
-		for axis in 2:
-			var step := Vector2i.ZERO
-			step[axis] = 1
-			if not _cells.has(cell - step):
-				low[axis] -= 7.0
-			if not _cells.has(cell + step):
-				high[axis] += 7.0
 		var mesh: NavigationMesh = nav.duplicate()
 		var border := nav.border_size
 		mesh.filter_baking_aabb = AABB(Vector3(low.x - border, -0.5, low.y - border),
 				Vector3(high.x - low.x + border * 2, 3 * STOREY + 3.0, high.y - low.y + border * 2))
-		NavigationServer3D.bake_from_source_geometry_data(mesh, source)
+		NavigationServer3D.bake_from_source_geometry_data_async(mesh, source)
+		baking[cell] = [chunk, mesh]
+	# Nướng ở nhiều luồng cùng lúc, chờ xong hết rồi mới lưu.
+	for cell in baking:
+		var chunk: Node3D = baking[cell][0]
+		var mesh: NavigationMesh = baking[cell][1]
+		while NavigationServer3D.is_baking_navigation_mesh(mesh):
+			await process_frame
+			OS.delay_msec(2)
 		polygons += mesh.get_polygon_count()
 		var region := NavigationRegion3D.new()
 		region.navigation_mesh = _save_resource(mesh, "nav_%d_%d" % [cell.x, cell.y])
 		_add(chunk, region, "Navigation", chunk)
-	print("Navmesh: %d đa giác, %d ms" % [polygons, Time.get_ticks_msec() - start])
+	print("Navmesh: %d đa giác, %d ms (xong lúc %d ms)" % [polygons, Time.get_ticks_msec() - start, Time.get_ticks_msec()])

@@ -50,7 +50,6 @@ func _on_interacted(by: Node3D) -> void:
 			_try_kick(by)
 		return
 	is_open = not is_open
-	_turn_handle()
 	var target := _closed_rotation_y
 	if is_open:
 		target += deg_to_rad(open_angle_degrees) * _push_side(by)
@@ -112,12 +111,6 @@ func _jolt(by: Node3D, degrees: float) -> void:
 	var tween := _restart_tween()
 	tween.tween_property(self, "rotation:y", _closed_rotation_y + deg_to_rad(degrees) * _push_side(by), 0.05)
 	tween.tween_property(self, "rotation:y", _closed_rotation_y, 0.4).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
-
-
-func _turn_handle() -> void:
-	var tween := create_tween()
-	tween.tween_property($Handle, "rotation:z", deg_to_rad(-35.0), 0.1)
-	tween.tween_property($Handle, "rotation:z", 0.0, 0.2)
 
 
 func _restart_tween() -> Tween:

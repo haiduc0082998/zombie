@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/city/hangar.tscn" id="1_vfg66"]
+[ext_resource type="ArrayMesh" path="res://assets/city/props_-5_2.res" id="2_8vbhs"]
+[ext_resource type="ArrayMesh" path="res://assets/city/grass_-7_0.res" id="3_71dod"]
+[ext_resource type="NavigationMesh" path="res://assets/city/nav_-7_0.res" id="4_5vhfx"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_l1li8"]
+size = Vector3(0.9434158, 0.7370436, 0.9434158)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_a7dtl"]
+size = Vector3(0.93548745, 0.73084956, 0.93548745)
+
+[node name="Chunk_-7_0" type="Node3D" unique_id=1040718263]
+
+[node name="Hangar" parent="." unique_id=466179371 instance=ExtResource("1_vfg66")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -238, 0, -2)
+
+[node name="Props136" type="Node3D" parent="." unique_id=1020752933]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -238, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Props136" unique_id=898243522]
+mesh = ExtResource("2_8vbhs")
+
+[node name="Body" type="StaticBody3D" parent="Props136" unique_id=1343490040 groups=["nav_source"]]
+
+[node name="Shape" type="CollisionShape3D" parent="Props136/Body" unique_id=946026733]
+transform = Transform3D(0.90357745, 0.18688408, 0.38551557, -0.14133775, 0.97949755, -0.14355555, -0.40443978, 0.075225644, 0.9114656, -5.7123013, 0.2109662, -13.92311)
+shape = SubResource("BoxShape3D_l1li8")
+
+[node name="Shape2" type="CollisionShape3D" parent="Props136/Body" unique_id=1352608317]
+transform = Transform3D(0.47724596, 0.010704633, 0.8787046, -0.117005885, 0.9917968, 0.051466405, -0.8709454, -0.12737575, 0.4745835, 14.083912, 0.21242711, 7.395542)
+shape = SubResource("BoxShape3D_a7dtl")
+
+[node name="Grass" type="MeshInstance3D" parent="." unique_id=1064354764]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -238, 0, 0)
+cast_shadow = 0
+visibility_range_end = 62.0
+mesh = ExtResource("3_71dod")
+
+[node name="Navigation" type="NavigationRegion3D" parent="." unique_id=511812103]
+navigation_mesh = ExtResource("4_5vhfx")

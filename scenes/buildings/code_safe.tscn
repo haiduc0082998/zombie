@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/code_safe.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/world/interactable.gd" id="2"]
+[ext_resource type="Resource" path="res://resources/items/m4a1.tres" id="3"]
+[ext_resource type="ArrayMesh" path="res://assets/buildings/safe_frame_mesh.tres" id="4"]
+[ext_resource type="ArrayMesh" path="res://assets/buildings/safe_door_mesh.tres" id="5"]
+[ext_resource type="ArrayMesh" path="res://assets/buildings/safe_wheel_mesh.tres" id="6"]
+
+[sub_resource type="BoxShape3D" id="side"]
+size = Vector3(0.05, 1.45, 0.52)
+
+[sub_resource type="BoxShape3D" id="flat"]
+size = Vector3(0.8, 0.05, 0.52)
+
+[sub_resource type="BoxShape3D" id="back"]
+size = Vector3(0.8, 1.45, 0.05)
+
+[sub_resource type="BoxShape3D" id="door"]
+size = Vector3(0.8, 1.45, 0.08)
+
+[node name="CodeSafe" type="StaticBody3D" groups=["nav_source"]]
+script = ExtResource("1")
+prize = ExtResource("3")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = ExtResource("4")
+
+[node name="Door" type="Node3D" parent="."]
+position = Vector3(-0.39, 0, 0.27)
+
+[node name="Mesh" type="MeshInstance3D" parent="Door"]
+mesh = ExtResource("5")
+
+[node name="Wheel" type="MeshInstance3D" parent="Door"]
+position = Vector3(0.58, 0.68, 0.06)
+cast_shadow = 0
+mesh = ExtResource("6")
+
+[node name="LeftShape" type="CollisionShape3D" parent="."]
+position = Vector3(-0.375, 0.725, 0)
+shape = SubResource("side")
+
+[node name="RightShape" type="CollisionShape3D" parent="."]
+position = Vector3(0.375, 0.725, 0)
+shape = SubResource("side")
+
+[node name="TopShape" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.425, 0)
+shape = SubResource("flat")
+
+[node name="BottomShape" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.025, 0)
+shape = SubResource("flat")
+
+[node name="BackShape" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.725, -0.235)
+shape = SubResource("back")
+
+[node name="DoorShape" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.725, 0.28)
+shape = SubResource("door")
+
+[node name="Rack" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.7, -0.19)
+
+[node name="Lamp" type="OmniLight3D" parent="."]
+visible = false
+position = Vector3(0, 1.25, 0.1)
+light_color = Color(1, 0.85, 0.6, 1)
+light_energy = 0.7
+omni_range = 1.6
+
+[node name="Interactable" type="Node" parent="."]
+script = ExtResource("2")
+prompt = "Nhập mã két sắt"
