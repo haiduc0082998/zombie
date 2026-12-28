@@ -125,7 +125,9 @@ func _test_jammed_doors() -> void:
 
 
 func _test_reachability() -> void:
-	var containers := _containers()
+	# Hầm trú ẩn chỉ vào được bằng thang máy; đường đi trong đó do base_test kiểm tra.
+	var bunker := _room.find_child("Bunker", true, false)
+	var containers := _containers().filter(func(body: Node3D) -> bool: return not bunker.is_ancestor_of(body))
 	var stuck: PackedStringArray = []
 	for container in containers:
 		var best := INF
@@ -170,7 +172,9 @@ func _test_loot() -> void:
 	for file in ResourceLoader.list_directory("res://resources/items"):
 		if not listed.has(StringName(file.get_basename())):
 			missing.append(file.get_basename())
-	_check("mọi loại đồ (trừ dao) đều tìm được ở đâu đó: [%s]" % " ".join(missing), missing == PackedStringArray(["knife"]))
+	# Dao có sẵn lúc đầu; đồ vô hạn ở trong két; Javelin do xe tăng rơi ra; dao CO2 chỉ đặc công zombie có.
+	_check("mọi loại đồ khác đều tìm được ở đâu đó: [%s]" % " ".join(missing), missing == PackedStringArray([
+			"ammo_javelin", "co2_knife", "infinite_bandage", "infinite_bread", "infinite_water", "javelin", "knife"]))
 	print("     ", found)
 
 	var first: Node3D = _containers()[0]

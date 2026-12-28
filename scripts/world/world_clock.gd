@@ -182,6 +182,18 @@ func advance(seconds: float) -> void:
 		set_weather(random.rand_weighted(ODDS) as Weather)
 
 
+func pack() -> Dictionary:
+	return {"day": day, "hour": hour, "weather": weather, "weather_left": _weather_left}
+
+
+func unpack(state: Dictionary) -> void:
+	day = state["day"]
+	hour = state["hour"]
+	weather = state["weather"]
+	_weather_left = state["weather_left"]
+	settle()
+
+
 func set_weather(next: Weather) -> void:
 	_weather_left = randf_range(min_weather_seconds, max_weather_seconds)
 	if next == weather:

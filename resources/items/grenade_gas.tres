@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ThrowableData" format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/throwable_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/grenade_gas_mesh.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"grenade_gas"
+display_name = "Lựu đạn hơi cay"
+description = "Khói cay 14 giây: ai đứng trong đó đều lảo đảo. Đeo mặt nạ phòng độc thì không sao."
+max_stack = 4
+mesh = ExtResource("2")
+effect = 1
+fuse = 2.0
+radius = 4.5
+seconds = 14.0

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/item_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/jerky_mesh.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"jerky"
+display_name = "Bò khô"
+description = "Để lâu không hỏng, rất no nhưng khát."
+max_stack = 5
+mesh = ExtResource("2")
+hunger_restore = 32.0
+thirst_restore = -8.0

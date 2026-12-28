@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/furniture.gd" id="1_vx0gc"]
+[ext_resource type="ArrayMesh" path="res://assets/city/sofa.res" id="2_sevgf"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_37ax0"]
+size = Vector3(0.9, 0.45, 2.2)
+
+[node name="Sofa" type="StaticBody3D" unique_id=545507011 groups=["nav_source"]]
+script = ExtResource("1_vx0gc")
+display_name = "ghế dài"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=2073524678]
+visibility_range_end = 45.0
+mesh = ExtResource("2_sevgf")
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=1574285955]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, 0)
+shape = SubResource("BoxShape3D_37ax0")

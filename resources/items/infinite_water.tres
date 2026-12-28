@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/item_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/infinite_water_mesh.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"infinite_water"
+display_name = "Chai nước không bao giờ cạn"
+description = "Uống bao nhiêu lại đầy bấy nhiêu."
+max_stack = 1
+mesh = ExtResource("2")
+thirst_restore = 45.0
+is_infinite = true

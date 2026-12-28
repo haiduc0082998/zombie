@@ -11,6 +11,10 @@
 [ext_resource type="Resource" path="res://resources/items/motorcycle_helmet.tres" id="motorcycle_helmet"]
 [ext_resource type="Resource" path="res://resources/items/leather_jacket.tres" id="leather_jacket"]
 [ext_resource type="Resource" path="res://resources/items/crowbar.tres" id="crowbar"]
+[ext_resource type="Resource" path="res://resources/items/soda.tres" id="soda"]
+[ext_resource type="Resource" path="res://resources/items/energy_drink.tres" id="energy_drink"]
+[ext_resource type="Resource" path="res://resources/items/chips.tres" id="chips"]
+[ext_resource type="Resource" path="res://resources/items/molotov.tres" id="molotov"]
 
 [sub_resource type="Resource" id="r_scrap"]
 script = ExtResource("e")
@@ -75,9 +79,37 @@ weight = 0.4
 min_count = 1
 max_count = 1
 
+[sub_resource type="Resource" id="r_soda"]
+script = ExtResource("e")
+item = ExtResource("soda")
+weight = 4
+min_count = 1
+max_count = 2
+
+[sub_resource type="Resource" id="r_energy_drink"]
+script = ExtResource("e")
+item = ExtResource("energy_drink")
+weight = 2
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_chips"]
+script = ExtResource("e")
+item = ExtResource("chips")
+weight = 4
+min_count = 1
+max_count = 2
+
+[sub_resource type="Resource" id="r_molotov"]
+script = ExtResource("e")
+item = ExtResource("molotov")
+weight = 2
+min_count = 1
+max_count = 1
+
 [resource]
 script = ExtResource("t")
-entries = Array[ExtResource("e")]([SubResource("r_scrap"), SubResource("r_gas_can"), SubResource("r_water_bottle"), SubResource("r_crackers"), SubResource("r_ammo_9mm"), SubResource("r_cap"), SubResource("r_motorcycle_helmet"), SubResource("r_leather_jacket"), SubResource("r_crowbar")])
+entries = Array[ExtResource("e")]([SubResource("r_scrap"), SubResource("r_gas_can"), SubResource("r_water_bottle"), SubResource("r_crackers"), SubResource("r_ammo_9mm"), SubResource("r_cap"), SubResource("r_motorcycle_helmet"), SubResource("r_leather_jacket"), SubResource("r_crowbar"), SubResource("r_soda"), SubResource("r_energy_drink"), SubResource("r_chips"), SubResource("r_molotov")])
 min_rolls = 1
 max_rolls = 3
 empty_chance = 0.3

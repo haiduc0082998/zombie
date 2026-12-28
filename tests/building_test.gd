@@ -76,7 +76,7 @@ func _test_demolish() -> void:
 	var fence := _built("Fence")
 	_player.position = fence.global_position + Vector3(0, 0, 1.3)
 	await _look_at(fence.global_position + Vector3.UP)
-	_check("HUD nhắc tháo dỡ", _player.get_node("HUD/Prompt").text == "[X] Tháo dỡ Hàng rào")
+	_check("HUD nhắc tháo dỡ", _player.get_node("HUD/Prompt").text == "[X] Tháo dỡ Hàng rào   [C] Dời hàng rào")
 	var before := _player.inventory.total_of(WOOD)
 	await _press_key(KEY_X)
 	_check("X tháo dỡ, hoàn nửa vật liệu", not is_instance_valid(fence) and _player.inventory.total_of(WOOD) == before + 2)

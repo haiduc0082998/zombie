@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/furniture.gd" id="1_l8g3j"]
+[ext_resource type="ArrayMesh" path="res://assets/city/home_table.res" id="2_su65m"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pox6m"]
+size = Vector3(2, 0.75, 0.7)
+
+[node name="HomeTable" type="StaticBody3D" unique_id=1539067216 groups=["nav_source"]]
+script = ExtResource("1_l8g3j")
+display_name = "bàn gỗ"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=777330491]
+visibility_range_end = 45.0
+mesh = ExtResource("2_su65m")
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=2124803362]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.375, 0)
+shape = SubResource("BoxShape3D_pox6m")

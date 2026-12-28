@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/item_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/chocolate_mesh.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"chocolate"
+display_name = "Sô-cô-la"
+description = "Nhỏ mà nhiều năng lượng, hồi thể lực ngay."
+max_stack = 6
+mesh = ExtResource("2")
+hunger_restore = 14.0
+stamina_restore = 30.0

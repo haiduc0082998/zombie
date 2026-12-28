@@ -33,6 +33,11 @@ func _test_prices() -> void:
 	for file in DirAccess.get_files_at("res://resources/items"):
 		var item: ItemData = load("res://resources/items/" + file.trim_suffix(".remap"))
 		var count := TradePrices.bundle_of(item, 99)
+		# Đồ dùng mãi không hết thì người buôn không mua.
+		if item.is_infinite:
+			if TradePrices.sell_price(item, 1) > 0:
+				bad.append(item.id)
+			continue
 		if (TradePrices.value_of(item) <= 0 or TradePrices.sell_price(item, count)
 				>= TradePrices.buy_price(item, count, TradePrices.MAX_TRUST)):
 			bad.append(item.id)

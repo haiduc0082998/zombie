@@ -8,10 +8,16 @@ const NAMES: Dictionary[int, String] = {0: "B", 45: "ĐB", 90: "Đ", 135: "ĐN",
 var player: Node3D
 
 var _bearing := 0.0
+var _marks_left := 0.0
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if player:
+		# Có dấu thì khoảng cách đổi theo từng bước chân.
+		_marks_left -= delta
+		if _marks_left <= 0.0:
+			_marks_left = 0.2
+			queue_redraw()
 		var bearing := fposmod(-player.global_rotation_degrees.y, 360.0)
 		if not is_equal_approx(bearing, _bearing):
 			_bearing = bearing
@@ -33,9 +39,24 @@ func _draw() -> void:
 		elif absf(offset) > 9.0 and degrees % 30 == 0:
 			_draw_centered(font, str(degrees), x, 11, color * Color(1, 1, 1, 0.7))
 	_draw_centered(font, "[%03d]" % (roundi(_bearing) % 360), middle, 18, Color.WHITE)
+	_draw_marks(font, middle)
 
 
-func _draw_centered(font: Font, text: String, x: float, font_size: int, color: Color) -> void:
+# Căn cứ và điểm đến: dấu và số mét, ở ngoài tầm la bàn thì nằm sát mép bên gần hơn.
+func _draw_marks(font: Font, middle: float) -> void:
+	if not player is Player:
+		return
+	for mark in (player as Player).marks:
+		if not MapMarks.points_the_way(mark["kind"]):
+			continue
+		var to: Vector2 = mark["at"] - Vector2(player.global_position.x, player.global_position.z)
+		var offset := wrapf(rad_to_deg(atan2(to.x, -to.y)) - _bearing, -180.0, 180.0)
+		var x := middle + clampf(offset / DEGREES_VISIBLE, -0.5, 0.5) * size.x
+		MapMarks.draw(self, mark["kind"], Vector2(x, 41), 7.0)
+		_draw_centered(font, "%d m" % roundi(to.length()), x, 11, MapMarks.COLORS[mark["kind"]], 62.0)
+
+
+func _draw_centered(font: Font, text: String, x: float, font_size: int, color: Color, y := 26.0) -> void:
 	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	draw_string_outline(font, Vector2(x - width / 2.0, 26), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 4, Color(0, 0, 0, color.a))
-	draw_string(font, Vector2(x - width / 2.0, 26), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
+	draw_string_outline(font, Vector2(x - width / 2.0, y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 4, Color(0, 0, 0, color.a))
+	draw_string(font, Vector2(x - width / 2.0, y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)

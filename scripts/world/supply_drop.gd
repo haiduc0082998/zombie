@@ -14,6 +14,9 @@ const ROLLS := 6
 
 var has_landed := false
 
+## Thùng của bản lưu: đã nằm sẵn dưới đất với đồ còn lại.
+var saved_state: Variant
+
 var _crate: StaticBody3D
 var _parachute := MeshInstance3D.new()
 
@@ -28,6 +31,11 @@ func _ready() -> void:
 	_crate.set("table", table)
 	# Phải nhìn thấy từ xa lúc đang rơi.
 	(_crate.get_node("Mesh") as MeshInstance3D).visibility_range_end = 0.0
+	if has_landed:
+		add_child(_crate)
+		if saved_state != null:
+			_crate.load_state(saved_state)
+		return
 	_crate.position.y = FALL_HEIGHT
 	_set_solid(false)
 	add_child(_crate)
@@ -35,6 +43,10 @@ func _ready() -> void:
 	var tween := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	tween.tween_property(_crate, "position:y", 0.0, FALL_SECONDS)
 	tween.tween_callback(_land)
+
+
+func pack() -> Dictionary:
+	return {"position": global_position, "state": _crate.save_state()}
 
 
 func _land() -> void:

@@ -27,6 +27,11 @@
 [ext_resource type="Resource" path="res://resources/items/laser_sight.tres" id="laser_sight"]
 [ext_resource type="Resource" path="res://resources/items/quick_mag.tres" id="quick_mag"]
 [ext_resource type="Resource" path="res://resources/items/extended_mag.tres" id="extended_mag"]
+[ext_resource type="Resource" path="res://resources/items/glock17.tres" id="glock17"]
+[ext_resource type="Resource" path="res://resources/items/mp5.tres" id="mp5"]
+[ext_resource type="Resource" path="res://resources/items/spas12.tres" id="spas12"]
+[ext_resource type="Resource" path="res://resources/items/grenade_flash.tres" id="grenade_flash"]
+[ext_resource type="Resource" path="res://resources/items/grenade_gas.tres" id="grenade_gas"]
 
 [sub_resource type="Resource" id="r_ammo_9mm"]
 script = ExtResource("e")
@@ -203,9 +208,44 @@ weight = 0.6
 min_count = 1
 max_count = 1
 
+[sub_resource type="Resource" id="r_glock17"]
+script = ExtResource("e")
+item = ExtResource("glock17")
+weight = 5
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_mp5"]
+script = ExtResource("e")
+item = ExtResource("mp5")
+weight = 4
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_spas12"]
+script = ExtResource("e")
+item = ExtResource("spas12")
+weight = 3
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_grenade_flash"]
+script = ExtResource("e")
+item = ExtResource("grenade_flash")
+weight = 5
+min_count = 1
+max_count = 2
+
+[sub_resource type="Resource" id="r_grenade_gas"]
+script = ExtResource("e")
+item = ExtResource("grenade_gas")
+weight = 5
+min_count = 1
+max_count = 2
+
 [resource]
 script = ExtResource("t")
-entries = Array[ExtResource("e")]([SubResource("r_ammo_9mm"), SubResource("r_ammo_12g"), SubResource("r_pistol"), SubResource("r_shotgun"), SubResource("r_smg"), SubResource("r_helmet"), SubResource("r_armor"), SubResource("r_tactical_rig"), SubResource("r_belt"), SubResource("r_boots"), SubResource("r_bandage"), SubResource("r_revolver"), SubResource("r_machine_pistol"), SubResource("r_riot_helmet"), SubResource("r_stab_vest"), SubResource("r_chest_rig"), SubResource("r_tactical_gloves"), SubResource("r_combat_pants"), SubResource("r_heavy_pistol"), SubResource("r_p90"), SubResource("r_ammo_57"), SubResource("r_red_dot"), SubResource("r_laser_sight"), SubResource("r_quick_mag"), SubResource("r_extended_mag")])
+entries = Array[ExtResource("e")]([SubResource("r_ammo_9mm"), SubResource("r_ammo_12g"), SubResource("r_pistol"), SubResource("r_shotgun"), SubResource("r_smg"), SubResource("r_helmet"), SubResource("r_armor"), SubResource("r_tactical_rig"), SubResource("r_belt"), SubResource("r_boots"), SubResource("r_bandage"), SubResource("r_revolver"), SubResource("r_machine_pistol"), SubResource("r_riot_helmet"), SubResource("r_stab_vest"), SubResource("r_chest_rig"), SubResource("r_tactical_gloves"), SubResource("r_combat_pants"), SubResource("r_heavy_pistol"), SubResource("r_p90"), SubResource("r_ammo_57"), SubResource("r_red_dot"), SubResource("r_laser_sight"), SubResource("r_quick_mag"), SubResource("r_extended_mag"), SubResource("r_glock17"), SubResource("r_mp5"), SubResource("r_spas12"), SubResource("r_grenade_flash"), SubResource("r_grenade_gas")])
 min_rolls = 1
 max_rolls = 4
 empty_chance = 0.1

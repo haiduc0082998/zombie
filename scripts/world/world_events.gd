@@ -14,6 +14,10 @@ const DROP_EVERY_DAYS := 2
 const DROP_MIN_DISTANCE := 25.0
 const DROP_MAX_DISTANCE := 55.0
 const DROP_TRIES := 24
+const HELICOPTER_HOURS: Array[int] = [13, 16]
+const HELICOPTER_FIRST_DAY := 2
+const HELICOPTER_CHANCE := 0.35
+const HELICOPTER_DISTANCE := 150.0
 const HORDE_BASE := 6
 const HORDE_PER_DAY := 2
 const HORDE_MAX := 24
@@ -43,6 +47,40 @@ func _ready() -> void:
 	add_to_group(GROUP)
 
 
+func pack() -> Dictionary:
+	var drops := []
+	for drop: SupplyDrop in get_tree().get_nodes_in_group(SupplyDrop.GROUP):
+		drops.append(drop.pack())
+	return {"drop_due": _is_drop_due, "drops": drops}
+
+
+func unpack(state: Dictionary) -> void:
+	_is_drop_due = state["drop_due"]
+	for entry: Dictionary in state["drops"]:
+		var drop := SupplyDrop.new()
+		drop.position = entry["position"]
+		drop.has_landed = true
+		drop.saved_state = entry["state"]
+		get_parent().add_child(drop)
+
+
+## Trực thăng địch bay tới từ xa. Trả về null nếu đang có một chiếc hoặc người chơi ở dưới lòng đất.
+func send_helicopter() -> EnemyHelicopter:
+	var player: Player = get_tree().get_first_node_in_group("player")
+	if player == null or player.stats.is_dead or player.global_position.y < -3.0:
+		return null
+	for machine: Node in get_tree().get_nodes_in_group(WarMachine.GROUP):
+		if machine is EnemyHelicopter and not machine.is_boss:
+			return null
+	var helicopter := EnemyHelicopter.new()
+	var side := Vector2.from_angle(randf() * TAU) * HELICOPTER_DISTANCE
+	helicopter.position = Vector3(player.global_position.x + side.x, 35.0, player.global_position.z + side.y)
+	get_parent().add_child(helicopter)
+	helicopter.destroyed.connect(announced.emit.bind("Trực thăng địch đã rơi! Hòm kỹ thuật văng ra, tìm khói xanh, chấm xanh trên bản đồ."))
+	announced.emit("Radio: trực thăng địch đang bay tới! Chui vào nhà, hoặc kiếm thứ gì bắn hạ được nó.")
+	return helicopter
+
+
 static func is_drop_day(day: int) -> bool:
 	return day % DROP_EVERY_DAYS == 0
 
@@ -61,6 +99,8 @@ func _on_hour_passed(day: int, hour: int) -> void:
 			announced.emit("Radio: có bầy đang di chuyển trong khu của bạn. Tìm chỗ trú trước 22 giờ!")
 		HORDE_HOUR:
 			_start_horde(day)
+	if day >= HELICOPTER_FIRST_DAY and HELICOPTER_HOURS.has(hour) and randf() < HELICOPTER_CHANCE:
+		send_helicopter()
 	# Chưa có chỗ trống để thả thì giờ sau thử lại, miễn còn sáng.
 	if _is_drop_due and hour >= DROP_HOUR and not _clock.is_night() and drop_supplies():
 		_is_drop_due = false

@@ -53,6 +53,9 @@ static var speed_scale := 1.0
 @export var drops: Array[ItemData] = []
 ## Số lượng, cùng thứ tự với `drops`.
 @export var drop_counts: PackedInt32Array = []
+## Món hiếm, rơi thêm theo tỉ lệ.
+@export var rare_drop: ItemData
+@export_range(0.0, 1.0) var rare_chance := 0.0
 
 @export_group("Phát hiện")
 @export var sight_range := 14.0
@@ -65,6 +68,11 @@ static var speed_scale := 1.0
 ## Khi thấy người chơi thì hét, gọi zombie trong bán kính này. 0 = không hét.
 @export var scream_radius := 0.0
 @export var scream_cooldown := 12.0
+
+## Không rên, không gầm: chỉ biết khi nó đã tới sát.
+@export var is_silent := false
+## Tỉ lệ thời gian bị choáng thật sự phải chịu.
+@export_range(0.0, 1.0) var daze_ratio := 1.0
 
 @export_group("Tấn công")
 @export var player_damage := 12.0
@@ -104,6 +112,7 @@ var _shove_velocity := Vector3.ZERO
 ## Tay vung chính của đòn này: -1 trái, 1 phải; đổi bên sau mỗi đòn.
 var _strike_side := 1.0
 var _scream_left := 0.0
+var _dazed_left := 0.0
 var _groan_left := randf_range(1.0, 14.0)
 var _steer_left := 0.0
 var _is_far := false
@@ -152,9 +161,18 @@ func _physics_process(delta: float) -> void:
 	if _is_grabbing or _shoved_left > 0.0:
 		_struggle(delta)
 		return
+	if _dazed_left > 0.0:
+		_dazed_left -= delta
+		_windup_left = 0.0
+		_move(Vector3.ZERO, delta)
+		_animate(delta)
+		# Lảo đảo tại chỗ.
+		_model.rotation.z += sin(_dazed_left * 7.0) * 0.06
+		return
 	_cooldown_left -= delta
 	_scream_left -= delta
-	_groan(delta)
+	if not is_silent:
+		_groan(delta)
 	_perception_left -= delta
 	if _perception_left <= 0.0:
 		_perception_left = PERCEPTION_INTERVAL
@@ -227,6 +245,30 @@ func hear_noise(origin: Vector3, radius: float) -> void:
 func join_horde(point: Vector3) -> void:
 	if not _is_smashing and state in [State.WANDER, State.SEARCH]:
 		_investigate(point)
+
+
+## Lóa mắt hoặc sặc khói: đứng lảo đảo và quên con mồi.
+func daze(seconds: float) -> void:
+	if state == State.DEAD or _is_grabbing:
+		return
+	_dazed_left = maxf(_dazed_left, seconds * daze_ratio)
+	_target = null
+	_attack_target = null
+	if state == State.CHASE:
+		_investigate(global_position)
+
+
+func is_dazed() -> bool:
+	return _dazed_left > 0.0
+
+
+## Dùng khi lưu game: con có sẵn trên bản đồ đã bị hạ thì không hiện lại.
+func save_state() -> Variant:
+	return SaveGame.GONE if state == State.DEAD else null
+
+
+func load_state(_state: Variant) -> void:
+	pass
 
 
 ## Con mồi đang bị đuổi; null nếu không đuổi ai.
@@ -448,7 +490,7 @@ func _land_attack() -> void:
 	if _attack_target is Player or _attack_target is Survivor or _attack_target is Raider:
 		if _can_reach(_attack_target, attack_range + 0.3):
 			if _attack_target is Player:
-				(_attack_target as Player).stats.take_damage(player_damage)
+				(_attack_target as Player).receive_hit(player_damage)
 			elif _attack_target is Raider:
 				(_attack_target as Raider).take_damage(player_damage, self)
 			else:
@@ -478,8 +520,10 @@ func _die() -> void:
 	for i in drops.size():
 		var item := drops[i].make_instance()
 		if item is WeaponData:
-			item.rounds_loaded = item.magazine_size / 2
+			item.set_found_rounds(item.magazine_size / 2)
 		Pickup.spawn(get_parent(), item, drop_counts[i], global_position + global_basis.x * (0.5 - 0.45 * i))
+	if rare_drop and randf() < rare_chance:
+		Pickup.spawn(get_parent(), rare_drop.make_instance(), 1, global_position + global_basis.z * 0.5)
 	remove_from_group(GROUP)
 	set_deferred("collision_layer", 0)
 	set_deferred("collision_mask", 0)

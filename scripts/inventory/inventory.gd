@@ -109,6 +109,26 @@ func count_at(slot: int) -> int:
 	return _counts[slot]
 
 
+## Đồ trong từng ô: [ô, món, số lượng]. Xem SaveGame.
+func pack() -> Array:
+	var result := []
+	for slot in capacity:
+		if _items[slot]:
+			result.append([slot, SaveGame.pack_item(_items[slot]), _counts[slot]])
+	return result
+
+
+func unpack(packed: Array) -> void:
+	_items.fill(null)
+	_counts.fill(0)
+	for entry: Array in packed:
+		var item := SaveGame.unpack_item(entry[1])
+		if item and entry[0] < capacity:
+			_items[entry[0]] = item
+			_counts[entry[0]] = entry[2]
+	changed.emit()
+
+
 func total_of(item: ItemData) -> int:
 	var total := 0
 	for slot in range(capacity):

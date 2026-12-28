@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/item_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/instant_noodles_mesh.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"instant_noodles"
+display_name = "Mì ly"
+description = "Ăn sống cũng được, có nước súp."
+max_stack = 4
+mesh = ExtResource("2")
+hunger_restore = 28.0
+thirst_restore = 6.0

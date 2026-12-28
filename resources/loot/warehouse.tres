@@ -17,6 +17,9 @@
 [ext_resource type="Resource" path="res://resources/items/work_boots.tres" id="work_boots"]
 [ext_resource type="Resource" path="res://resources/items/tool_belt.tres" id="tool_belt"]
 [ext_resource type="Resource" path="res://resources/items/crowbar.tres" id="crowbar"]
+[ext_resource type="Resource" path="res://resources/items/instant_noodles.tres" id="instant_noodles"]
+[ext_resource type="Resource" path="res://resources/items/energy_drink.tres" id="energy_drink"]
+[ext_resource type="Resource" path="res://resources/items/soda.tres" id="soda"]
 
 [sub_resource type="Resource" id="r_wood"]
 script = ExtResource("e")
@@ -123,9 +126,30 @@ weight = 1.2
 min_count = 1
 max_count = 1
 
+[sub_resource type="Resource" id="r_instant_noodles"]
+script = ExtResource("e")
+item = ExtResource("instant_noodles")
+weight = 4
+min_count = 1
+max_count = 4
+
+[sub_resource type="Resource" id="r_energy_drink"]
+script = ExtResource("e")
+item = ExtResource("energy_drink")
+weight = 3
+min_count = 1
+max_count = 3
+
+[sub_resource type="Resource" id="r_soda"]
+script = ExtResource("e")
+item = ExtResource("soda")
+weight = 3
+min_count = 1
+max_count = 4
+
 [resource]
 script = ExtResource("t")
-entries = Array[ExtResource("e")]([SubResource("r_wood"), SubResource("r_scrap"), SubResource("r_gas_can"), SubResource("r_canned_food"), SubResource("r_boots"), SubResource("r_backpack"), SubResource("r_axe"), SubResource("r_sledgehammer"), SubResource("r_shotgun"), SubResource("r_hard_hat"), SubResource("r_hiking_pack"), SubResource("r_work_gloves"), SubResource("r_work_boots"), SubResource("r_tool_belt"), SubResource("r_crowbar")])
+entries = Array[ExtResource("e")]([SubResource("r_wood"), SubResource("r_scrap"), SubResource("r_gas_can"), SubResource("r_canned_food"), SubResource("r_boots"), SubResource("r_backpack"), SubResource("r_axe"), SubResource("r_sledgehammer"), SubResource("r_shotgun"), SubResource("r_hard_hat"), SubResource("r_hiking_pack"), SubResource("r_work_gloves"), SubResource("r_work_boots"), SubResource("r_tool_belt"), SubResource("r_crowbar"), SubResource("r_instant_noodles"), SubResource("r_energy_drink"), SubResource("r_soda")])
 min_rolls = 1
 max_rolls = 4
 empty_chance = 0.15

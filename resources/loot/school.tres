@@ -12,6 +12,11 @@
 [ext_resource type="Resource" path="res://resources/items/school_bag.tres" id="school_bag"]
 [ext_resource type="Resource" path="res://resources/items/sneakers.tres" id="sneakers"]
 [ext_resource type="Resource" path="res://resources/items/baseball_bat.tres" id="baseball_bat"]
+[ext_resource type="Resource" path="res://resources/items/chips.tres" id="chips"]
+[ext_resource type="Resource" path="res://resources/items/chocolate.tres" id="chocolate"]
+[ext_resource type="Resource" path="res://resources/items/soda.tres" id="soda"]
+[ext_resource type="Resource" path="res://resources/items/juice.tres" id="juice"]
+[ext_resource type="Resource" path="res://resources/items/energy_drink.tres" id="energy_drink"]
 
 [sub_resource type="Resource" id="r_water_bottle"]
 script = ExtResource("e")
@@ -83,9 +88,44 @@ weight = 1.4
 min_count = 1
 max_count = 1
 
+[sub_resource type="Resource" id="r_chips"]
+script = ExtResource("e")
+item = ExtResource("chips")
+weight = 5
+min_count = 1
+max_count = 2
+
+[sub_resource type="Resource" id="r_chocolate"]
+script = ExtResource("e")
+item = ExtResource("chocolate")
+weight = 4
+min_count = 1
+max_count = 2
+
+[sub_resource type="Resource" id="r_soda"]
+script = ExtResource("e")
+item = ExtResource("soda")
+weight = 5
+min_count = 1
+max_count = 2
+
+[sub_resource type="Resource" id="r_juice"]
+script = ExtResource("e")
+item = ExtResource("juice")
+weight = 5
+min_count = 1
+max_count = 2
+
+[sub_resource type="Resource" id="r_energy_drink"]
+script = ExtResource("e")
+item = ExtResource("energy_drink")
+weight = 2
+min_count = 1
+max_count = 1
+
 [resource]
 script = ExtResource("t")
-entries = Array[ExtResource("e")]([SubResource("r_water_bottle"), SubResource("r_crackers"), SubResource("r_wood"), SubResource("r_bandage"), SubResource("r_backpack"), SubResource("r_cap"), SubResource("r_hockey_mask"), SubResource("r_school_bag"), SubResource("r_sneakers"), SubResource("r_baseball_bat")])
+entries = Array[ExtResource("e")]([SubResource("r_water_bottle"), SubResource("r_crackers"), SubResource("r_wood"), SubResource("r_bandage"), SubResource("r_backpack"), SubResource("r_cap"), SubResource("r_hockey_mask"), SubResource("r_school_bag"), SubResource("r_sneakers"), SubResource("r_baseball_bat"), SubResource("r_chips"), SubResource("r_chocolate"), SubResource("r_soda"), SubResource("r_juice"), SubResource("r_energy_drink")])
 min_rolls = 1
 max_rolls = 3
 empty_chance = 0.25

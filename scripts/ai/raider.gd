@@ -55,6 +55,7 @@ var _flash_left := 0.0
 var _walk_phase := 0.0
 var _recoil := 0.0
 var _sees_target := false
+var _dazed_left := 0.0
 
 @onready var _agent: NavigationAgent3D = $Agent
 @onready var _model: Node3D = $Model
@@ -83,6 +84,11 @@ func _physics_process(delta: float) -> void:
 		return
 	if not is_instance_valid(_target) or not _target.is_inside_tree():
 		_target = null
+	if _dazed_left > 0.0:
+		_dazed_left -= delta
+		_animate(delta)
+		_model.rotation.z = sin(_dazed_left * 7.0) * 0.06 if _dazed_left > 0.0 else 0.0
+		return
 	_perception_left -= delta
 	if _perception_left <= 0.0:
 		_perception_left = PERCEPTION_INTERVAL
@@ -99,6 +105,23 @@ func _physics_process(delta: float) -> void:
 func hear_noise(origin: Vector3, radius: float) -> void:
 	if state in [State.PATROL, State.SEARCH] and global_position.distance_to(origin) <= radius:
 		_investigate(origin)
+
+
+## Lóa mắt hoặc sặc khói: không thấy, không bắn được.
+func daze(seconds: float) -> void:
+	if state == State.DEAD:
+		return
+	_dazed_left = maxf(_dazed_left, seconds)
+	velocity = Vector3.ZERO
+	_sees_target = false
+
+
+func save_state() -> Variant:
+	return SaveGame.GONE if state == State.DEAD else null
+
+
+func load_state(_state: Variant) -> void:
+	pass
 
 
 func take_damage(amount: float, by: Node3D) -> void:
@@ -223,7 +246,7 @@ func hit_chance(target: Node3D) -> float:
 func _hurt(target: Node3D, amount: float) -> void:
 	if target is Player:
 		var damage := amount if weapon.is_melee else minf(amount * damage_scale, MAX_SHOT_DAMAGE)
-		(target as Player).stats.take_damage(damage)
+		(target as Player).receive_hit(damage)
 	else:
 		Damageable.find_on(target).apply_damage(amount, self)
 

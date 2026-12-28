@@ -21,5 +21,5 @@ func fill(inventory: Inventory) -> void:
 		var entry := entries[random.rand_weighted(weights)]
 		var item := entry.item.make_instance()
 		if item is WeaponData:
-			item.rounds_loaded = 0 if item.is_melee else random.randi_range(0, item.magazine_size)
+			item.set_found_rounds(random.randi_range(0, item.magazine_size))
 		inventory.add(item, random.randi_range(entry.min_count, entry.max_count))

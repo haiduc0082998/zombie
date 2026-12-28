@@ -44,7 +44,8 @@ static func take_food(inventory: Inventory) -> ItemData:
 	for slot in inventory.capacity:
 		var item := inventory.item_at(slot)
 		if item and item.hunger_restore > 0.0:
-			inventory.remove_at(slot)
+			if not item.is_infinite:
+				inventory.remove_at(slot)
 			return item
 	return null
 

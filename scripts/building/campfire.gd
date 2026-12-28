@@ -46,6 +46,15 @@ func _physics_process(delta: float) -> void:
 		_refresh()
 
 
+func save_state() -> Variant:
+	return {"fuel": fuel_seconds}
+
+
+func load_state(state: Dictionary) -> void:
+	fuel_seconds = state["fuel"]
+	_refresh()
+
+
 func is_burning() -> bool:
 	return fuel_seconds > 0.0
 

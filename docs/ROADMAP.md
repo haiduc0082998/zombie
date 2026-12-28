@@ -52,7 +52,7 @@ Làm lần lượt. Xong và chơi thử ổn một giai đoạn mới sang giai
 - [x] Căn hộ khởi đầu rộng gấp đôi, có sẵn balo, áo dài tay và túi đeo chéo; thêm ô trang bị áo và túi đeo chéo
 - [x] Phe cướp (The Raiders): trại riêng, tiệm súng, ngân hàng; chết thì rơi vũ khí
 - [x] Cao ốc, công viên, ngân hàng, tiệm súng, tạp hóa
-- [x] Chia thế giới thành ô 34 x 34 m, chỉ giữ ô quanh người chơi; ô cất đi vẫn nhớ mọi thay đổi (chưa lưu ra đĩa)
+- [x] Chia thế giới thành ô 34 x 34 m, chỉ giữ ô quanh người chơi; ô cất đi vẫn nhớ mọi thay đổi
 - [x] Phá tường từng mảng, búa tạ, brute đập tường, đường đi tính lại qua lỗ mới
 - [x] Dấu vết chiến tranh: xe tăng, xe buýt, hố bom, nửa máy bay rơi, zombie lính
 - [x] Dây điện, đèn giao thông, cây cỏ, biển quảng cáo, tháp đồng hồ, tháp phát sóng; chỉnh ánh sáng
@@ -78,11 +78,20 @@ Làm lần lượt. Xong và chơi thử ổn một giai đoạn mới sang giai
 - [x] Sự kiện: bầy zombie ban đêm, thùng tiếp tế thả dù, radio buổi sáng
 - [ ] Người làm game chơi thử, chỉnh độ dài ngày đêm, độ tối và cỡ bầy
 - [x] Trời lạnh và thân nhiệt: đồ mặc giữ ấm, trú trong nhà, đống lửa đốt gỗ
+- [x] Két khởi đầu thêm bánh mì, nước, băng gạc vô hạn; M4A1 gắn sẵn đủ phụ kiện
+- [x] Đồ ăn vặt, nước có ga và nước tăng lực hồi thể lực; 6 súng mới, AT-4, RPG-7, Javelin, 4 loại lựu đạn, dao CO2
+- [x] Trực thăng địch thỉnh thoảng tới tấn công
+- [x] Căn cứ quân sự: hầm trú ẩn có đặc công zombie, xe jeep lái được, 3 boss (trực thăng, BTR, T-90A)
+- [x] Trực thăng địch và boss bị hạ thì rơi ra hòm kỹ thuật
+- [x] Bản đồ lớn (M) với dấu căn cứ, điểm đến, có đồ, nguy hiểm
+- [x] Dời tủ, bàn, giường, két để lấy chỗ xây căn cứ
+- [ ] Tách bàn ghế gắn liền ở các nhà khác thành đồ rời như căn hộ của người chơi
+- [ ] Người làm game chơi thử căn cứ, chỉnh độ khó của boss và đặc công
 
 ## 7. Nội dung hoàn chỉnh
 - [ ] Hệ thống Sinh – Hóa
 - [ ] Ending
-- [ ] Lưu và tải game
+- [x] Lưu và tải game: F5, F9, tự lưu mỗi sáng, bảng tạm dừng
 - [ ] Cân bằng gameplay
 
 ## 8. Multiplayer và phát hành

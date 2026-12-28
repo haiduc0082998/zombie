@@ -7,6 +7,7 @@ const CRACKERS: ItemData = preload("res://resources/items/crackers.tres")
 
 
 func _run() -> void:
+	await _test_low_health()
 	_test_inventory()
 	_test_stats()
 	_test_stamina()
@@ -146,3 +147,21 @@ func _test_death() -> void:
 
 func _click_slot(slot: int, button: MouseButton) -> void:
 	await _click(_player.get_node("HUD/InventoryPanel").get_node("%Grid").get_child(slot), button)
+
+
+func _test_low_health() -> void:
+	var view: LowHealthView = _player.get_node("HUD/LowHealth")
+	var stats := _player.stats
+	stats.health = 26.0
+	await _frames(40)
+	_check("còn trên 25 máu thì màn hình bình thường", not view.visible)
+	stats.health = 24.0
+	await _frames(60)
+	var light := view.strength
+	_check("dưới 25 máu thì mờ đi", view.visible and light > 0.3)
+	stats.health = 5.0
+	await _frames(60)
+	_check("càng ít máu càng mờ", view.strength > light + 0.2)
+	stats.health = 100.0
+	await _frames(90)
+	_check("hồi máu thì rõ lại", not view.visible)

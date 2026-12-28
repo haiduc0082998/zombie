@@ -55,6 +55,8 @@ static func loop_on(parent: Node3D, id: String, volume_db: float, reach: float) 
 
 
 static func shot_id(gun: WeaponData) -> String:
+	if gun.blast_radius > 0.0:
+		return "rocket_launch"
 	if gun.hides_flash():
 		return "shot_suppressed"
 	if gun.pellets > 1:

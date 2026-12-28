@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/weapon_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/at4_mesh.tres" id="2"]
+[ext_resource type="Resource" path="res://resources/items/ammo_rpg.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"at4"
+display_name = "AT-4"
+description = "Ống phóng chống tăng dùng một lần, mạnh hơn RPG. Bắn xong là bỏ."
+max_stack = 1
+mesh = ExtResource("2")
+ammo = ExtResource("3")
+kind = 1
+rest_rotation_degrees = Vector3(0, 0, 90)
+magazine_size = 1
+damage = 900.0
+blast_radius = 5.5
+projectile_speed = 62.0
+is_disposable = true
+max_range = 250.0
+fire_interval = 1.0
+recoil_degrees = 4.0
+hip_spread_degrees = 3.0
+aim_fov = 45.0
+wall_damage = 1200.0
+breaks_brick = true
+sight_height = 0.092
+muzzle_position = Vector3(0, 0, -0.52)
+noise_radius = 70.0
+support_position = Vector3(0, -0.07, 0.2)
+grip_position = Vector3(0, -0.09, -0.08)

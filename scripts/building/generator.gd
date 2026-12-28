@@ -43,6 +43,16 @@ func _physics_process(delta: float) -> void:
 	_update_prompt()
 
 
+func save_state() -> Variant:
+	return {"fuel": fuel_seconds, "running": is_running}
+
+
+func load_state(state: Dictionary) -> void:
+	fuel_seconds = state["fuel"]
+	is_running = state["running"]
+	_update_prompt()
+
+
 static func is_powered(node: Node3D) -> bool:
 	for generator: PowerGenerator in node.get_tree().get_nodes_in_group(GROUP):
 		if (generator.is_running and generator.global_position.distance_to(node.global_position)

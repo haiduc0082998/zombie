@@ -17,6 +17,9 @@ var _notice_tween: Tween
 @onready var community_panel: CommunityPanel = $CommunityPanel
 @onready var keypad: KeypadPanel = $KeypadPanel
 @onready var trade_panel: TradePanel = $TradePanel
+@onready var map_panel: MapPanel = $MapPanel
+@onready var war_view: WarView = $WarView
+@onready var game_menu: GameMenu = $GameMenu
 @onready var _build_hint: Label = $BuildHint
 @onready var _prompt: Label = $Prompt
 @onready var _hurt_flash: ColorRect = $HurtFlash
@@ -36,7 +39,10 @@ func bind(player: Player) -> void:
 	var weapon := player.weapon
 	_stats = stats
 	stats.changed.connect(_refresh_stats)
-	stats.died.connect(_death_screen.show)
+	stats.died.connect(_show_death_screen)
+	($LowHealth as LowHealthView).bind(stats)
+	war_view.player = player
+	game_menu.player = player
 	stats.hurt.connect(_flash_hurt)
 	inventory_panel.bind(player.inventory, player.equipment)
 	($Scope as ScopeView).bind(weapon, _crosshair)
@@ -59,7 +65,7 @@ func bind(player: Player) -> void:
 
 func is_menu_open() -> bool:
 	return inventory_panel.visible or build_menu.visible or community_panel.visible or keypad.visible \
-			or trade_panel.visible
+			or trade_panel.visible or map_panel.visible or game_menu.visible
 
 
 func close_menus() -> void:
@@ -68,6 +74,14 @@ func close_menus() -> void:
 	community_panel.hide()
 	keypad.hide()
 	trade_panel.hide()
+	map_panel.hide()
+	if game_menu.visible:
+		game_menu.close()
+
+
+func _show_death_screen() -> void:
+	($DeathScreen/Center/Rows/Load as Button).disabled = not SaveGame.has_save()
+	_death_screen.show()
 
 
 func _refresh_stats() -> void:
@@ -97,8 +111,12 @@ func _refresh_weapon() -> void:
 	($WeaponIcon as TextureRect).texture = inventory_panel.icon_for(gun) if gun else null
 	if gun == null:
 		_ammo.text = ""
+	elif gun.gas_damage > 0.0:
+		_ammo.text = "%s  %s" % [gun.display_name, "[đầy khí]" if _weapon.is_gas_ready() else "[đang nạp]"]
 	elif gun.is_melee:
 		_ammo.text = gun.display_name
+	elif gun.is_disposable:
+		_ammo.text = "%s (một phát)" % gun.display_name
 	elif gun.infinite_ammo:
 		_ammo.text = "∞"
 	elif _weapon.is_reloading:
@@ -140,6 +158,10 @@ func _on_player_notified(text: String) -> void:
 	_notice_tween = create_tween()
 	_notice_tween.tween_interval(NOTICE_SECONDS)
 	_notice_tween.tween_callback(_notice.set_text.bind(""))
+
+
+func _on_load_pressed() -> void:
+	SaveGame.load_latest(war_view.player)
 
 
 func _on_restart_pressed() -> void:

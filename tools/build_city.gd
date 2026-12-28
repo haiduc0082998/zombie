@@ -86,7 +86,7 @@ func _run() -> void:
 		for x in range(area.position.x, area.end.x):
 			for y in range(area.position.y, area.end.y):
 				_cells[Vector2i(x, y)] = true
-	for folder in ["res://assets/city", "res://scenes/city/containers", "res://scenes/city/chunks"]:
+	for folder in ["res://assets/city", "res://scenes/city/containers", "res://scenes/city/furniture", "res://scenes/city/chunks"]:
 		DirAccess.make_dir_recursive_absolute(folder)
 	_material = StandardMaterial3D.new()
 	_material.vertex_color_use_as_albedo = true
@@ -101,6 +101,7 @@ func _run() -> void:
 	street.shader = load("res://shaders/street.gdshader")
 	ResourceSaver.save(street, "res://assets/city/street.tres")
 	_build_containers()
+	_build_furniture()
 	_build_wrecks()
 	_build_buildings()
 	var wild: RefCounted = load("res://tools/build_wild.gd").new(self)
@@ -446,11 +447,64 @@ func _save_container(kit: Kit, id: String, display_name: String) -> void:
 	_save_scene(body, "res://scenes/city/containers/%s.tscn" % id)
 
 
+## Đồ đạc không lục được nhưng dời được. Gốc ở giữa mặt đáy.
+func _build_furniture() -> void:
+	DirAccess.make_dir_recursive_absolute("res://scenes/city/furniture")
+	var cream := Color(0.88, 0.85, 0.78)
+	var table := Kit.new()
+	table.box(Vector3(2.0, HOME_TABLE.y, 0.7), Vector3(0, HOME_TABLE.y / 2.0, 0), WOOD)
+	_save_furniture(table, "home_table", "bàn gỗ")
+	# Bát đĩa và chậu hoa trên bàn ăn đi theo bàn.
+	var dining := Kit.new()
+	dining.box(Vector3(1.6, 0.75, 0.9), Vector3(0, 0.375, 0), WOOD.lightened(0.1))
+	for x: float in [-0.4, 0.4]:
+		dining.box(Vector3(0.24, 0.015, 0.24), Vector3(x, 0.758, 0), cream, false)
+		dining.box(Vector3(0.07, 0.1, 0.07), Vector3(x + 0.2, 0.8, -0.2), Color(0.35, 0.5, 0.6), false)
+	dining.box(Vector3(0.12, 0.2, 0.12), Vector3(0, 0.85, 0.1), Color(0.7, 0.42, 0.3), false)
+	dining.box(Vector3(0.26, 0.2, 0.26), Vector3(0, 1.03, 0.1), LEAF, false, Vector3(0, 30, 0))
+	_save_furniture(dining, "dining_table", "bàn ăn")
+	# Ghế dài ngồi quay mặt về +X.
+	var sofa := Kit.new()
+	sofa.box(Vector3(0.9, 0.45, 2.2), Vector3(0, 0.225, 0), Color(0.5, 0.36, 0.34))
+	sofa.box(Vector3(0.25, 0.45, 2.2), Vector3(-0.35, 0.65, 0), Color(0.44, 0.31, 0.29), false)
+	for z: float in [-0.75, 0.7]:
+		sofa.box(Vector3(0.18, 0.36, 0.42), Vector3(-0.12, 0.66, z), Color(0.82, 0.66, 0.4), false, Vector3(0, 0, 14))
+	_save_furniture(sofa, "sofa", "ghế dài")
+	var plant := Kit.new()
+	plant.box(Vector3(0.34, 0.36, 0.34), Vector3(0, 0.18, 0), Color(0.66, 0.4, 0.28))
+	for i in 5:
+		plant.box(Vector3(0.1, 0.7, 0.04), Vector3(0, 0.66, 0) + Vector3(0.14, 0, 0).rotated(Vector3.UP, i * TAU / 5.0), LEAF.lightened(0.05 * (i % 3)), false, Vector3(12 * sin(i * 2.0), i * 72, 18))
+	_save_furniture(plant, "potted_plant", "chậu cây")
+	for i in 2:
+		var bed := Kit.new()
+		bed.box(Vector3(1.4, 0.45, 2.0), Vector3(0, 0.225, 0), [Color(0.35, 0.42, 0.52), Color(0.5, 0.36, 0.34)][i])
+		bed.box(Vector3(1.4, 0.12, 0.5), Vector3(0, 0.5, 0.7), Color(0.85, 0.83, 0.78), false)
+		_save_furniture(bed, "old_bed_%d" % i, "giường cũ")
+	var lobby := Kit.new()
+	lobby.box(Vector3(2.4, 1.05, 0.6), Vector3(0, 0.525, 0), WOOD)
+	_save_furniture(lobby, "lobby_desk", "quầy gỗ")
+
+
+func _save_furniture(kit: Kit, id: String, display_name: String) -> void:
+	var body := StaticBody3D.new()
+	body.name = id.to_pascal_case()
+	body.set_script(load("res://scripts/world/furniture.gd"))
+	body.set("display_name", display_name)
+	body.add_to_group("nav_source", true)
+	var mesh := MeshInstance3D.new()
+	mesh.mesh = _save_mesh(kit, id)
+	mesh.visibility_range_end = 45.0
+	_add(body, mesh, "Mesh", body)
+	_add_shapes(kit, body, body)
+	_save_scene(body, "res://scenes/city/furniture/%s.tscn" % id)
+
+
 # --- Nhà ---
 
 ## contents: [loại, x, z, góc quay, bảng đồ, độ cao sàn (tùy chọn)].
 ## doors: [x, z, góc quay, độ cao sàn, có thể kẹt (tùy chọn)] của cửa có cánh.
-func _save_building(kit: Kit, id: String, contents: Array, doors: Array = []) -> void:
+## furniture: [loại, vị trí, góc quay] của đồ đạc dời được.
+func _save_building(kit: Kit, id: String, contents: Array, doors: Array = [], furniture: Array = []) -> void:
 	var building := Node3D.new()
 	building.name = id.to_pascal_case()
 	_add_static(kit, id, building)
@@ -468,6 +522,11 @@ func _save_building(kit: Kit, id: String, contents: Array, doors: Array = []) ->
 		if entry.size() > 4:
 			door.set("can_jam", entry[4])
 		_add(building, door, "Door", building)
+	for entry: Array in furniture:
+		var body := _instance("res://scenes/city/furniture/%s.tscn" % entry[0])
+		body.position = entry[1]
+		body.rotation_degrees.y = entry[2]
+		_add(building, body, (entry[0] as String).to_pascal_case(), building)
 	if SIGNS.has(id):
 		var sign_text := Label3D.new()
 		sign_text.text = SIGNS[id][0]
@@ -690,6 +749,7 @@ func _build_home_tower() -> void:
 	kit.box(Vector3(15, 0.03, 13), Vector3(0, FLOOR_Y - 0.015, 0), paint.darkened(0.45), false)
 	var contents := []
 	var doors := []
+	var furniture := []
 	for level in 4:
 		var y := level * STOREY
 		kit.base = y
@@ -721,24 +781,27 @@ func _build_home_tower() -> void:
 		if level < 3:
 			_stairs(kit, y)
 		# Đồ đạc: phòng bên phải, bên trái và phía sau.
-		kit.box(Vector3(1.4, 0.45, 2.0), Vector3(6.5, y + 0.225, 5.2), Color(0.35, 0.42, 0.52))
-		kit.box(Vector3(1.4, 0.12, 0.5), Vector3(6.5, y + 0.5, 5.9), Color(0.85, 0.83, 0.78), false)
+		furniture.append(["old_bed_0", Vector3(6.5, y, 5.2), 0.0])
 		contents.append_array([
 			["wardrobe", 6.95, 2.2, -90, "home", y],
 			["wardrobe", -6.95, -4.8, 90, "home", y], ["desk", 1.6, -5.9, 0, "home", y], ["box", 2.8, -2.0, 15, "home", y],
 		])
 		if is_home:
 			_furnish_home(kit, y)
+			furniture.append_array([
+				["home_table", Vector3(HOME_TABLE.x, y, HOME_TABLE.z), 0.0], ["dining_table", Vector3(-2.4, y, 4.4), 0.0],
+				["sofa", Vector3(-6.8, y, 3.8), 0.0], ["potted_plant", Vector3(-6.95, y, 5.9), 0.0],
+			])
 			contents.append_array([
 				["fridge", -0.2, 1.55, 0, "food", y], ["counter", -1.8, 1.5, 0, "food", y], ["wardrobe", -4.2, 1.4, 0, "home", y],
 			])
 			continue
 		contents.append_array([["fridge", 0.55, 2.0, 90, "food", y], ["counter", 0.5, 3.6, 90, "food", y]])
 		if level > 0:
-			kit.box(Vector3(1.4, 0.45, 2.0), Vector3(-6.4, y + 0.225, 5.2), Color(0.5, 0.36, 0.34))
+			furniture.append(["old_bed_1", Vector3(-6.4, y, 5.2), 0.0])
 			contents.append_array([["counter", -0.5, 4.4, -90, "food", y], ["wardrobe", -1.2, 1.4, 0, "home", y]])
 		else:
-			kit.box(Vector3(2.4, 1.05, 0.6), Vector3(-6.0, 0.525, 3.4), WOOD)
+			furniture.append(["lobby_desk", Vector3(-6.0, 0.0, 3.4), 0.0])
 	kit.base = 0.0
 	# Lan can chỗ thủng của cầu thang ở tầng trên cùng.
 	kit.box(Vector3(1.9, 1.1, 0.12), Vector3(4.6, 3 * STOREY + 0.55, -1.55), METAL)
@@ -753,15 +816,11 @@ func _build_home_tower() -> void:
 	kit.box(Vector3(3.4, 0.15, 1.6), Vector3(-3.7, 2.55, 7.2), paint.darkened(0.4), false)
 	kit.box(Vector3(14.8, 0.2, 12.8), Vector3(0, 4 * STOREY - 0.1, 0), inside.darkened(0.2))
 	_glass_body(kit, Vector2(15, 13), 4 * STOREY, 9, paint, GLASS)
-	_save_building(kit, "home_tower", contents, doors)
+	_save_building(kit, "home_tower", contents, doors, furniture)
 
 
-## Bàn để đồ khởi đầu, bàn ăn, ghế dài và thảm của căn hộ người chơi.
+## Trang trí cố định của căn hộ người chơi. Bàn, ghế, chậu cây là đồ rời, xem _build_furniture().
 func _furnish_home(kit: Kit, y: float) -> void:
-	kit.box(Vector3(2.0, HOME_TABLE.y, 0.7), Vector3(HOME_TABLE.x, y + HOME_TABLE.y / 2.0, HOME_TABLE.z), WOOD)
-	kit.box(Vector3(1.6, 0.75, 0.9), Vector3(-2.4, y + 0.375, 4.4), WOOD.lightened(0.1))
-	kit.box(Vector3(0.9, 0.45, 2.2), Vector3(-6.8, y + 0.225, 3.8), Color(0.5, 0.36, 0.34))
-	kit.box(Vector3(0.25, 0.45, 2.2), Vector3(-7.15, y + 0.65, 3.8), Color(0.44, 0.31, 0.29), false)
 	# Tất cả dưới đây nằm chung một mesh với tòa nhà nên không thêm lượt vẽ nào.
 	var trim := Color(0.88, 0.85, 0.78)
 	var rug := Color(0.52, 0.2, 0.17)
@@ -786,18 +845,6 @@ func _furnish_home(kit: Kit, y: float) -> void:
 		kit.box(Vector3(0.66, 0.46, 0.03), art[0] + Vector3(0, y, 0.002), art[1], false)
 		kit.box(Vector3(0.66, 0.16, 0.032), art[0] + Vector3(0, y - 0.15, 0.003), art[1].darkened(0.35), false)
 		kit.box(Vector3(0.14, 0.14, 0.034), art[0] + Vector3(0.14, y + 0.08, 0.004), art[2], false)
-	# Gối ghế, bát đĩa trên bàn ăn, bốn ghế đẩu.
-	for z: float in [3.05, 4.5]:
-		kit.box(Vector3(0.18, 0.36, 0.42), Vector3(-6.92, y + 0.66, z), Color(0.82, 0.66, 0.4), false, Vector3(0, 0, 14))
-	for x: float in [-2.8, -2.0]:
-		kit.box(Vector3(0.24, 0.015, 0.24), Vector3(x, y + 0.758, 4.4), trim, false)
-		kit.box(Vector3(0.07, 0.1, 0.07), Vector3(x + 0.2, y + 0.8, 4.2), Color(0.35, 0.5, 0.6), false)
-	kit.box(Vector3(0.12, 0.2, 0.12), Vector3(-2.4, y + 0.85, 4.5), Color(0.7, 0.42, 0.3), false)
-	kit.box(Vector3(0.26, 0.2, 0.26), Vector3(-2.4, y + 1.03, 4.5), LEAF, false, Vector3(0, 30, 0))
-	# Chậu cây góc phòng.
-	kit.box(Vector3(0.34, 0.36, 0.34), Vector3(-6.95, y + 0.18, 5.9), Color(0.66, 0.4, 0.28))
-	for i in 5:
-		kit.box(Vector3(0.1, 0.7, 0.04), Vector3(-6.95, y + 0.66, 5.9) + Vector3(0.14, 0, 0).rotated(Vector3.UP, i * TAU / 5.0), LEAF.lightened(0.05 * (i % 3)), false, Vector3(12 * sin(i * 2.0), i * 72, 18))
 	# Đèn trần, phần sáng thật do _add_home_plaza đặt.
 	for x: float in [-4.0, 3.6]:
 		kit.box(Vector3(0.025, 0.5, 0.025), Vector3(x, y + 2.8, 3.7), DARK, false)

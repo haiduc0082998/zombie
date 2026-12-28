@@ -7,6 +7,18 @@
 [ext_resource type="ArrayMesh" path="res://assets/buildings/safe_door_mesh.tres" id="5"]
 [ext_resource type="ArrayMesh" path="res://assets/buildings/safe_wheel_mesh.tres" id="6"]
 
+[ext_resource type="Resource" path="res://resources/items/red_dot.tres" id="p1"]
+[ext_resource type="Resource" path="res://resources/items/suppressor.tres" id="p2"]
+[ext_resource type="Resource" path="res://resources/items/vertical_grip.tres" id="p3"]
+[ext_resource type="Resource" path="res://resources/items/extended_mag.tres" id="p4"]
+[ext_resource type="Resource" path="res://resources/items/infinite_bread.tres" id="e1"]
+[ext_resource type="Resource" path="res://resources/items/infinite_water.tres" id="e2"]
+[ext_resource type="Resource" path="res://resources/items/infinite_bandage.tres" id="e3"]
+[ext_resource type="Resource" path="res://resources/items/soda.tres" id="e4"]
+[ext_resource type="Resource" path="res://resources/items/chocolate.tres" id="e5"]
+[ext_resource type="Script" path="res://scripts/combat/attachment_data.gd" id="s1"]
+[ext_resource type="Script" path="res://scripts/inventory/item_data.gd" id="s2"]
+
 [sub_resource type="BoxShape3D" id="side"]
 size = Vector3(0.05, 1.45, 0.52)
 
@@ -22,6 +34,8 @@ size = Vector3(0.8, 1.45, 0.08)
 [node name="CodeSafe" type="StaticBody3D" groups=["nav_source"]]
 script = ExtResource("1")
 prize = ExtResource("3")
+parts = Array[ExtResource("s1")]([ExtResource("p1"), ExtResource("p2"), ExtResource("p3"), ExtResource("p4")])
+extras = Array[ExtResource("s2")]([ExtResource("e1"), ExtResource("e2"), ExtResource("e3"), ExtResource("e4"), ExtResource("e5")])
 
 [node name="Mesh" type="MeshInstance3D" parent="."]
 mesh = ExtResource("4")
@@ -62,7 +76,7 @@ position = Vector3(0, 0.725, 0.28)
 shape = SubResource("door")
 
 [node name="Rack" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.7, -0.19)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.6, -0.17)
 
 [node name="Lamp" type="OmniLight3D" parent="."]
 visible = false

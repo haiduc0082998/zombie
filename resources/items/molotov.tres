@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ThrowableData" format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/throwable_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/molotov_mesh.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"molotov"
+display_name = "Bom xăng"
+description = "Vỡ là cháy, lửa bám mặt đất 11 giây."
+max_stack = 4
+mesh = ExtResource("2")
+effect = 3
+fuse = 0.0
+radius = 3.0
+damage = 70.0
+seconds = 11.0

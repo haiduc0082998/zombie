@@ -9,6 +9,9 @@ signal died
 signal hurt
 
 const MAX_VALUE := 100.0
+## Khi đang tăng lực: mức tốn sức lúc chạy và tốc độ hồi thể lực được nhân với hai số này.
+const ENERGY_DRAIN := 0.45
+const ENERGY_REGEN := 1.6
 
 @export var health := 100.0
 @export var hunger := 70.0
@@ -63,6 +66,8 @@ var chill := 0.0
 ## Tỉ lệ hơi lạnh được quần áo cản.
 var insulation := 0.0
 var is_near_fire := false
+## Còn tăng lực trong chừng này giây (nước tăng lực, nước có ga).
+var energy_left := 0.0
 
 var _rest_time := 0.0
 
@@ -123,15 +128,20 @@ func _advance_warmth(delta: float) -> void:
 	warmth = clampf(warmth, 0.0, MAX_VALUE)
 
 
+func is_energized() -> bool:
+	return energy_left > 0.0
+
+
 func _advance_stamina(delta: float) -> void:
+	energy_left = maxf(energy_left - delta, 0.0)
 	if is_sprinting:
-		_use_stamina(stamina_drain * delta)
+		_use_stamina(stamina_drain * delta * (ENERGY_DRAIN if is_energized() else 1.0))
 		return
 	_rest_time += delta
 	if _rest_time >= stamina_regen_delay:
 		# Đói, khát hoặc lạnh thì hồi chậm một nửa.
 		var weak := hunger < slow_threshold or thirst < slow_threshold or is_shivering()
-		stamina = minf(stamina + stamina_regen * (0.5 if weak else 1.0) * delta, MAX_VALUE)
+		stamina = minf(stamina + stamina_regen * (0.5 if weak else 1.0) * (ENERGY_REGEN if is_energized() else 1.0) * delta, MAX_VALUE)
 	if stamina >= recovered_stamina:
 		is_exhausted = false
 
@@ -166,7 +176,8 @@ func take_damage(amount: float, ignores_armor := false) -> void:
 
 
 static func is_consumable(item: ItemData) -> bool:
-	return item.hunger_restore > 0.0 or item.thirst_restore > 0.0 or item.health_restore > 0.0
+	return (item.hunger_restore > 0.0 or item.thirst_restore > 0.0 or item.health_restore > 0.0
+			or item.stamina_restore > 0.0 or item.energy_seconds > 0.0)
 
 
 ## Trả về false nếu vật phẩm không có tác dụng lúc này (để không phí đồ).
@@ -175,8 +186,14 @@ func consume(item: ItemData) -> bool:
 	var helps_thirst := item.thirst_restore > 0.0 and thirst < MAX_VALUE - 1.0
 	var helps_health := item.health_restore > 0.0 and health < MAX_VALUE - 1.0
 	var helps_bleeding := item.stops_bleeding and is_bleeding()
-	if is_dead or not (helps_hunger or helps_thirst or helps_health or helps_bleeding):
+	var helps_stamina := ((item.stamina_restore > 0.0 and stamina < MAX_VALUE - 1.0)
+			or (item.energy_seconds > 0.0 and energy_left < item.energy_seconds * 0.5))
+	if is_dead or not (helps_hunger or helps_thirst or helps_health or helps_bleeding or helps_stamina):
 		return false
+	stamina = minf(stamina + item.stamina_restore, MAX_VALUE)
+	if stamina >= recovered_stamina:
+		is_exhausted = false
+	energy_left = maxf(energy_left, item.energy_seconds)
 	hunger = clampf(hunger + item.hunger_restore, 0.0, MAX_VALUE)
 	thirst = clampf(thirst + item.thirst_restore, 0.0, MAX_VALUE)
 	if helps_bleeding:

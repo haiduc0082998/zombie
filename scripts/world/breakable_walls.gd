@@ -42,6 +42,19 @@ func _ready() -> void:
 	($Damageable as Damageable).struck.connect(_on_struck)
 
 
+func save_state() -> Variant:
+	return {"damage": Dictionary(_damage), "broken": _broken.keys()} if not _damage.is_empty() else null
+
+
+func load_state(state: Dictionary) -> void:
+	for key: Vector2i in state["damage"]:
+		_damage[key] = state["damage"][key]
+		_mark_dirty(key.x)
+	for key: Vector2i in state["broken"]:
+		_broken[key] = true
+		get_tree().call_group(ChunkStreamer.GROUP, "rebake_at", to_global(_panel_box(key).get_center()))
+
+
 func broken_count() -> int:
 	return _broken.size()
 

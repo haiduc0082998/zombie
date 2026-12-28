@@ -17,6 +17,12 @@
 - Phụ kiện mới: `.tres` kiểu `AttachmentData`; súng nhận loại nào thì bật ở `accepts` và đặt `*_mount`. Đọc chỉ số súng qua hàm (`recoil()`, `capacity()`, `noise()`...), đừng đọc thẳng thuộc tính gốc.
 - Chỗ lục đồ mới phải có `OpeningData` (cánh, nắp hoặc ngăn kéo); lúc đóng chỉ là một mesh. `opening_test` kiểm tra mọi scene trong `scenes/city/containers/`.
 - Giờ, trời và ánh sáng do `WorldClock` đặt lúc chơi (đổi màu gốc trong `tools/build_city.gd`); sự kiện theo giờ thêm vào `WorldEvents`. Test đứng yên ở 8 giờ sáng, trời quang, vì `test_case.gd` tắt đồng hồ.
+- Lưu game (`SaveGame`): vật trong ô có trạng thái đổi được thì viết `save_state()` và `load_state()`; vật ngoài ô thì thêm vào `capture()`/`restore()`. Bản lưu chỉ ghi kiểu dữ liệu thường, đồ vật ghi bằng `id`. Đừng đổi `id` hay đường dẫn node trong ô vì bản lưu cũ dựa vào đó. Test tự lưu vào `user://test_saves/`.
+- Vũ khí nổ dùng `Blast`, đạn bay dùng `Rocket`, vùng khói lửa dùng `HazardZone`; lựu đạn mới là `.tres` kiểu `ThrowableData`.
+- Xe địch và boss kế thừa `WarMachine` (lớp va chạm 5, bitmask 16); đồ rơi khai báo trong `loot`, nằm trong hòm `TechCrate`.
+- Đồ có sẵn dời được (`Builder.lift`): món lục được dài tối đa 2,5 m, `CodeSafe` và `Furniture` (scenes/city/furniture). Dời rồi thì nó rời ô, vào nhóm `moved_furniture`, được `SaveGame` lưu riêng. Sửa căn hộ thì chạy `tools/build_home.gd`, không cần dựng lại cả thành phố. Căn cứ, hầm và boss do `MilitaryBase` đặt; hầm nằm ở y = -16, có navmesh riêng không nối với mặt đất.
+- Đừng `preload` scene zombie trong script mà `City` hay `SaveGame` dùng tới (vòng lặp nạp); dùng `load()` lúc chạy.
+- Mô hình xe, súng mới, hầm và tiếng chiến tranh: `tools/make_war_meshes.gd`, `tools/build_base.gd`, `tools/make_war_sounds.gd`.
 - Âm thanh: sửa công thức trong `tools/make_sounds.gd` rồi chạy lại; phát bằng `Sfx.play()` (trong tai) hoặc `Sfx.play_at()` (trong thế giới). Zombie không nghe `Sfx`, vẫn phải gọi `hear_noise`.
 - Vật phẩm mới: đồ thường và đạn thêm giá vào `TradePrices`; súng, đồ mặc, phụ kiện tự có giá.
 - Nhiệm vụ mới: thêm vào `Missions.Kind`. Chỗ trống ngoài trời lúc chơi tìm bằng `WorldEvents.open_ground()`.

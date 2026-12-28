@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/item_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/bread_mesh.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"bread"
+display_name = "Bánh mì"
+description = "Ổ bánh mì đặc ruột, no lâu."
+max_stack = 3
+mesh = ExtResource("2")
+hunger_restore = 30.0
+thirst_restore = -4.0

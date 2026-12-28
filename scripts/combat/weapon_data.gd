@@ -42,6 +42,21 @@ extends ItemData
 ## Súng có sẵn kính ngắm liền thân: ngắm thì hiện vòng kính.
 @export var has_lens := false
 
+@export_group("Bệ phóng")
+## Bắn ra quả đạn nổ bán kính chừng này thay vì tia đạn. 0 = súng thường.
+@export var blast_radius := 0.0
+@export var projectile_speed := 60.0
+## Phải ngắm để khóa một chiếc xe hay máy bay rồi mới bắn được; tên lửa tự bám theo.
+@export var needs_lock := false
+## Bắn một phát rồi bỏ ống.
+@export var is_disposable := false
+
+@export_group("Dao khí nén")
+## Sát thương cộng thêm khi xả khí vào vết đâm. 0 = dao thường.
+@export var gas_damage := 0.0
+## Bình nạp lại sau chừng này giây.
+@export var gas_recharge := 2.5
+
 @export_group("Phụ kiện")
 ## Loại phụ kiện gắn được, theo thứ tự AttachmentData.Slot.
 @export_flags("Ống ngắm", "Đầu nòng", "Tay cầm", "Băng đạn") var accepts := 0
@@ -62,7 +77,20 @@ static var _assembled: Dictionary[Array, ArrayMesh] = {}
 func make_instance() -> ItemData:
 	var copy: WeaponData = duplicate()
 	copy.attachments = attachments.duplicate()
+	if is_disposable:
+		copy.rounds_loaded = magazine_size
 	return copy
+
+
+## Đặt số đạn có sẵn khi súng được tìm thấy; ống phóng dùng một lần thì luôn còn nguyên quả.
+func set_found_rounds(count: int) -> void:
+	rounds_loaded = magazine_size if is_disposable else (0 if is_melee else count)
+
+
+func make_endless() -> void:
+	infinite_ammo = true
+	rounds_loaded = capacity()
+	display_name += " (vô hạn đạn)"
 
 
 func can_attach(item: AttachmentData) -> bool:

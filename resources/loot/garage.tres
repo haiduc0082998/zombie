@@ -15,6 +15,9 @@
 [ext_resource type="Resource" path="res://resources/items/tool_belt.tres" id="tool_belt"]
 [ext_resource type="Resource" path="res://resources/items/leather_jacket.tres" id="leather_jacket"]
 [ext_resource type="Resource" path="res://resources/items/crowbar.tres" id="crowbar"]
+[ext_resource type="Resource" path="res://resources/items/molotov.tres" id="molotov"]
+[ext_resource type="Resource" path="res://resources/items/energy_drink.tres" id="energy_drink"]
+[ext_resource type="Resource" path="res://resources/items/soda.tres" id="soda"]
 
 [sub_resource type="Resource" id="r_scrap"]
 script = ExtResource("e")
@@ -107,9 +110,30 @@ weight = 1.4
 min_count = 1
 max_count = 1
 
+[sub_resource type="Resource" id="r_molotov"]
+script = ExtResource("e")
+item = ExtResource("molotov")
+weight = 3
+min_count = 1
+max_count = 2
+
+[sub_resource type="Resource" id="r_energy_drink"]
+script = ExtResource("e")
+item = ExtResource("energy_drink")
+weight = 3
+min_count = 1
+max_count = 2
+
+[sub_resource type="Resource" id="r_soda"]
+script = ExtResource("e")
+item = ExtResource("soda")
+weight = 3
+min_count = 1
+max_count = 2
+
 [resource]
 script = ExtResource("t")
-entries = Array[ExtResource("e")]([SubResource("r_scrap"), SubResource("r_gas_can"), SubResource("r_wood"), SubResource("r_gloves"), SubResource("r_axe"), SubResource("r_sledgehammer"), SubResource("r_hard_hat"), SubResource("r_motorcycle_helmet"), SubResource("r_work_gloves"), SubResource("r_work_boots"), SubResource("r_tool_belt"), SubResource("r_leather_jacket"), SubResource("r_crowbar")])
+entries = Array[ExtResource("e")]([SubResource("r_scrap"), SubResource("r_gas_can"), SubResource("r_wood"), SubResource("r_gloves"), SubResource("r_axe"), SubResource("r_sledgehammer"), SubResource("r_hard_hat"), SubResource("r_motorcycle_helmet"), SubResource("r_work_gloves"), SubResource("r_work_boots"), SubResource("r_tool_belt"), SubResource("r_leather_jacket"), SubResource("r_crowbar"), SubResource("r_molotov"), SubResource("r_energy_drink"), SubResource("r_soda")])
 min_rolls = 1
 max_rolls = 4
 empty_chance = 0.1

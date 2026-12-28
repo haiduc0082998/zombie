@@ -31,7 +31,7 @@ func is_active() -> bool:
 
 ## Trả về false nếu lúc này không chộp được.
 func try_start(zombie: Zombie) -> bool:
-	if attacker or immune_left > 0.0 or _player.climber.is_active() or _player.stats.is_dead:
+	if attacker or immune_left > 0.0 or _player.vehicle or _player.climber.is_active() or _player.stats.is_dead:
 		return false
 	attacker = zombie
 	progress = 0.0

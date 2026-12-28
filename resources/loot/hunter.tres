@@ -25,6 +25,9 @@
 [ext_resource type="Resource" path="res://resources/items/ammo_308.tres" id="ammo_308"]
 [ext_resource type="Resource" path="res://resources/items/scope_4x.tres" id="scope_4x"]
 [ext_resource type="Resource" path="res://resources/items/scope_8x.tres" id="scope_8x"]
+[ext_resource type="Resource" path="res://resources/items/jerky.tres" id="jerky"]
+[ext_resource type="Resource" path="res://resources/items/coffee.tres" id="coffee"]
+[ext_resource type="Resource" path="res://resources/items/ak103.tres" id="ak103"]
 
 [sub_resource type="Resource" id="r_ammo_762"]
 script = ExtResource("e")
@@ -187,9 +190,30 @@ weight = 0.6
 min_count = 1
 max_count = 1
 
+[sub_resource type="Resource" id="r_jerky"]
+script = ExtResource("e")
+item = ExtResource("jerky")
+weight = 5
+min_count = 1
+max_count = 3
+
+[sub_resource type="Resource" id="r_coffee"]
+script = ExtResource("e")
+item = ExtResource("coffee")
+weight = 3
+min_count = 1
+max_count = 2
+
+[sub_resource type="Resource" id="r_ak103"]
+script = ExtResource("e")
+item = ExtResource("ak103")
+weight = 1
+min_count = 1
+max_count = 1
+
 [resource]
 script = ExtResource("t")
-entries = Array[ExtResource("e")]([SubResource("r_ammo_762"), SubResource("r_ammo_12g"), SubResource("r_canned_food"), SubResource("r_water_bottle"), SubResource("r_bandage"), SubResource("r_axe"), SubResource("r_long_sleeve_shirt"), SubResource("r_boots"), SubResource("r_backpack"), SubResource("r_shotgun"), SubResource("r_rifle"), SubResource("r_sniper_rifle"), SubResource("r_bandana"), SubResource("r_chest_rig"), SubResource("r_hiking_pack"), SubResource("r_ammo_belt"), SubResource("r_camo_jacket"), SubResource("r_machete"), SubResource("r_lever_rifle"), SubResource("r_m700"), SubResource("r_ammo_308"), SubResource("r_scope_4x"), SubResource("r_scope_8x")])
+entries = Array[ExtResource("e")]([SubResource("r_ammo_762"), SubResource("r_ammo_12g"), SubResource("r_canned_food"), SubResource("r_water_bottle"), SubResource("r_bandage"), SubResource("r_axe"), SubResource("r_long_sleeve_shirt"), SubResource("r_boots"), SubResource("r_backpack"), SubResource("r_shotgun"), SubResource("r_rifle"), SubResource("r_sniper_rifle"), SubResource("r_bandana"), SubResource("r_chest_rig"), SubResource("r_hiking_pack"), SubResource("r_ammo_belt"), SubResource("r_camo_jacket"), SubResource("r_machete"), SubResource("r_lever_rifle"), SubResource("r_m700"), SubResource("r_ammo_308"), SubResource("r_scope_4x"), SubResource("r_scope_8x"), SubResource("r_jerky"), SubResource("r_coffee"), SubResource("r_ak103")])
 min_rolls = 2
 max_rolls = 4
 empty_chance = 0.05

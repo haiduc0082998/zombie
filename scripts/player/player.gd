@@ -29,6 +29,7 @@ const KICK_RECOVERY := 0.35
 ## Đứng cách cửa chừng này thì bàn chân vừa chạm khi duỗi thẳng.
 const KICK_DISTANCE := 0.98
 const KICK_STEP_SPEED := 4.0
+const THROW_COOLDOWN := 0.7
 
 @export var walk_speed := 3.5
 @export var sprint_speed := 5.5
@@ -43,6 +44,9 @@ const KICK_STEP_SPEED := 4.0
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _focused: Interactable
 var _focused_piece: BuildingPiece
+## Món đồ đang nhìn có thể dời bằng phím C.
+var _focused_movable: Node3D
+var _last_looked: Node
 var _prompt := ""
 var _base_fov := 0.0
 var _pocket_slots := 0
@@ -53,6 +57,13 @@ var _stagger_left := 0.0
 var _kick_door: Node3D
 var _kick_left := 0.0
 var _on_menu_closed := Callable()
+## Chiếc xe đang lái; null nếu đi bộ.
+var vehicle: Jeep
+## Loại lựu đạn sẽ ném khi nhấn G.
+var throwable: ThrowableData
+var _throw_left := 0.0
+## Dấu tự đặt trên bản đồ, xem MapMarks.
+var marks: Array[Dictionary] = []
 
 @onready var stats: SurvivalStats = $Stats
 @onready var inventory: Inventory = $Inventory
@@ -75,6 +86,7 @@ func _ready() -> void:
 	weapon.bind(self, inventory, equipment)
 	weapon.fired.connect(_on_weapon_fired)
 	weapon.swung.connect(_view.play_strike)
+	weapon.discarded.connect(_on_weapon_discarded)
 	_hud.bind(self)
 	_hud.build_menu.chosen.connect(_on_building_chosen)
 	_hud.inventory_panel.use_requested.connect(use_slot)
@@ -102,7 +114,7 @@ func _input(event: InputEvent) -> void:
 		if event is InputEventKey and event.physical_keycode != KEY_ESCAPE:
 			get_viewport().set_input_as_handled()
 		return
-	if event.is_action_pressed("build"):
+	if event.is_action_pressed("build") and vehicle == null:
 		_toggle_build_menu()
 		get_viewport().set_input_as_handled()
 		return
@@ -111,6 +123,13 @@ func _input(event: InputEvent) -> void:
 			_close_menus()
 		else:
 			open_community()
+		get_viewport().set_input_as_handled()
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_M:
+		if _hud.map_panel.visible:
+			_close_menus()
+		else:
+			open_map()
 		get_viewport().set_input_as_handled()
 		return
 	if ((_hud.is_menu_open() or builder.current) and event is InputEventKey
@@ -128,7 +147,7 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not _has_control():
 		return
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_M:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_K:
 		AudioServer.set_bus_mute(0, not AudioServer.is_bus_mute(0))
 		notified.emit("Đã tắt tiếng" if AudioServer.is_bus_mute(0) else "Đã bật tiếng")
 	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -138,15 +157,31 @@ func _unhandled_input(event: InputEvent) -> void:
 		var pitch: float = _camera.rotation.x - event.screen_relative.y * sensitivity
 		_camera.rotation.x = clampf(pitch, deg_to_rad(-89.0), deg_to_rad(89.0))
 	elif event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		_close_menus()
+		_hud.game_menu.open()
+	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F5:
+		SaveGame.save_from(self)
+	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F9:
+		SaveGame.load_latest(self)
 	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_G:
+		throw_grenade()
+	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_H:
+		cycle_throwable()
+	elif vehicle and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_E:
+		vehicle.leave()
+	elif vehicle and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_V:
+		vehicle.toggle_camera()
 	elif event is InputEventKey and event.pressed and event.physical_keycode == KEY_E and is_instance_valid(_focused):
 		_focused.interact(self)
 	elif event.is_action_pressed("flashlight"):
 		flashlight.toggle()
 	elif builder.current:
 		_handle_build_input(event)
+	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_C and is_instance_valid(_focused_movable):
+		if builder.lift(_focused_movable):
+			weapon.holster()
 	elif event.is_action_pressed("demolish") and is_instance_valid(_focused_piece):
 		builder.demolish(_focused_piece)
 	elif event.is_action_pressed("fire"):
@@ -168,6 +203,13 @@ func _process(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	_fire_automatic()
+	_throw_left -= delta
+	if vehicle:
+		# Xe tự đặt người lái vào ghế, xem Jeep.
+		stats.is_sprinting = false
+		stats.is_near_fire = false
+		_update_focus()
+		return
 	_move(delta)
 	_make_step_noise(delta)
 	if grapple.is_active():
@@ -189,9 +231,154 @@ func use_slot(slot: int) -> void:
 		notified.emit("Thứ này không dùng trực tiếp được")
 	elif stats.consume(item):
 		Sfx.play(self, "eat")
-		inventory.remove_at(slot)
+		if not item.is_infinite:
+			inventory.remove_at(slot)
+		if item.energy_seconds > 0.0:
+			notified.emit("Tăng lực trong %d giây" % roundi(item.energy_seconds))
 	else:
 		notified.emit("Bạn chưa cần dùng thứ này")
+
+
+# --- Ném, trúng đòn, dịch chuyển ---
+
+## Các loại lựu đạn đang có trong túi.
+func throwables() -> Array[ThrowableData]:
+	var result: Array[ThrowableData] = []
+	for slot in inventory.capacity:
+		var item := inventory.item_at(slot) as ThrowableData
+		if item and not result.has(item):
+			result.append(item)
+	return result
+
+
+func cycle_throwable() -> void:
+	var owned := throwables()
+	if owned.is_empty():
+		notified.emit("Không có lựu đạn nào")
+		return
+	throwable = owned[(owned.find(throwable) + 1) % owned.size()]
+	notified.emit("Sẽ ném: %s" % throwable.display_name)
+
+
+func throw_grenade() -> void:
+	var owned := throwables()
+	if owned.is_empty():
+		notified.emit("Không có lựu đạn nào")
+		return
+	if _throw_left > 0.0 or climber.is_active() or vehicle:
+		return
+	if not owned.has(throwable):
+		throwable = owned[0]
+	_throw_left = THROW_COOLDOWN
+	inventory.take(throwable, 1)
+	_view.play_push()
+	Sfx.play(self, "swing")
+	ThrownGrenade.throw_from(self, _camera.global_transform, throwable, get_parent())
+
+
+## Trúng đạn hoặc mảnh nổ. Ngồi trong xe thì xe đỡ thay.
+func receive_hit(amount: float) -> void:
+	if vehicle:
+		vehicle.take_hit(amount * 2.0)
+	else:
+		stats.take_damage(amount)
+
+
+func eye_position() -> Vector3:
+	return _camera.global_position
+
+
+func has_gas_mask() -> bool:
+	var mask := equipment.item_in(Equipment.Slot.MASK)
+	return mask != null and mask.id == &"mask"
+
+
+func choke() -> void:
+	_hud.war_view.choke()
+
+
+## Lóa mắt vì lựu đạn choáng; quay lưng lại thì đỡ hơn nhiều.
+func dazzle(at: Vector3) -> void:
+	var facing := (-_camera.global_basis.z).dot((at - _camera.global_position).normalized())
+	_hud.war_view.dazzle(1.0 if facing > 0.2 else 0.3)
+
+
+## Đưa người chơi tới chỗ khác sau một nhịp tối màn hình, ví dụ khi đi thang máy.
+func travel(prepare: Callable, to: Callable) -> void:
+	if _hud.war_view.is_fading():
+		return
+	_hud.war_view.fade(func() -> void:
+		prepare.call()
+		global_transform = to.call()
+		velocity = Vector3.ZERO)
+
+
+func set_seated(jeep: Jeep) -> void:
+	vehicle = jeep
+	velocity = Vector3.ZERO
+	# Ngồi trong xe vẫn bắn súng được, còn dao rìu thì cất đi.
+	if jeep and weapon.equipped and weapon.equipped.is_melee:
+		weapon.holster()
+	($Collision as CollisionShape3D).set_deferred("disabled", jeep != null)
+	if jeep == null:
+		_camera.make_current()
+
+
+func camera_pitch() -> float:
+	return _camera.rotation.x
+
+
+func _on_weapon_discarded(gun: WeaponData) -> void:
+	for slot: Equipment.Slot in Equipment.SLOT_KINDS:
+		if equipment.item_in(slot) == gun:
+			_set_equipped(slot, null)
+	notified.emit("Đã bỏ ống phóng rỗng")
+
+
+# --- Lưu và tải ---
+
+const SAVED_STATS: Array[StringName] = [&"health", &"hunger", &"thirst", &"stamina", &"warmth", &"bleed_left", &"energy_left", &"is_exhausted"]
+
+
+func pack() -> Dictionary:
+	var values := {}
+	for property in SAVED_STATS:
+		values[property] = stats.get(property)
+	var worn := {}
+	var held := -1
+	for slot: Equipment.Slot in Equipment.SLOT_KINDS:
+		var item := equipment.item_in(slot)
+		if item:
+			worn[int(slot)] = SaveGame.pack_item(item)
+			if item == weapon.equipped:
+				held = slot
+	var place := global_transform
+	if vehicle:
+		# Tải lại thì đứng cạnh xe.
+		var spot := vehicle.exit_point()
+		place.origin = spot if spot.is_finite() else vehicle.global_position + Vector3.UP * 1.6
+	return {"transform": place, "pitch": _camera.rotation.x, "stats": values, "worn": worn, "held": held,
+			"bag": inventory.pack(), "throwable": SaveGame.pack_item(throwable), "light": flashlight.visible, "marks": marks.duplicate(true)}
+
+
+func unpack(state: Dictionary) -> void:
+	global_transform = state["transform"]
+	_camera.rotation.x = state["pitch"]
+	flashlight.visible = state["light"]
+	marks.assign(state.get("marks", []))
+	throwable = SaveGame.unpack_item(state["throwable"]) as ThrowableData
+	weapon.holster()
+	inventory.unpack([])
+	for slot: Equipment.Slot in Equipment.SLOT_KINDS:
+		_set_equipped(slot, SaveGame.unpack_item(state["worn"].get(int(slot))))
+	inventory.unpack(state["bag"])
+	for property: StringName in state["stats"]:
+		stats.set(property, state["stats"][property])
+	stats.changed.emit()
+	if state["held"] >= 0:
+		var gun := equipment.item_in(state["held"]) as WeaponData
+		if gun:
+			weapon.toggle(gun)
 
 
 ## `on_close` được gọi một lần khi người chơi đóng bảng đồ.
@@ -336,13 +523,13 @@ func _find_drop_point() -> Vector3:
 	return ground.position if ground else global_position
 
 
-## Không bị cắn, chưa chết và chưa mở bảng nào.
 func open_trade(post: TradePost) -> void:
 	_close_menus()
 	_hud.trade_panel.open(post, self)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
+## Không bị cắn, chưa chết và chưa mở bảng nào.
 func can_open_menu() -> bool:
 	return _has_control()
 
@@ -356,6 +543,14 @@ func _set_inventory_open(open: bool, storage: Inventory = null, storage_name := 
 	if open:
 		_hud.inventory_panel.open(storage, storage_name)
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func open_map() -> void:
+	_close_menus()
+	if _hud.map_panel.open(self):
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	else:
+		notified.emit("Chỗ này không có bản đồ")
 
 
 func open_community() -> void:
@@ -419,6 +614,8 @@ func _on_weapon_fired(recoil_degrees: float) -> void:
 
 
 func _on_died() -> void:
+	if vehicle:
+		vehicle.leave()
 	weapon.holster()
 	_set_inventory_open(false)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -542,16 +739,23 @@ func _make_noise(radius: float) -> void:
 
 
 func _update_focus() -> void:
-	var body: Node = _ray.get_collider() if _has_control() else null
+	var body: Node = _ray.get_collider() if _has_control() and vehicle == null else null
 	_focused = Interactable.find_on(body)
 	_focused_piece = BuildingPiece.find_for(body)
+	if body != _last_looked or not is_instance_valid(_focused_movable):
+		_last_looked = body
+		_focused_movable = Builder.movable_from(body)
 	var hints: PackedStringArray = []
 	if _focused:
 		hints.append("[E] " + _focused.prompt)
 	if _focused_piece and _focused_piece.data and builder.current == null:
 		hints.append("[X] Tháo dỡ " + _focused_piece.data.display_name)
+	if is_instance_valid(_focused_movable) and builder.current == null:
+		hints.append("[C] Dời " + Builder.name_of(_focused_movable))
 	if hints.is_empty() and climber.can_climb and _has_control():
 		hints.append("[Space] Leo")
+	if vehicle and _has_control():
+		hints.append("[E] Xuống xe   [V] Đổi góc nhìn")
 	var text := "   ".join(hints)
 	if text != _prompt:
 		_prompt = text

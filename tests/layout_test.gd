@@ -1,6 +1,7 @@
 extends "res://tests/test_case.gd"
 ## Bản đồ xáo trộn mỗi lần chơi: xếp đúng, mọi nơi vẫn đi tới được, phá tường ở ô đã xoay vẫn mở đường.
-## Chọn bản đồ để thử: thêm `-- 7 1234` vào cuối lệnh; thử cả thế giới nên mỗi số mất một lúc. Cách chạy: xem README.md.
+## Chọn bản đồ để thử: thêm `-- 1234` vào cuối lệnh. Thử cả thế giới nên lâu; thêm tên phần để chia ra chạy song song:
+## `-- 7 links`, `-- 7 loot`, `-- 7 spawns`. Không ghi phần nào thì chạy hết. Cách chạy: xem README.md.
 
 const CORNER := Vector3(14.8, 0.05, 13.5)
 const DEFAULT_SEED := 7
@@ -38,10 +39,15 @@ func _run() -> void:
 	_chunks.load_everything()
 	for region in NavigationServer3D.map_get_regions(_map):
 		NavigationServer3D.region_set_use_async_iterations(region, false)
-	await _test_links()
-	_test_loot()
-	_test_spawns()
-	await _test_hole()
+	await _frames(5)
+	var parts := OS.get_cmdline_user_args().slice(1)
+	if parts.is_empty() or parts.has("links"):
+		_test_links()
+		await _test_hole()
+	if parts.is_empty() or parts.has("loot"):
+		_test_loot()
+	if parts.is_empty() or parts.has("spawns"):
+		_test_spawns()
 	paused = false
 
 
@@ -83,7 +89,6 @@ func _test_start() -> void:
 
 # Đi được giữa mọi cặp ô cạnh nhau, tức là khắp bản đồ.
 func _test_links() -> void:
-	await _frames(5)
 	var cut := _cut_links()
 	_check("bản đồ %d: mọi ô nối với các ô bên cạnh %s" % [_map_seed(), " ".join(cut.slice(0, 6))], cut.is_empty())
 

@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/furniture.gd" id="1_7t8y1"]
+[ext_resource type="ArrayMesh" path="res://assets/city/potted_plant.res" id="2_5anxc"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_i8ok1"]
+size = Vector3(0.34, 0.36, 0.34)
+
+[node name="PottedPlant" type="StaticBody3D" unique_id=1764330441 groups=["nav_source"]]
+script = ExtResource("1_7t8y1")
+display_name = "chậu cây"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=685348352]
+visibility_range_end = 45.0
+mesh = ExtResource("2_5anxc")
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=321966298]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0)
+shape = SubResource("BoxShape3D_i8ok1")

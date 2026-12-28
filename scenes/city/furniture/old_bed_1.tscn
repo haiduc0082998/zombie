@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/furniture.gd" id="1_i82df"]
+[ext_resource type="ArrayMesh" path="res://assets/city/old_bed_1.res" id="2_k44j6"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_yxadp"]
+size = Vector3(1.4, 0.45, 2)
+
+[node name="OldBed1" type="StaticBody3D" unique_id=1665478454 groups=["nav_source"]]
+script = ExtResource("1_i82df")
+display_name = "giường cũ"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1334158549]
+visibility_range_end = 45.0
+mesh = ExtResource("2_k44j6")
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=1699906598]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, 0)
+shape = SubResource("BoxShape3D_yxadp")

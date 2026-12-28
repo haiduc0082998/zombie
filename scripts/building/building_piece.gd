@@ -29,6 +29,15 @@ static func find_for(body: Node) -> BuildingPiece:
 	return null
 
 
+## Công trình có sẵn trên bản đồ; đồ người chơi xây thì SaveGame lưu cả món.
+func save_state() -> Variant:
+	return null if health == max_health else {"health": health}
+
+
+func load_state(state: Dictionary) -> void:
+	health = state["health"]
+
+
 func _on_damaged(amount: float, _by: Node3D) -> void:
 	if health <= 0.0:
 		return

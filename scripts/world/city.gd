@@ -22,14 +22,26 @@ var layout: WorldLayout
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	var data := SaveGame.take_pending()
+	if data:
+		map_seed = data["map"]
 	_choose_seed()
 	layout = WorldLayout.new(map_seed)
 	_arrange()
+	if data:
+		# Các ô quanh chỗ này sẽ được mở ngay, nên phải đứng đúng chỗ trước.
+		$Player.transform = data["player"]["transform"]
+	var save := SaveGame.new()
+	save.setup(self, data)
+	add_child(save)
 	var chunks := get_node_or_null("Chunks") as ChunkStreamer
 	if chunks:
 		chunks.chunk_created.connect(_jam_doors)
+		chunks.chunk_created.connect(save.track)
 		chunks.start(layout)
-	_start_clock()
+	_start_clock(save)
+	if data:
+		save.restore(data)
 	print("Bản đồ số %d" % map_seed)
 	_announce.call_deferred()
 
@@ -61,7 +73,7 @@ func _arrange() -> void:
 		spawner.arrange(layout, player.position if player else Vector3.ZERO)
 
 
-func _start_clock() -> void:
+func _start_clock(save: SaveGame) -> void:
 	var clock := WorldClock.new()
 	clock.setup($Sun, $Environment, layout.desert_direction)
 	add_child(clock)
@@ -74,6 +86,10 @@ func _start_clock() -> void:
 	var ambience := Ambience.new()
 	ambience.setup(clock)
 	add_child(ambience)
+	var base := MilitaryBase.new()
+	base.setup(layout)
+	add_child(base)
+	clock.hour_passed.connect(save.on_hour_passed)
 
 
 func _announce() -> void:

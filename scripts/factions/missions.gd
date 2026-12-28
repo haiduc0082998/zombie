@@ -37,6 +37,7 @@ var reward := 0
 var target := Vector3.INF
 var stranded: Stranded
 
+var _needs_stranded := false
 var _spawner: ZombieSpawner
 var _random := RandomNumberGenerator.new()
 var _check_left := CHECK_INTERVAL
@@ -61,8 +62,44 @@ func _physics_process(delta: float) -> void:
 	_check_left -= delta
 	if _check_left <= 0.0:
 		_check_left = CHECK_INTERVAL
-		if place_post():
+		if place_post() and _restore_stranded():
 			set_physics_process(false)
+
+
+# Người bị kẹt của bản lưu chỉ đặt được khi đã có đường đi cho zombie vây quanh.
+func _restore_stranded() -> bool:
+	if not _needs_stranded:
+		return true
+	if NavigationServer3D.map_get_iteration_id(post.get_world_3d().navigation_map) == 0:
+		return false
+	_needs_stranded = false
+	if state == State.ACTIVE and kind == Kind.RESCUE:
+		_place_stranded()
+	return true
+
+
+func pack() -> Dictionary:
+	var result := {"credit": credit, "trust": trust, "state": state, "kind": kind, "wanted": SaveGame.pack_item(wanted),
+			"needed": needed, "progress": progress, "reward": reward, "target": target, "post": null}
+	if post:
+		result["post"] = {"position": post.position, "yaw": post.rotation.y, "stock": post.stock.pack()}
+	return result
+
+
+func unpack(saved: Dictionary) -> void:
+	credit = saved["credit"]
+	trust = saved["trust"]
+	state = saved["state"]
+	kind = saved["kind"]
+	wanted = SaveGame.unpack_item(saved["wanted"])
+	needed = saved["needed"]
+	progress = saved["progress"]
+	reward = saved["reward"]
+	target = saved["target"]
+	_needs_stranded = state == State.ACTIVE and kind == Kind.RESCUE
+	if saved["post"] != null:
+		_add_post(saved["post"]["position"], saved["post"]["yaw"])
+		post.stock.unpack(saved["post"]["stock"])
 
 
 func place_post() -> bool:
@@ -74,13 +111,17 @@ func place_post() -> bool:
 	var yaw := _open_side(spot)
 	if is_nan(yaw):
 		return false
+	_add_post(spot, yaw)
+	return true
+
+
+func _add_post(spot: Vector3, yaw: float) -> void:
 	post = load("res://scenes/buildings/trade_post.tscn").instantiate()
 	post.missions = self
 	post.position = spot
 	post.rotation.y = yaw
 	get_parent().add_child(post)
 	get_tree().call_group(ChunkStreamer.GROUP, "rebake_at", spot)
-	return true
 
 
 # --- Nhận việc ---

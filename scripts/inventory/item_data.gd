@@ -25,6 +25,11 @@ enum Kind {
 @export var stops_bleeding := false
 ## Có thể âm: đồ khô làm khát thêm.
 @export var thirst_restore := 0.0
+@export var stamina_restore := 0.0
+## Tăng lực trong chừng này giây: chạy đỡ tốn sức, thể lực hồi nhanh hơn.
+@export var energy_seconds := 0.0
+## Dùng bao nhiêu lần cũng không hết.
+@export var is_infinite := false
 
 
 ## Trả về bản dùng cho một món cụ thể. Đồ thường dùng chung một định nghĩa;

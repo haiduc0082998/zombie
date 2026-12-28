@@ -14,6 +14,8 @@ func _initialize() -> void:
 
 func _start() -> void:
 	OS.add_logger(_errors)
+	# Không đụng tới bản lưu thật của người chơi.
+	SaveGame.folder = "user://test_saves/%d" % OS.get_process_id()
 	_room = load(_scene_path()).instantiate()
 	# Tọa độ trong test là tọa độ lúc dựng; layout_test tự chọn bản đồ khác.
 	if _room is City:

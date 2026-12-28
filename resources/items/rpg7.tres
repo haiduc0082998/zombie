@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/weapon_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/rpg7_mesh.tres" id="2"]
+[ext_resource type="Resource" path="res://resources/items/ammo_rpg.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"rpg7"
+display_name = "RPG-7"
+description = "Súng phóng lựu chống tăng, nạp lại được. Đứng xa chỗ nổ ra. Dùng đạn RPG."
+max_stack = 1
+mesh = ExtResource("2")
+ammo = ExtResource("3")
+kind = 1
+rest_rotation_degrees = Vector3(0, 0, 90)
+magazine_size = 1
+damage = 650.0
+blast_radius = 5.0
+projectile_speed = 48.0
+max_range = 200.0
+fire_interval = 1.0
+reload_time = 3.2
+recoil_degrees = 4.0
+hip_spread_degrees = 3.0
+aim_fov = 48.0
+wall_damage = 900.0
+breaks_brick = true
+sight_height = 0.072
+muzzle_position = Vector3(0, 0, -0.72)
+noise_radius = 70.0
+support_position = Vector3(0, -0.07, 0.1)
+grip_position = Vector3(0, -0.085, -0.05)

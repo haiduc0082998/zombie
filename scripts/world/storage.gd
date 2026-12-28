@@ -18,6 +18,14 @@ func _ready() -> void:
 	$BuildingPiece.destroyed.connect(_spill)
 
 
+func save_state() -> Variant:
+	return {"items": _inventory.pack()}
+
+
+func load_state(state: Dictionary) -> void:
+	_inventory.unpack(state["items"])
+
+
 func _on_interacted(by: Node3D) -> void:
 	var player := by as Player
 	if player == null:

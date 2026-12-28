@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/weapon_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/pkm_mesh.tres" id="2"]
+[ext_resource type="Resource" path="res://resources/items/ammo_762.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"pkm"
+display_name = "PKM"
+description = "Trung liên dây đạn 100 viên. Nạp rất lâu. Dùng đạn 7.62."
+max_stack = 1
+mesh = ExtResource("2")
+ammo = ExtResource("3")
+kind = 1
+rest_rotation_degrees = Vector3(0, 0, 90)
+magazine_size = 100
+damage = 42.0
+max_range = 120.0
+fire_interval = 0.075
+reload_time = 5.0
+recoil_degrees = 1.1
+hip_spread_degrees = 4.2
+aim_fov = 48.0
+automatic = true
+sight_height = 0.071
+muzzle_position = Vector3(0, 0.01, -0.74)
+noise_radius = 52.0
+support_position = Vector3(0, -0.045, -0.28)
+grip_position = Vector3(0, -0.09, 0.1)
+accepts = 3
+optic_mount = Vector3(0, 0.056, 0.03)

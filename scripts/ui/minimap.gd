@@ -7,6 +7,7 @@ const REDRAW_INTERVAL := 0.07
 const BUILDING := Color(0.62, 0.6, 0.55, 0.85)
 const MISSION := Color(1.0, 0.85, 0.2)
 const SUPPLIES := Color(1.0, 0.3, 0.2)
+const TECH_CRATE := Color(0.25, 0.9, 1.0)
 const BACKGROUND := Color(0.1, 0.12, 0.13, 0.75)
 ## Nhóm hiện thành chấm và màu của nó.
 const BLIPS: Dictionary[StringName, Color] = {
@@ -63,6 +64,15 @@ func _draw() -> void:
 	for drop: Node3D in get_tree().get_nodes_in_group(SupplyDrop.GROUP):
 		var point := to_map * (Vector2(drop.global_position.x, drop.global_position.z) - center)
 		draw_circle(point.limit_length(radius - 5.0), 4.0, SUPPLIES)
+	# Hòm kỹ thuật chưa mở cũng vậy.
+	for crate: TechCrate in get_tree().get_nodes_in_group(TechCrate.GROUP):
+		if not crate.is_searched:
+			var point := to_map * (Vector2(crate.global_position.x, crate.global_position.z) - center)
+			draw_circle(point.limit_length(radius - 5.0), 4.0, TECH_CRATE)
+	for mark in (player as Player).marks:
+		var point := to_map * ((mark["at"] as Vector2) - center)
+		if MapMarks.points_the_way(mark["kind"]) or point.length() < radius - 7.0:
+			MapMarks.draw(self, mark["kind"], point.limit_length(radius - 7.0), 6.0)
 	var missions: Missions = get_tree().get_first_node_in_group(Missions.GROUP)
 	var goal := missions.marker(player as Player) if missions else Vector3.INF
 	if goal.is_finite():

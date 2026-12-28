@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/war/tech_crate.gd" id="1"]
+[ext_resource type="Resource" path="res://assets/war/tech_crate_opening.tres" id="2"]
+[ext_resource type="ArrayMesh" path="res://assets/war/tech_crate.tres" id="3"]
+[ext_resource type="Script" path="res://scripts/world/interactable.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/inventory/inventory.gd" id="5"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(1.4, 0.75, 0.8)
+
+[node name="TechCrate" type="StaticBody3D" groups=["nav_source"]]
+script = ExtResource("1")
+display_name = "hòm kỹ thuật"
+opening_data = ExtResource("2")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = ExtResource("3")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.375, 0)
+shape = SubResource("shape")
+
+[node name="Interactable" type="Node" parent="."]
+script = ExtResource("4")
+
+[node name="Inventory" type="Node" parent="."]
+script = ExtResource("5")
+capacity = 24

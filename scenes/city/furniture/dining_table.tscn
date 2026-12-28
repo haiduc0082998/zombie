@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/furniture.gd" id="1_px3v1"]
+[ext_resource type="ArrayMesh" path="res://assets/city/dining_table.res" id="2_nkjb1"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pr2lf"]
+size = Vector3(1.6, 0.75, 0.9)
+
+[node name="DiningTable" type="StaticBody3D" unique_id=472210215 groups=["nav_source"]]
+script = ExtResource("1_px3v1")
+display_name = "bàn ăn"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=414446071]
+visibility_range_end = 45.0
+mesh = ExtResource("2_nkjb1")
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=1277902087]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.375, 0)
+shape = SubResource("BoxShape3D_pr2lf")

@@ -30,6 +30,8 @@ var is_broken := false
 
 var _closed_transform: Transform3D
 var _closed_rotation_y: float
+var _full_health := 0.0
+var _full_jam := 0
 var _tween: Tween
 
 @onready var _interactable: Interactable = $Interactable
@@ -39,9 +41,32 @@ func _ready() -> void:
 	add_to_group(GROUP)
 	_closed_transform = global_transform
 	_closed_rotation_y = rotation.y
+	_full_health = health
+	_full_jam = jam_strength
 	_interactable.interacted.connect(_on_interacted)
 	$Damageable.damaged.connect(_on_damaged)
 	_update_prompt()
+
+
+func save_state() -> Variant:
+	if not is_open and not is_broken and health == _full_health and jam_strength == _full_jam:
+		return null
+	return {"open": is_open, "broken": is_broken, "health": health, "jam": jam_strength, "jammed": is_jammed,
+			"rotation": rotation, "position": position}
+
+
+func load_state(state: Dictionary) -> void:
+	is_open = state["open"]
+	health = state["health"]
+	jam_strength = state["jam"]
+	is_jammed = state["jammed"]
+	rotation = state["rotation"]
+	position = state["position"]
+	if state["broken"]:
+		is_broken = true
+		collision_layer = 0
+		collision_mask = 0
+		_interactable.queue_free()
 
 
 func _on_interacted(by: Node3D) -> void:

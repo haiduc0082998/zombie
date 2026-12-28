@@ -43,6 +43,19 @@ func _on_interacted(by: Node3D) -> void:
 	tween.tween_callback(_show_contents.bind(player, player.global_position))
 
 
+func save_state() -> Variant:
+	return {"items": _inventory.pack()} if is_searched else null
+
+
+func load_state(state: Dictionary) -> void:
+	is_searched = true
+	_inventory.unpack(state["items"])
+	$Interactable.prompt = "Mở %s (đã lục)" % display_name
+	if opening_data:
+		_opening = Opening.attach($Mesh, opening_data)
+		_opening.swing(true)
+
+
 func _show_contents(player: Player, opened_from: Vector3) -> void:
 	if player.global_position.distance_to(opened_from) > WALK_AWAY or not player.can_open_menu():
 		return

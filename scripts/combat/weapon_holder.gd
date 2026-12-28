@@ -9,6 +9,8 @@ signal hit_target
 ## Bắt đầu vung vũ khí cận chiến. `side`: -1 = vung sang trái, 1 = sang phải, 0 = thẳng tới.
 signal swung(delay: float, side: float)
 signal notified(text: String)
+## Ống phóng dùng một lần vừa bắn xong.
+signal discarded(weapon: WeaponData)
 
 const HIP_POSITION := Vector3(0.17, -0.15, -0.38)
 const AIM_DISTANCE := 0.32
@@ -25,6 +27,11 @@ const AXE_SWING: Array = [
 	Vector3(-0.08, 0.2, 0.08), Vector3(1.25, 0.0, -0.25), Vector3(-0.14, 0.03, -0.2), Vector3(-0.22, 0.1, 0.12), 0.0]
 const FLASH_SECONDS := 0.04
 const BULLET_HOLE_SECONDS := 10.0
+## Giữ mục tiêu giữa kính chừng này giây thì khóa được.
+const LOCK_SECONDS := 1.3
+const LOCK_DEGREES := 7.0
+const GAS_CHILL_RADIUS := 2.0
+const GAS_DAZE := 2.5
 ## Lớp world và enemy.
 const HIT_MASK := 1 | 8
 
@@ -33,6 +40,9 @@ var is_aiming := false
 var is_reloading := false
 ## Mắt đã áp vào kính: HUD vẽ vòng kính, khẩu súng tạm ẩn.
 var is_scoped := false
+## Xe hoặc máy bay đang nằm trong kính của tên lửa tự dẫn, và tiến độ khóa 0-1.
+var lock_target: Node3D
+var lock_progress := 0.0
 ## Do ViewMotion đặt mỗi khung hình.
 var sway_position := Vector3.ZERO
 var sway_rotation := Vector3.ZERO
@@ -54,6 +64,7 @@ var _swing_index := 0
 var _swing_position := Vector3.ZERO
 var _swing_rotation := Vector3.ZERO
 var _swing_tween: Tween
+var _gas_left := 0.0
 
 @onready var _hold: Node3D = $Hold
 @onready var _model: MeshInstance3D = $Hold/Model
@@ -78,6 +89,11 @@ func _physics_process(delta: float) -> void:
 		_strike_left -= delta
 		if _strike_left <= 0.0:
 			_shoot_ray()
+	if _gas_left > 0.0:
+		_gas_left -= delta
+		if _gas_left <= 0.0:
+			changed.emit()
+	_track_lock(delta)
 	if is_reloading:
 		_reload_left -= delta
 		if _reload_left <= 0.0:
@@ -147,6 +163,50 @@ func _stop_swing() -> void:
 		_swing_tween.kill()
 
 
+func is_locked() -> bool:
+	return lock_target != null and lock_progress >= 1.0
+
+
+func is_gas_ready() -> bool:
+	return _gas_left <= 0.0
+
+
+# Giữ kính vào một mục tiêu bọc thép đủ lâu thì khóa; lệch ra hoặc mất dấu thì làm lại từ đầu.
+func _track_lock(delta: float) -> void:
+	if not is_instance_valid(lock_target):
+		lock_target = null
+	if equipped == null or not equipped.needs_lock or not is_aiming:
+		lock_target = null
+		lock_progress = 0.0
+		return
+	var found := _find_lock()
+	if found != lock_target:
+		lock_target = found
+		lock_progress = 0.0
+	if found:
+		var was_locked := is_locked()
+		lock_progress = minf(lock_progress + delta / LOCK_SECONDS, 1.0)
+		if is_locked() and not was_locked:
+			Sfx.play(self, "lock_on", -4.0)
+
+
+func _find_lock() -> Node3D:
+	var eye: Node3D = get_parent()
+	var best: Node3D = null
+	var best_angle := deg_to_rad(LOCK_DEGREES)
+	for machine: WarMachine in get_tree().get_nodes_in_group(WarMachine.GROUP):
+		var to := machine.global_position + Vector3.UP * 1.2 - eye.global_position
+		var angle := (-eye.global_basis.z).angle_to(to)
+		if to.length() > equipped.max_range or angle > best_angle:
+			continue
+		var wall := get_world_3d().direct_space_state.intersect_ray(
+				PhysicsRayQueryParameters3D.create(eye.global_position, eye.global_position + to, 1))
+		if wall.is_empty():
+			best = machine
+			best_angle = angle
+	return best
+
+
 ## Đang bắn, ngắm hoặc nạp đạn.
 func is_busy() -> bool:
 	return is_aiming or is_reloading or _cooldown > 0.0 or _kick != 0.0
@@ -197,17 +257,50 @@ func try_fire() -> bool:
 		Sfx.play(self, "dry_fire")
 		notified.emit("Băng đạn trống, nhấn R để nạp" if reserve_rounds() > 0 else "Hết đạn")
 		return false
+	if equipped.needs_lock and not is_locked():
+		_cooldown = 0.3
+		notified.emit("Giữ chuột phải ngắm vào xe hoặc máy bay tới khi khóa được")
+		return false
 	if not equipped.infinite_ammo:
 		equipped.rounds_loaded -= 1
 	_cooldown = equipped.fire_interval
 	_flash_left = 0.0 if equipped.hides_flash() else FLASH_SECONDS
 	_kick = KICK_DISTANCE
 	Sfx.play(self, Sfx.shot_id(equipped), -4.0, 0.05)
-	for i in equipped.pellets:
-		_shoot_ray()
+	if equipped.blast_radius > 0.0:
+		_launch()
+	else:
+		for i in equipped.pellets:
+			_shoot_ray()
 	fired.emit(equipped.recoil())
 	changed.emit()
+	if equipped.is_disposable:
+		discarded.emit(equipped)
 	return true
+
+
+func _launch() -> void:
+	var eye: Node3D = get_parent()
+	var world: Node3D = _shooter.get_parent()
+	var rocket := Rocket.launch(world, eye.global_position, -eye.global_basis.z, _shooter)
+	rocket.speed = equipped.projectile_speed
+	rocket.radius = equipped.blast_radius
+	rocket.damage = equipped.damage
+	rocket.wall_damage = equipped.wall_damage
+	if is_locked():
+		rocket.target = lock_target
+
+
+# Khí nén xả vào vết đâm: nổ tung bên trong, hơi lạnh làm lũ xung quanh khựng lại.
+func _release_gas(at: Vector3, victim: Damageable) -> void:
+	_gas_left = equipped.gas_recharge
+	Sfx.play_at(self, "gas_burst", at, 2.0)
+	Effects.puff(_shooter.get_parent(), at, Color(0.9, 0.96, 1.0, 0.8), 0.6)
+	victim.apply_damage(equipped.gas_damage, _shooter)
+	for zombie: Node3D in get_tree().get_nodes_in_group(Zombie.GROUP):
+		if (zombie.global_position + Vector3.UP).distance_to(at) <= GAS_CHILL_RADIUS:
+			zombie.daze(GAS_DAZE)
+	changed.emit()
 
 
 func start_reload() -> void:
@@ -215,6 +308,8 @@ func start_reload() -> void:
 		return
 	if equipped.infinite_ammo:
 		notified.emit("Súng này không bao giờ hết đạn")
+		return
+	if equipped.is_disposable:
 		return
 	if equipped.rounds_loaded >= equipped.capacity():
 		return
@@ -258,6 +353,8 @@ func _shoot_ray() -> void:
 	var damageable := Damageable.find_on(hit.collider)
 	if damageable:
 		damageable.apply_damage_at(hit.position, equipped.damage, _shooter, equipped.wall_damage, equipped.breaks_brick)
+		if equipped.gas_damage > 0.0 and is_gas_ready() and hit.collider is CharacterBody3D:
+			_release_gas(hit.position, damageable)
 		if damageable.shows_hit_marker:
 			hit_target.emit()
 

@@ -9,6 +9,14 @@ const DOOR_DEGREES := -118.0
 @export var code := "05112012"
 ## Khẩu súng trong két, được cho đạn vô hạn.
 @export var prize: WeaponData
+## Phụ kiện gắn sẵn trên súng.
+@export var parts: Array[AttachmentData] = []
+## Đồ bày trên sàn két, theo thứ tự các chỗ trong SPOTS.
+@export var extras: Array[ItemData] = []
+
+const SPOTS: Array[Vector3] = [
+	Vector3(0.2, 0.07, 0.12), Vector3(0.27, 0.07, -0.1), Vector3(-0.02, 0.07, 0.17),
+	Vector3(0.09, 0.07, -0.02), Vector3(-0.27, 0.07, -0.12)]
 
 var is_open := false
 
@@ -31,11 +39,8 @@ func _on_interacted(by: Node3D) -> void:
 func try_code(entered: String) -> bool:
 	if is_open or entered != code:
 		return false
-	is_open = true
 	Sfx.play_at(self, "unlock", global_position + Vector3.UP)
-	_interactable.queue_free()
-	$DoorShape.set_deferred("disabled", true)
-	$Lamp.show()
+	_unlock()
 	_place_prize()
 	var tween := create_tween()
 	tween.tween_property(_wheel, "rotation:z", -TAU, 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
@@ -44,11 +49,31 @@ func try_code(entered: String) -> bool:
 	return true
 
 
-# Súng dựng đứng, nòng hướng lên, tựa vào vách sau của két.
+func _unlock() -> void:
+	is_open = true
+	_interactable.queue_free()
+	$DoorShape.set_deferred("disabled", true)
+	$Lamp.show()
+
+
+## Đồ bên trong là Pickup nên được lưu riêng, xem SaveGame.
+func save_state() -> Variant:
+	return {} if is_open else null
+
+
+func load_state(_state: Dictionary) -> void:
+	_unlock()
+	_door.rotation.y = deg_to_rad(DOOR_DEGREES)
+
+
+# Súng dựng đứng, nòng hướng lên, tựa vào vách sau của két; đồ dùng mãi không hết bày dưới sàn.
 func _place_prize() -> void:
 	var gun: WeaponData = prize.make_instance()
-	gun.infinite_ammo = true
-	gun.rounds_loaded = gun.magazine_size
-	gun.display_name += " (vô hạn đạn)"
+	for part in parts:
+		gun.attach(part)
+	gun.make_endless()
 	var pickup := Pickup.spawn(self, gun, 1, $Rack.global_position)
 	pickup.global_transform = $Rack.global_transform
+	for i in extras.size():
+		var extra := Pickup.spawn(self, extras[i], 1, global_transform * SPOTS[i])
+		extra.global_rotation.y = global_rotation.y

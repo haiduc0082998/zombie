@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ThrowableData" format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/throwable_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/grenade_frag_mesh.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"grenade_frag"
+display_name = "Lựu đạn"
+description = "Nổ sau 3 giây, mảnh văng rộng. Nhấn G để ném."
+max_stack = 4
+mesh = ExtResource("2")
+effect = 0
+fuse = 3.0
+radius = 6.5
+damage = 240.0

@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/weapon_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/javelin_mesh.tres" id="2"]
+[ext_resource type="Resource" path="res://resources/items/ammo_javelin.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"javelin"
+display_name = "FGM-148 Javelin"
+description = "Tên lửa tự dẫn. Giữ kính vào xe hoặc máy bay tới khi khóa được rồi bắn, tên lửa tự bám theo."
+max_stack = 1
+mesh = ExtResource("2")
+ammo = ExtResource("3")
+kind = 1
+rest_rotation_degrees = Vector3(0, 0, 90)
+magazine_size = 1
+damage = 2200.0
+blast_radius = 5.0
+projectile_speed = 36.0
+needs_lock = true
+has_lens = true
+max_range = 220.0
+fire_interval = 1.0
+reload_time = 4.5
+recoil_degrees = 3.0
+hip_spread_degrees = 3.0
+aim_fov = 32.0
+wall_damage = 1200.0
+breaks_brick = true
+sight_height = 0.105
+muzzle_position = Vector3(0, 0, -0.44)
+noise_radius = 70.0
+support_position = Vector3(-0.07, -0.1, -0.1)
+grip_position = Vector3(0.04, -0.1, -0.1)

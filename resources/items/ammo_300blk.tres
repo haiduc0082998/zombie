@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/item_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/ammo_300blk_mesh.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"ammo_300blk"
+display_name = "Đạn .300 BLK"
+description = "Hộp đạn dùng cho SIG MCX."
+max_stack = 60
+mesh = ExtResource("2")

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/item_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/coffee_mesh.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"coffee"
+display_name = "Cà phê lon"
+description = "Tỉnh táo 75 giây, hồi một ít thể lực."
+max_stack = 4
+mesh = ExtResource("2")
+thirst_restore = 10.0
+stamina_restore = 25.0
+energy_seconds = 75.0

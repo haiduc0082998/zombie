@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/weapon_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/mcx_mesh.tres" id="2"]
+[ext_resource type="Resource" path="res://resources/items/ammo_300blk.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"mcx"
+display_name = "SIG MCX"
+description = "Liên thanh, đạn nặng, gắn đủ phụ kiện. Dùng đạn .300 BLK."
+max_stack = 1
+mesh = ExtResource("2")
+ammo = ExtResource("3")
+kind = 1
+rest_rotation_degrees = Vector3(0, 0, 90)
+magazine_size = 20
+damage = 54.0
+max_range = 140.0
+fire_interval = 0.115
+reload_time = 2.0
+recoil_degrees = 1.5
+hip_spread_degrees = 2.8
+aim_fov = 42.0
+automatic = true
+sight_height = 0.081
+muzzle_position = Vector3(0, 0.008, -0.555)
+noise_radius = 38.0
+support_position = Vector3(0, -0.04, -0.24)
+grip_position = Vector3(0, -0.095, 0.085)
+accepts = 15
+optic_mount = Vector3(0, 0.058, 0.02)
+grip_mount = Vector3(0, -0.023, -0.25)
+magazine_mount = Vector3(0, -0.165, -0.066)

@@ -69,6 +69,20 @@ func start_horde(count: int) -> void:
 	_horde_until = _time + HORDE_SECONDS
 
 
+## Các điểm vừa bị dọn sạch và số giây còn phải chờ.
+func pack() -> Dictionary:
+	var result := {}
+	for index in _blocked_until:
+		if _blocked_until[index] > _time:
+			result[index] = _blocked_until[index] - _time
+	return result
+
+
+func unpack(state: Dictionary) -> void:
+	for index: int in state:
+		_blocked_until[index] = _time + state[index]
+
+
 func alive_count() -> int:
 	return _alive.size()
 

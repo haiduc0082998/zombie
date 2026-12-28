@@ -5,6 +5,15 @@
 [ext_resource type="Resource" path="res://resources/items/water_bottle.tres" id="water_bottle"]
 [ext_resource type="Resource" path="res://resources/items/canned_food.tres" id="canned_food"]
 [ext_resource type="Resource" path="res://resources/items/crackers.tres" id="crackers"]
+[ext_resource type="Resource" path="res://resources/items/bread.tres" id="bread"]
+[ext_resource type="Resource" path="res://resources/items/chips.tres" id="chips"]
+[ext_resource type="Resource" path="res://resources/items/chocolate.tres" id="chocolate"]
+[ext_resource type="Resource" path="res://resources/items/jerky.tres" id="jerky"]
+[ext_resource type="Resource" path="res://resources/items/instant_noodles.tres" id="instant_noodles"]
+[ext_resource type="Resource" path="res://resources/items/soda.tres" id="soda"]
+[ext_resource type="Resource" path="res://resources/items/energy_drink.tres" id="energy_drink"]
+[ext_resource type="Resource" path="res://resources/items/coffee.tres" id="coffee"]
+[ext_resource type="Resource" path="res://resources/items/juice.tres" id="juice"]
 
 [sub_resource type="Resource" id="r_water_bottle"]
 script = ExtResource("e")
@@ -27,9 +36,72 @@ weight = 7
 min_count = 1
 max_count = 5
 
+[sub_resource type="Resource" id="r_bread"]
+script = ExtResource("e")
+item = ExtResource("bread")
+weight = 6
+min_count = 1
+max_count = 2
+
+[sub_resource type="Resource" id="r_chips"]
+script = ExtResource("e")
+item = ExtResource("chips")
+weight = 6
+min_count = 1
+max_count = 3
+
+[sub_resource type="Resource" id="r_chocolate"]
+script = ExtResource("e")
+item = ExtResource("chocolate")
+weight = 5
+min_count = 1
+max_count = 3
+
+[sub_resource type="Resource" id="r_jerky"]
+script = ExtResource("e")
+item = ExtResource("jerky")
+weight = 3
+min_count = 1
+max_count = 2
+
+[sub_resource type="Resource" id="r_instant_noodles"]
+script = ExtResource("e")
+item = ExtResource("instant_noodles")
+weight = 5
+min_count = 1
+max_count = 3
+
+[sub_resource type="Resource" id="r_soda"]
+script = ExtResource("e")
+item = ExtResource("soda")
+weight = 6
+min_count = 1
+max_count = 3
+
+[sub_resource type="Resource" id="r_energy_drink"]
+script = ExtResource("e")
+item = ExtResource("energy_drink")
+weight = 3
+min_count = 1
+max_count = 2
+
+[sub_resource type="Resource" id="r_coffee"]
+script = ExtResource("e")
+item = ExtResource("coffee")
+weight = 3
+min_count = 1
+max_count = 2
+
+[sub_resource type="Resource" id="r_juice"]
+script = ExtResource("e")
+item = ExtResource("juice")
+weight = 5
+min_count = 1
+max_count = 3
+
 [resource]
 script = ExtResource("t")
-entries = Array[ExtResource("e")]([SubResource("r_water_bottle"), SubResource("r_canned_food"), SubResource("r_crackers")])
+entries = Array[ExtResource("e")]([SubResource("r_water_bottle"), SubResource("r_canned_food"), SubResource("r_crackers"), SubResource("r_bread"), SubResource("r_chips"), SubResource("r_chocolate"), SubResource("r_jerky"), SubResource("r_instant_noodles"), SubResource("r_soda"), SubResource("r_energy_drink"), SubResource("r_coffee"), SubResource("r_juice")])
 min_rolls = 1
 max_rolls = 2
 empty_chance = 0.25

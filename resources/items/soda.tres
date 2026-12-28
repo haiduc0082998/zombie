@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/item_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/soda_mesh.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"soda"
+display_name = "Nước ngọt có ga"
+description = "Đỡ khát, hồi thể lực và tăng lực 45 giây."
+max_stack = 4
+mesh = ExtResource("2")
+thirst_restore = 22.0
+hunger_restore = 4.0
+stamina_restore = 60.0
+energy_seconds = 45.0

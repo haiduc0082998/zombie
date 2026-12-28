@@ -76,6 +76,39 @@ func _ready() -> void:
 	CharacterLook.apply($Model, [scene_file_path], Color(0.8, 0.62, 0.48), shirt_color, Color(0.2, 0.22, 0.27))
 
 
+## Người chưa tuyển vẫn đứng chỗ cũ; đã theo mình thì SaveGame lưu riêng nên ô gốc không còn họ nữa.
+func save_state() -> Variant:
+	return SaveGame.GONE if is_member() or is_dead else null
+
+
+func load_state(_state: Variant) -> void:
+	pass
+
+
+func pack() -> Dictionary:
+	return {"name": display_name, "skill": skill, "personality": personality, "shirt": shirt_color, "job": job,
+			"hunger": hunger, "morale": morale, "health": health, "work": _work_left, "transform": global_transform}
+
+
+## Đặt các thuộc tính cần có trước khi vào cây cảnh.
+func prepare(state: Dictionary) -> void:
+	display_name = state["name"]
+	skill = state["skill"]
+	personality = state["personality"]
+	shirt_color = state["shirt"]
+	transform = state["transform"]
+
+
+func unpack(state: Dictionary) -> void:
+	add_to_group(Community.MEMBERS)
+	hunger = state["hunger"]
+	morale = state["morale"]
+	health = state["health"]
+	set_job(state["job"])
+	_work_left = state["work"]
+	bed = Community.free_bed(get_tree())
+
+
 func is_member() -> bool:
 	return is_in_group(Community.MEMBERS)
 
