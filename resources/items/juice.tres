@@ -12,3 +12,5 @@ max_stack = 4
 mesh = ExtResource("2")
 thirst_restore = 28.0
 hunger_restore = 6.0
+salt_restore = 1.0
+vitamin_restore = 32.0

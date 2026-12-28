@@ -4,6 +4,8 @@
 [ext_resource type="Script" path="res://scripts/combat/damageable.gd" id="d"]
 [ext_resource type="Script" path="res://scripts/building/building_piece.gd" id="p"]
 
+[ext_resource type="Script" path="res://scripts/survival/sleep_spot.gd" id="s"]
+
 [sub_resource type="BoxShape3D" id="shape"]
 size = Vector3(0.95, 0.45, 2.05)
 
@@ -15,6 +17,9 @@ mesh = ExtResource("m")
 [node name="Collision" type="CollisionShape3D" parent="."]
 position = Vector3(0, 0.225, 0)
 shape = SubResource("shape")
+
+[node name="Interactable" type="Node" parent="."]
+script = ExtResource("s")
 
 [node name="Damageable" type="Node" parent="."]
 script = ExtResource("d")

@@ -67,6 +67,7 @@ var _bonds: Dictionary[int, float] = {}
 
 
 func _ready() -> void:
+	add_to_group(Sleep.TIME_GROUP)
 	add_to_group(GROUP)
 	health = max_health
 	_agent.target_position = global_position
@@ -188,6 +189,13 @@ func _live(delta: float) -> void:
 	morale = clampf(morale + change * delta, 0.0, 100.0)
 	if job in [Job.WOOD, Job.SCRAP, Job.FOOD] and _is_home() and not is_fleeing():
 		_work_left -= delta * productivity()
+
+
+## Người chơi ngủ qua chừng này giây: vẫn đói, vẫn làm việc, vẫn tự lấy đồ ăn trong kho.
+func pass_time(seconds: float) -> void:
+	if is_member() and not is_dead:
+		_live(seconds)
+		_think()
 
 
 func _think() -> void:

@@ -98,7 +98,8 @@ func refresh_sections() -> void:
 
 func _describe(item: ItemData) -> void:
 	if item:
-		_description.text = "%s: %s" % [item.display_name, item.description]
+		var nutrition := item.nutrition_text()
+		_description.text = "%s: %s%s" % [item.display_name, item.description, "   [%s]" % nutrition if nutrition else ""]
 	else:
 		_description.text = HINT_STORAGE if _storage else HINT_BAG
 

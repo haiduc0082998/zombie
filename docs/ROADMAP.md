@@ -102,19 +102,21 @@ Làm lần lượt. Xong và chơi thử ổn một giai đoạn mới sang giai
 - [ ] Tách bàn ghế gắn liền ở các nhà khác thành đồ rời như căn hộ của người chơi
 - [ ] Người làm game chơi thử căn cứ, chỉnh độ khó của boss và đặc công
 
-## 7. Sinh tồn khoa học (đề xuất, chưa bắt đầu)
+## 7. Sinh tồn khoa học (đang làm: xong 7.1)
 Cơ thể, tài nguyên và môi trường tác động qua lại: quan sát, thử nghiệm, hiểu quy luật, quyết định, chịu hậu quả. Zombie không còn là mối nguy duy nhất.
 
 Nguyên tắc: mỗi hệ thống một module nhỏ, tính bằng `advance(delta)` như `Illness` để test không cần cảnh; mở rộng `SurvivalStats`, `Illness`, `WorldClock`, `Community` chứ không viết lại; bản lưu cũ vẫn tải được; làm và test xong từng bước mới sang bước sau.
 
 ### 7.1 Sinh lý học
-Đã có: đói, khát, thể lực, thân nhiệt, áo ấm, lửa (`SurvivalStats`). Chưa có: điện giải, dinh dưỡng, giấc ngủ, miễn dịch, trời nóng.
-- [ ] Tách khát, thân nhiệt, đói khỏi `SurvivalStats` thành module riêng, giữ nguyên cách chơi hiện tại
-- [ ] Nước và điện giải: ra mồ hôi khi chạy hoặc nóng; chỉ uống nước lã thì thiếu muối
-- [ ] Thân nhiệt hai phía: lạnh và nóng, mặc ấm giữa trưa sa mạc thì quá nhiệt
-- [ ] Dinh dưỡng: năng lượng, đạm, vitamin; ăn mãi một món thì thiếu chất
-- [ ] Mệt mỏi và giấc ngủ: ngủ trên giường để hồi, thiếu ngủ thì tay run, thể lực thấp
-- [ ] Miễn dịch: tính từ các chỉ số trên, quyết định dễ mắc bệnh và nhanh khỏi
+Mỗi mảng một module trong `scripts/survival/`, `SurvivalStats` cho chúng chạy và nối với nhau; test: `body_test`.
+- [x] Tách khát (`Hydration`), thân nhiệt (`BodyHeat`), đói (`Nutrition`) khỏi `SurvivalStats`; tên cũ vẫn dùng được
+- [x] Nước và muối khoáng: ra mồ hôi khi chạy hoặc nóng; chỉ uống nước lã thì thiếu muối, chuột rút; thêm gói bù khoáng
+- [x] Thân nhiệt hai phía: giữa trưa sa mạc mặc ấm hoặc chạy thì nóng, kiệt sức, sốc nhiệt; bóng râm và nước làm mát
+- [x] Dinh dưỡng: năng lượng, đạm, vitamin; ăn mãi một món thì thiếu chất; thêm viên vitamin
+- [x] Giấc ngủ (`Rest`, `Sleep`): nhấn E vào giường, thời gian trôi nhanh, có địch, trăng máu, lạnh hay đói khát thì tỉnh; thiếu ngủ thì tay run
+- [x] Đề kháng (`Immunity`): đi theo giấc ngủ, đạm, vitamin, no và nước; quyết định dễ mắc bệnh và bệnh nặng nhanh hay chậm
+- [x] Bảng Cơ thể (J) và thông báo nói rõ bị gì, vì sao, nên làm gì (`BodyReport`)
+- [ ] Chơi thử vài ngày liền để chỉnh tốc độ buồn ngủ, nóng và thiếu chất
 
 ### 7.2 Hóa học tài nguyên
 Đã có: mỗi món là một `ItemData` chung chỉ số. Chưa có: chất lượng riêng cho từng món trong túi, nguồn nước lấy được.

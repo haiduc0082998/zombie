@@ -24,6 +24,8 @@ const RAM_ROLL_DEGREES := 7.0
 const STRIKE_LUNGE := Vector3(0.0, -0.03, -0.09)
 const STRIKE_ROLL_DEGREES := 2.5
 
+const TREMOR := 0.0022
+
 var _phase := 0.0
 var _bob := 0.0
 var _sprint := 0.0
@@ -103,6 +105,9 @@ func _process(delta: float) -> void:
 	weapon.sway_position = (Vector3(side * 0.7, up * 0.8 + breath + _land * 0.03, 0.0)
 			+ Vector3(-0.03 - pump * 0.025, -0.05 + pump * 0.035, 0.05 - pump * 0.06) * _sprint + Vector3(0.05, -0.16, 0.08) * _brace
 			+ Vector3(0.03, -0.05, 0.03) * absf(_kick))
+	# Tay run nhẹ khi thiếu ngủ.
+	var tremor := _player.stats.tremor() * TREMOR
+	weapon.sway_position += Vector3(sin(_shake_time), cos(_shake_time * 2.0), 0.0) * tremor
 	weapon.sway_rotation = Vector3(-0.25 + pump * 0.16, 0.55 + pump * 0.1, 0.12) * _sprint
 
 

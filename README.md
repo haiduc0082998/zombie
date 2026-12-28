@@ -19,6 +19,7 @@ Mở `project.godot` bằng Godot 4.8 rồi nhấn F5.
 | R | Nạp đạn |
 | 1 2 3 4 | Rút / cất súng chính 1, súng chính 2, súng lục, dao |
 | B | Bảng xây dựng. Khi đang đặt: chuột trái đặt, R xoay, chuột phải thôi |
+| J | Bảng Cơ thể: chỉ số, đang bị gì, vì sao và nên làm gì |
 | N | Bảng cộng đồng: xem và giao việc cho thành viên |
 | T | Bật / tắt đèn pin |
 | M | Mở / đóng bản đồ lớn. Chọn loại dấu rồi nhấn chuột trái để đặt, chuột phải để xóa, lăn để phóng to, kéo để xem chỗ khác. Dấu căn cứ và điểm đến chỉ hướng trên la bàn và bản đồ nhỏ |
@@ -60,6 +61,22 @@ Trong thành phố còn có: kẻ cướp (đeo khăn đỏ) giữ tiệm súng,
 Kẻ địch đi săn theo nhóm. Một con zombie thấy bạn thì những con đứng gần cũng biết; cả bầy tỏa ra vây và chặn đầu, mất dấu thì lùng quanh vài giây rồi mới bỏ đi. Kẻ cướp chia nhau cầm chân và vòng sườn, nấp khi thay đạn hay bị thương; bạn nấp lâu một chỗ thì có thể bị ném lựu đạn (màn hình có báo). Ba boss báo tin cho nhau, xe tăng bắn cả vào chỗ bạn vừa khuất, và BTR húc nếu bạn đứng ngay trước mũi.
 
 Ngày dài 3 phút, đêm 2 phút. Ban đêm zombie nhìn kém hơn nhưng chạy nhanh hơn, và 22 giờ có một bầy kéo tới chỗ bạn, đông dần theo ngày. Bật đèn pin thì trời tối hay sương mù không giấu được bạn nữa. Sương mù (ở nửa sa mạc là bão cát) che mắt zombie, mưa và bão át tiếng động. Radio báo tin lúc 7 giờ; cứ hai ngày một lần, 10 giờ có thùng tiếp tế thả dù, tìm cột khói đỏ hoặc chấm đỏ trên bản đồ.
+
+### Cơ thể
+
+Nhấn J để xem mọi chỉ số, đang bị gì, vì sao và nên làm gì. Rê chuột vào món ăn trong túi để xem nó có gì.
+
+| Chỉ số | Tụt khi | Thiếu thì | Bù bằng |
+|---|---|---|---|
+| Muối khoáng | Chạy, nóng, uống nhiều nước lã | Sức hồi chậm, rồi chuột rút | Đồ mặn, gói bù khoáng |
+| Đạm | Qua từng ngày | Vết thương lâu lành | Đồ hộp, bò khô |
+| Vitamin | Qua từng ngày | Đề kháng tụt | Nước cam, viên vitamin |
+| Tỉnh táo | Thức lâu, chừng hai ngày là buồn ngủ | Tay run, bắn lệch, mau mệt | Ngủ trên giường (nhấn E); cà phê chỉ đỡ tạm |
+| Đề kháng | Ngủ, ăn, uống không đủ | Dễ nhiễm bệnh, bệnh nặng nhanh | Ngủ đủ, ăn đủ chất |
+
+Giữa trưa, nhất là ở sa mạc, mặc đồ dày hoặc chạy nhiều thì bị nóng: tốn nước và muối, chậm lại, nặng hơn là sốc nhiệt và mất máu. Vào bóng râm, uống nước, cởi bớt áo.
+
+Ngủ thì thời gian trôi nhanh, vẫn đói khát, vết thương lành nhanh hơn. Đang có địch gần đó, đang chảy máu, đang run hoặc đêm trăng máu thì không ngủ được; bầy đêm lúc 22 giờ sẽ làm bạn giật mình dậy.
 
 ### Bệnh và thuốc
 
@@ -131,6 +148,7 @@ godot --headless --fixed-fps 60 --path . --script res://tests/equipment_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/building_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/zombie_types_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/illness_test.gd
+godot --headless --fixed-fps 60 --path . --script res://tests/body_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/mutant_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/look_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/blood_moon_test.gd

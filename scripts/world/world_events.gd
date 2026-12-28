@@ -25,6 +25,9 @@ const TIPS: Array[String] = [
 	"Mưa át tiếng chân và tiếng súng, lúc đó đi lục đồ an toàn hơn.",
 	"Ban đêm chúng nhìn kém nhưng chạy nhanh hơn. Đèn pin làm lộ chỗ bạn.",
 	"Ai còn sống thì tìm giường, tìm người. Đừng ở một mình khi trời tối.",
+	"Trưa nắng thì tìm bóng râm. Mặc áo dày chạy giữa sa mạc là gục vì nóng.",
+	"Uống nước lã mãi cũng mệt: ăn thêm đồ mặn để bù muối.",
+	"Ngủ một giấc bằng cả nồi cà phê. Đóng cửa, dọn sạch quanh nhà rồi hãy nằm.",
 	"Ống giảm thanh giúp bạn không gọi cả khu phố tới.",
 ]
 

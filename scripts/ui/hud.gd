@@ -3,6 +3,8 @@ extends CanvasLayer
 ## Tâm ngắm, lời nhắc, thanh chỉ số, số đạn, thông báo, túi đồ và màn hình chết.
 
 const NOTICE_SECONDS := 2.0
+## Câu dài thì để lâu hơn cho kịp đọc.
+const NOTICE_SECONDS_PER_LETTER := 0.055
 const HIT_MARK_SECONDS := 0.12
 
 var _stats: SurvivalStats
@@ -18,6 +20,7 @@ var _notice_tween: Tween
 @onready var trade_panel: TradePanel = $TradePanel
 @onready var map_panel: MapPanel = $MapPanel
 @onready var crafting_panel: CraftingPanel = $CraftingPanel
+@onready var body_panel: BodyPanel = $BodyPanel
 @onready var war_view: WarView = $WarView
 @onready var hazard_view: HazardView = $HazardView
 @onready var game_menu: GameMenu = $GameMenu
@@ -32,6 +35,7 @@ var _notice_tween: Tween
 @onready var _thirst_bar: ProgressBar = $Stats/ThirstBar
 @onready var _stamina_bar: ProgressBar = $Stats/StaminaBar
 @onready var _warmth_bar: ProgressBar = $Stats/WarmthBar
+@onready var _rest_bar: ProgressBar = $Stats/RestBar
 
 
 func bind(player: Player) -> void:
@@ -66,7 +70,8 @@ func bind(player: Player) -> void:
 
 func is_menu_open() -> bool:
 	return inventory_panel.visible or build_menu.visible or community_panel.visible or keypad.visible \
-			or trade_panel.visible or map_panel.visible or crafting_panel.visible or game_menu.visible
+			or trade_panel.visible or map_panel.visible or crafting_panel.visible or game_menu.visible \
+			or body_panel.visible
 
 
 func close_menus() -> void:
@@ -76,6 +81,7 @@ func close_menus() -> void:
 	keypad.hide()
 	trade_panel.hide()
 	map_panel.hide()
+	body_panel.hide()
 	if crafting_panel.visible:
 		crafting_panel.close()
 	if game_menu.visible:
@@ -94,13 +100,17 @@ func _refresh_stats() -> void:
 	_thirst_bar.value = _stats.thirst
 	_stamina_bar.value = _stats.stamina
 	_warmth_bar.value = _stats.warmth
-	_warmth_bar.modulate = Color(0.55, 0.75, 1.0) if _stats.is_shivering() else Color.WHITE
-	($Stats/WarmthLabel as Label).text = "Lạnh cóng" if _stats.warmth <= 0.0 else "Thân nhiệt"
+	_rest_bar.value = _stats.rest.value
+	var is_hot := _stats.temperature.is_hot()
+	_warmth_bar.modulate = Color(0.55, 0.75, 1.0) if _stats.is_shivering() else Color(1.0, 0.5, 0.3) if is_hot else Color.WHITE
+	($Stats/WarmthLabel as Label).text = "Lạnh cóng" if _stats.warmth <= 0.0 else "Quá nóng" if is_hot else "Thân nhiệt"
 	var ills := _stats.illness.names()
 	if _stats.is_bleeding():
 		ills.append("Đang chảy máu")
 	if _stats.is_poisoned():
 		ills.append("Trúng độc")
+	for id in _stats.conditions:
+		ills.append(BodyReport.title(id))
 	$Bleeding.visible = not ills.is_empty()
 	$Bleeding.text = "  ·  ".join(ills)
 	# Nhấp nháy theo nhịp mất máu.
@@ -157,7 +167,7 @@ func _on_player_notified(text: String) -> void:
 	if _notice_tween:
 		_notice_tween.kill()
 	_notice_tween = create_tween()
-	_notice_tween.tween_interval(NOTICE_SECONDS)
+	_notice_tween.tween_interval(maxf(NOTICE_SECONDS, text.length() * NOTICE_SECONDS_PER_LETTER))
 	_notice_tween.tween_callback(_notice.set_text.bind(""))
 
 

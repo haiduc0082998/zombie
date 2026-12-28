@@ -14,6 +14,8 @@
 [ext_resource type="Resource" path="res://resources/items/antibiotics.tres" id="antibiotics"]
 [ext_resource type="Resource" path="res://resources/items/cold_medicine.tres" id="cold_medicine"]
 [ext_resource type="Resource" path="res://resources/items/painkillers.tres" id="painkillers"]
+[ext_resource type="Resource" path="res://resources/items/rehydration_salts.tres" id="rehydration_salts"]
+[ext_resource type="Resource" path="res://resources/items/vitamins.tres" id="vitamins"]
 
 [sub_resource type="Resource" id="r_bandage"]
 script = ExtResource("e")
@@ -99,9 +101,23 @@ weight = 5
 min_count = 1
 max_count = 2
 
+[sub_resource type="Resource" id="r_rehydration_salts"]
+script = ExtResource("e")
+item = ExtResource("rehydration_salts")
+weight = 4
+min_count = 1
+max_count = 2
+
+[sub_resource type="Resource" id="r_vitamins"]
+script = ExtResource("e")
+item = ExtResource("vitamins")
+weight = 3
+min_count = 1
+max_count = 1
+
 [resource]
 script = ExtResource("t")
-entries = Array[ExtResource("e")]([SubResource("r_bandage"), SubResource("r_medkit"), SubResource("r_mask"), SubResource("r_gloves"), SubResource("r_water_bottle"), SubResource("r_medic_bag"), SubResource("r_energy_drink"), SubResource("r_juice"), SubResource("r_antiseptic"), SubResource("r_antibiotics"), SubResource("r_cold_medicine"), SubResource("r_painkillers")])
+entries = Array[ExtResource("e")]([SubResource("r_bandage"), SubResource("r_medkit"), SubResource("r_mask"), SubResource("r_gloves"), SubResource("r_water_bottle"), SubResource("r_medic_bag"), SubResource("r_energy_drink"), SubResource("r_juice"), SubResource("r_antiseptic"), SubResource("r_antibiotics"), SubResource("r_cold_medicine"), SubResource("r_painkillers"), SubResource("r_rehydration_salts"), SubResource("r_vitamins")])
 min_rolls = 1
 max_rolls = 4
 empty_chance = 0.1

@@ -376,6 +376,8 @@ func _save_furniture(kit: Kit, id: String, display_name: String) -> void:
 	mesh.visibility_range_end = 45.0
 	_add(body, mesh, "Mesh", body)
 	_add_shapes(kit, body, body)
+	if id.begins_with("old_bed"):
+		_add(body, load("res://scripts/survival/sleep_spot.gd").new(), "Interactable", body)
 	_save_scene(body, "res://scenes/city/furniture/%s.tscn" % id)
 
 

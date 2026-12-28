@@ -72,6 +72,22 @@ func _medicine() -> void:
 				Transform3D(Basis.IDENTITY, Vector3(-0.018 + 0.036 * (i % 2), 0.0035, -0.048 + 0.024 * (i / 2))))
 	_save_merged("items/painkillers_mesh", pills)
 
+	# Gói bột bằng giấy bạc, phồng ở giữa, ép mép hai đầu.
+	var salts := MeshMerger.new()
+	var orange := Color(0.95, 0.55, 0.15)
+	salts.box(Vector3(0.07, 0.012, 0.006), Vector3(0, 0.006, 0), SILVER)
+	salts.loft([[0.01, 0.034, 0.003], [0.03, 0.034, 0.011], [0.075, 0.034, 0.011], [0.095, 0.034, 0.003]], white, 12)
+	salts.loft([[0.03, 0.0345, 0.0118], [0.052, 0.0348, 0.0122]], orange, 12)
+	salts.box(Vector3(0.07, 0.012, 0.006), Vector3(0, 0.099, 0), SILVER)
+	_save_merged("items/rehydration_salts_mesh", salts)
+
+	var vitamins := MeshMerger.new()
+	var green := Color(0.2, 0.55, 0.25)
+	vitamins.loft([[0.0, 0.026, 0.026], [0.004, 0.029, 0.029], [0.075, 0.029, 0.029], [0.085, 0.021, 0.021]], white, 12)
+	vitamins.loft([[0.014, 0.0302, 0.0302], [0.06, 0.0302, 0.0302]], orange, 12)
+	vitamins.loft([[0.084, 0.025, 0.025], [0.106, 0.025, 0.025], [0.109, 0.022, 0.022]], green, 12)
+	_save_merged("items/vitamins_mesh", vitamins)
+
 
 func _cross(merger: MeshMerger, at: Vector3, size: float, color: Color) -> void:
 	merger.box(Vector3(size, size * 0.32, 0.003), at, color)

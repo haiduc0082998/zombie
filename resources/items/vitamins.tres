@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/item_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/vitamins_mesh.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"vitamins"
+display_name = "Viên vitamin"
+description = "Bù vitamin khi không có trái cây. Ăn đủ và ngủ đủ thì đề kháng mới lên."
+max_stack = 3
+mesh = ExtResource("2")
+vitamin_restore = 45.0

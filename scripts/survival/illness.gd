@@ -48,18 +48,21 @@ var state: Array:
 		is_wound_clean = value[3]
 
 var _cough_left := COUGH_SECONDS.x
+var _risk := 1.0
 
 
-func advance(delta: float, is_shivering: bool) -> void:
+## `risk`: đề kháng yếu thì trên 1, bệnh nặng nhanh và lâu khỏi; xem Immunity.risk().
+func advance(delta: float, is_shivering: bool, risk := 1.0) -> void:
+	_risk = risk
 	relief_left = maxf(relief_left - delta, 0.0)
 	if infection > 0.0:
-		_set_infection(infection + INFECTION_GROWTH * delta)
+		_set_infection(infection + INFECTION_GROWTH * risk * delta)
 	if cold >= PNEUMONIA:
-		_set_cold(cold + PNEUMONIA_GROWTH * delta)
+		_set_cold(cold + PNEUMONIA_GROWTH * risk * delta)
 	elif is_shivering:
-		_set_cold(cold + COLD_GROWTH * delta)
+		_set_cold(cold + COLD_GROWTH * risk * delta)
 	else:
-		cold = maxf(cold - COLD_RECOVERY * delta, 0.0)
+		cold = maxf(cold - COLD_RECOVERY / risk * delta, 0.0)
 	if is_sick() and relief_left <= 0.0:
 		_cough_left -= delta
 		if _cough_left <= 0.0:
@@ -75,7 +78,8 @@ func on_wound_dried() -> void:
 
 
 func on_scratched(risk := SCRATCH_RISK) -> void:
-	if not is_scratch_safe and randf() < risk:
+	# Chắc chắn thì vẫn chắc chắn, còn lại thì đề kháng làm tăng hoặc giảm.
+	if not is_scratch_safe and randf() < 1.0 - pow(1.0 - risk, _risk):
 		infect()
 
 

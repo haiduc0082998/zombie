@@ -23,6 +23,7 @@ var _sound: AudioStreamPlayer3D
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	add_to_group(Sleep.TIME_GROUP)
 	_interactable.interacted.connect(_on_interacted)
 	_sound = Sfx.loop_on(self, "generator", 0.0, 24.0)
 	_update_prompt()
@@ -41,6 +42,14 @@ func _physics_process(delta: float) -> void:
 		fuel_seconds = 0.0
 		is_running = false
 	_update_prompt()
+
+
+## Người chơi ngủ qua chừng này giây.
+func pass_time(seconds: float) -> void:
+	if is_running:
+		fuel_seconds = maxf(fuel_seconds - seconds, 0.0)
+		is_running = fuel_seconds > 0.0
+		_update_prompt()
 
 
 func save_state() -> Variant:

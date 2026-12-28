@@ -19,6 +19,7 @@
 [ext_resource type="Resource" path="res://resources/items/energy_drink.tres" id="energy_drink"]
 [ext_resource type="Resource" path="res://resources/items/antiseptic.tres" id="antiseptic"]
 [ext_resource type="Resource" path="res://resources/items/cold_medicine.tres" id="cold_medicine"]
+[ext_resource type="Resource" path="res://resources/items/rehydration_salts.tres" id="rehydration_salts"]
 
 [sub_resource type="Resource" id="r_water_bottle"]
 script = ExtResource("e")
@@ -139,9 +140,16 @@ weight = 1.5
 min_count = 1
 max_count = 1
 
+[sub_resource type="Resource" id="r_rehydration_salts"]
+script = ExtResource("e")
+item = ExtResource("rehydration_salts")
+weight = 2
+min_count = 1
+max_count = 1
+
 [resource]
 script = ExtResource("t")
-entries = Array[ExtResource("e")]([SubResource("r_water_bottle"), SubResource("r_crackers"), SubResource("r_wood"), SubResource("r_bandage"), SubResource("r_backpack"), SubResource("r_cap"), SubResource("r_hockey_mask"), SubResource("r_school_bag"), SubResource("r_sneakers"), SubResource("r_baseball_bat"), SubResource("r_chips"), SubResource("r_chocolate"), SubResource("r_soda"), SubResource("r_juice"), SubResource("r_energy_drink"), SubResource("r_antiseptic"), SubResource("r_cold_medicine")])
+entries = Array[ExtResource("e")]([SubResource("r_water_bottle"), SubResource("r_crackers"), SubResource("r_wood"), SubResource("r_bandage"), SubResource("r_backpack"), SubResource("r_cap"), SubResource("r_hockey_mask"), SubResource("r_school_bag"), SubResource("r_sneakers"), SubResource("r_baseball_bat"), SubResource("r_chips"), SubResource("r_chocolate"), SubResource("r_soda"), SubResource("r_juice"), SubResource("r_energy_drink"), SubResource("r_antiseptic"), SubResource("r_cold_medicine"), SubResource("r_rehydration_salts")])
 min_rolls = 1
 max_rolls = 3
 empty_chance = 0.25

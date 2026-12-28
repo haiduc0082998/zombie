@@ -12,6 +12,8 @@ signal notified(text: String)
 ## Ống phóng dùng một lần vừa bắn xong.
 signal discarded(weapon: WeaponData)
 
+## Tay run hết cỡ thì đạn lệch thêm chừng này độ.
+const TREMOR_DEGREES := 1.4
 const HIP_POSITION := Vector3(0.17, -0.15, -0.38)
 const AIM_DISTANCE := 0.32
 const RELOAD_OFFSET := Vector3(0.0, -0.14, 0.0)
@@ -337,6 +339,9 @@ func _finish_reload() -> void:
 func _shoot_ray() -> void:
 	var camera: Node3D = get_parent()
 	var spread := 0.0 if is_aiming and equipped.pellets == 1 else deg_to_rad(equipped.spread())
+	# Thiếu ngủ thì tay run, ngắm kỹ vẫn lệch.
+	if not equipped.is_melee and _shooter is Player:
+		spread += deg_to_rad(TREMOR_DEGREES) * (_shooter as Player).stats.tremor()
 	var offset := Vector2.from_angle(randf() * TAU) * sqrt(randf()) * tan(spread)
 	var direction := (camera.global_basis * Vector3(offset.x, offset.y, -1.0)).normalized()
 	var from := camera.global_position

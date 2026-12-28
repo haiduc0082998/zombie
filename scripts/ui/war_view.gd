@@ -29,7 +29,7 @@ func _init() -> void:
 	_put(_grenades, Vector2(1, 1), Rect2(-380, -128, 356, 30), HORIZONTAL_ALIGNMENT_RIGHT)
 	_put(_vehicle, Vector2(0.5, 1), Rect2(-260, -78, 520, 30), HORIZONTAL_ALIGNMENT_CENTER)
 	_put(_lock, Vector2(0.5, 0.5), Rect2(-260, 70, 520, 34), HORIZONTAL_ALIGNMENT_CENTER)
-	_put(_energy, Vector2(0, 1), Rect2(20, -226, 300, 26), HORIZONTAL_ALIGNMENT_LEFT)
+	_put(_energy, Vector2(0, 1), Rect2(20, -253, 300, 26), HORIZONTAL_ALIGNMENT_LEFT)
 	_boss.mouse_filter = MOUSE_FILTER_IGNORE
 	_boss.visible = false
 	_boss_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

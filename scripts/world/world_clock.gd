@@ -36,6 +36,10 @@ const ROOF_INTERVAL := 0.2
 const RAIN_HEIGHT := 7.0
 ## Trong nhà ban đêm vẫn lạnh, nhưng ít hơn và không bị ướt.
 const INDOOR_CHILL := 0.4
+const PLAINS_HEAT := 0.5
+const INDOOR_HEAT := 0.35
+## Mây kín thì bớt nóng chừng này.
+const CLOUD_SHADE := 0.7
 
 const NIGHT_TOP := Color(0.05, 0.07, 0.14)
 const NIGHT_HORIZON := Color(0.13, 0.16, 0.25)
@@ -165,6 +169,17 @@ func chill(is_roofed: bool) -> float:
 	return night * INDOOR_CHILL if is_roofed else night + LOOKS[weather][5]
 
 
+## Độ nóng ở một chỗ, xem SurvivalStats.hotness. Nóng nhất giữa trưa sa mạc trời quang.
+func hotness(is_roofed: bool) -> float:
+	var sun := sin(clampf(inverse_lerp(DAWN, DUSK, hour), 0.0, 1.0) * PI)
+	return sun * (1.0 if _is_in_desert else PLAINS_HEAT) * (1.0 - CLOUD_SHADE * _cloud) * (INDOOR_HEAT if is_roofed else 1.0)
+
+
+## Một giờ trong game dài bao nhiêu giây thật.
+func seconds_per_hour() -> float:
+	return (night_seconds if is_night() else day_seconds) / 12.0
+
+
 func is_raining() -> bool:
 	return _rain > 0.3
 
@@ -184,7 +199,7 @@ static func has_roof(node: Node3D, height := 1.7) -> bool:
 func advance(seconds: float) -> void:
 	var left := seconds
 	while left > 0.0:
-		var hours_per_second := 12.0 / (night_seconds if is_night() else day_seconds)
+		var hours_per_second := 1.0 / seconds_per_hour()
 		var before := int(hour)
 		# Dừng ở từng đầu giờ để không bỏ sót giờ nào và đổi đúng nhịp ngày, đêm.
 		var step := minf(left, (before + 1.0 - hour) / hours_per_second)
@@ -269,6 +284,7 @@ func _follow_camera(delta: float) -> void:
 		var player: Player = get_tree().get_first_node_in_group("player")
 		if player:
 			player.stats.chill = chill(_is_roofed)
+			player.stats.hotness = hotness(_is_roofed)
 	_drops.emitting = _rain > 0.1 and not _is_roofed
 	_drops.visible = not _is_roofed
 

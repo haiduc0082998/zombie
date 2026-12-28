@@ -14,3 +14,4 @@ thirst_restore = 22.0
 hunger_restore = 4.0
 stamina_restore = 60.0
 energy_seconds = 45.0
+salt_restore = 3.0

@@ -27,6 +27,7 @@ var _sound: AudioStreamPlayer3D
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	add_to_group(Sleep.TIME_GROUP)
 	_glow = _light.light_energy
 	_sound = Sfx.loop_on(self, "fire", 0.0, 16.0)
 	_interactable.interacted.connect(_on_interacted)
@@ -44,6 +45,12 @@ func _physics_process(delta: float) -> void:
 		var clock: WorldClock = get_tree().get_first_node_in_group(WorldClock.GROUP)
 		_is_wet = clock != null and clock.is_raining() and not WorldClock.has_roof(self, 0.5)
 		_refresh()
+
+
+## Người chơi ngủ qua chừng này giây.
+func pass_time(seconds: float) -> void:
+	fuel_seconds = maxf(fuel_seconds - seconds * (rain_burn_rate if _is_wet else 1.0), 0.0)
+	_refresh()
 
 
 func save_state() -> Variant:

@@ -98,6 +98,7 @@ func _ready() -> void:
 	stats.died.connect(_on_died)
 	stats.hurt.connect(Sfx.play.bind(self, "hurt", 0.0, 0.08))
 	stats.illness.worsened.connect(notified.emit)
+	stats.noticed.connect(notified.emit)
 	stats.illness.coughed.connect(_on_coughed)
 	grapple.changed.connect(_on_grapple_changed)
 	for item in starting_gear:
@@ -132,6 +133,13 @@ func _input(event: InputEvent) -> void:
 			_close_menus()
 		else:
 			open_map()
+		get_viewport().set_input_as_handled()
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_J:
+		if _hud.body_panel.visible:
+			_close_menus()
+		else:
+			open_body()
 		get_viewport().set_input_as_handled()
 		return
 	if ((_hud.is_menu_open() or builder.current) and event is InputEventKey
@@ -323,6 +331,15 @@ func travel(prepare: Callable, to: Callable) -> void:
 		velocity = Vector3.ZERO)
 
 
+## Tối màn hình rồi gọi `sleep`, xem Sleep.
+func sleep_behind_fade(sleep: Callable) -> void:
+	if _hud.war_view.is_fading():
+		return
+	velocity = Vector3.ZERO
+	weapon.holster()
+	_hud.war_view.fade(sleep)
+
+
 func set_seated(jeep: Jeep) -> void:
 	vehicle = jeep
 	velocity = Vector3.ZERO
@@ -354,7 +371,7 @@ func _on_weapon_discarded(gun: WeaponData) -> void:
 # --- Lưu và tải ---
 
 const COUGH_NOISE := 9.0
-const SAVED_STATS: Array[StringName] = [&"health", &"hunger", &"thirst", &"stamina", &"warmth", &"bleed_left", &"poison_left", &"energy_left", &"is_exhausted", &"illness_state"]
+const SAVED_STATS: Array[StringName] = [&"health", &"hunger", &"thirst", &"stamina", &"warmth", &"bleed_left", &"poison_left", &"energy_left", &"is_exhausted", &"illness_state", &"body_state"]
 
 
 func pack() -> Dictionary:
@@ -583,6 +600,12 @@ func open_map() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	else:
 		notified.emit("Chỗ này không có bản đồ")
+
+
+func open_body() -> void:
+	_close_menus()
+	_hud.body_panel.open(stats)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 func open_community() -> void:

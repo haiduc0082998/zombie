@@ -2,6 +2,8 @@ class_name SurvivalStats
 extends Node
 ## Sức khỏe, đói, khát, thể lực của người chơi. Mọi chỉ số chạy từ 0 đến 100, 100 là tốt nhất
 ## (hunger = 100 nghĩa là no, thirst = 100 nghĩa là đủ nước).
+## Mỗi mảng của cơ thể là một module riêng (Hydration, BodyHeat, Nutrition, Rest, Immunity, Illness);
+## lớp này cho chúng chạy, nối chúng với nhau và giữ tên cũ (`thirst`, `warmth`...) cho phần còn lại của game.
 
 signal changed
 signal died
@@ -9,6 +11,8 @@ signal died
 signal hurt
 ## Sát thương do va đập: đòn đánh, đạn, nổ, té ngã. Khói độc và lửa không tính.
 signal struck
+## Vừa mắc một tình trạng mới; kèm lý do và cách xử lý, xem BodyReport.
+signal noticed(message: String)
 
 const MAX_VALUE := 100.0
 ## Khi đang tăng lực: mức tốn sức lúc chạy và tốc độ hồi thể lực được nhân với hai số này.
@@ -16,18 +20,21 @@ const ENERGY_DRAIN := 0.45
 const ENERGY_REGEN := 1.6
 ## Trúng độc nhiều lần thì cộng dồn tới chừng này giây.
 const MAX_POISON_SECONDS := 20.0
+## Khi ngủ: ăn uống tiêu chậm lại, vết thương lành nhanh hơn.
+const ASLEEP_EFFORT := 0.6
+const ASLEEP_HEALING := 2.0
+const REPORT_INTERVAL := 0.5
+## Còn dưới mức này thì cơ thể mới nhận thêm muối, đạm, vitamin khi đã no.
+const NUTRIENT_WANTED := 60.0
+## Hai câu báo cách nhau ít nhất chừng này giây; khỏi rồi mắc lại quá nhanh thì không báo lại.
+const NOTICE_GAP := 4.0
+const NOTICE_REPEAT := 90.0
 
 @export var health := 100.0
-@export var hunger := 70.0
-@export var thirst := 60.0
 ## Dùng để chạy và tông cửa, tự hồi khi nghỉ.
 @export var stamina := 100.0
-## Thân nhiệt: 100 là ấm.
-@export var warmth := 100.0
 
 @export_group("Tốc độ mỗi giây")
-@export var hunger_drain := 0.17
-@export var thirst_drain := 0.25
 ## Hệ số nhân mức tiêu hao khi chạy.
 @export var sprint_drain_multiplier := 2.0
 ## Máu mất mỗi giây cho từng chỉ số đã cạn.
@@ -38,10 +45,6 @@ const MAX_POISON_SECONDS := 20.0
 @export var poison_damage := 1.5
 @export var stamina_drain := 12.0
 @export var stamina_regen := 14.0
-## Thân nhiệt mất mỗi giây khi `chill` = 1 và không mặc gì ấm.
-@export var warmth_drain := 0.55
-@export var warmth_regen := 1.2
-@export var fire_warmth_regen := 8.0
 @export var freezing_damage := 1.0
 
 @export_group("Ngưỡng")
@@ -51,8 +54,6 @@ const MAX_POISON_SECONDS := 20.0
 @export var slow_threshold := 25.0
 ## Lạnh dưới mức này thì run: thể lực hồi chậm, máu không tự hồi.
 @export var shiver_threshold := 35.0
-## Hơi lạnh còn lại dưới mức này thì cơ thể tự ấm lên được.
-@export var comfortable_chill := 0.25
 @export var min_speed_multiplier := 0.6
 ## Nghỉ chừng này giây sau khi gắng sức thì thể lực mới bắt đầu hồi.
 @export var stamina_regen_delay := 0.8
@@ -61,7 +62,56 @@ const MAX_POISON_SECONDS := 20.0
 ## Đã kiệt sức thì phải hồi tới mức này mới chạy lại được.
 @export var recovered_stamina := 20.0
 
+## Nước và muối khoáng, thân nhiệt, dinh dưỡng, giấc ngủ, đề kháng.
+var hydration := Hydration.new()
+var temperature := BodyHeat.new()
+var nutrition := Nutrition.new()
+var rest := Rest.new()
+var immunity := Immunity.new()
+
+var hunger: float:
+	get:
+		return nutrition.energy
+	set(value):
+		nutrition.energy = value
+var hunger_drain: float:
+	get:
+		return nutrition.energy_drain
+	set(value):
+		nutrition.energy_drain = value
+var thirst: float:
+	get:
+		return hydration.water
+	set(value):
+		hydration.water = value
+var thirst_drain: float:
+	get:
+		return hydration.water_drain
+	set(value):
+		hydration.water_drain = value
+## 100 là ấm.
+var warmth: float:
+	get:
+		return temperature.warmth
+	set(value):
+		temperature.warmth = value
+## Các chỉ số thêm ở giai đoạn 7, để lưu và tải; bản lưu cũ không có mục này thì giữ mức ban đầu.
+var body_state: Array:
+	get:
+		return [hydration.salt, temperature.heat, nutrition.protein, nutrition.vitamins, rest.value, immunity.level]
+	set(value):
+		# Bản lưu cũ có thể thiếu vài số ở cuối.
+		value = value + body_state.slice(value.size())
+		hydration.salt = value[0]
+		temperature.heat = value[1]
+		nutrition.protein = value[2]
+		nutrition.vitamins = value[3]
+		rest.value = value[4]
+		immunity.level = value[5]
+		_refresh_report()
+
 var is_sprinting := false
+var is_asleep := false
 var is_dead := false
 var is_exhausted := false
 var bleed_left := 0.0
@@ -70,7 +120,9 @@ var poison_left := 0.0
 var protection := 0.0
 ## Trời lạnh cỡ nào ở chỗ đang đứng, do WorldClock đặt. 0 = không lạnh, 1 = đêm ngoài trời.
 var chill := 0.0
-## Tỉ lệ hơi lạnh được quần áo cản.
+## Trời nóng cỡ nào ở chỗ đang đứng, do WorldClock đặt. 0 = mát, 1 = giữa trưa sa mạc.
+var hotness := 0.0
+## Tỉ lệ hơi lạnh được quần áo cản. Trời nóng thì nó giữ nhiệt lại.
 var insulation := 0.0
 var is_near_fire := false
 ## Còn tăng lực trong chừng này giây (nước tăng lực, nước có ga).
@@ -84,7 +136,14 @@ var illness_state: Array:
 	set(value):
 		illness.state = value
 
+## Các tình trạng đang có, xem BodyReport.
+var conditions: Array[StringName] = []
+
 var _rest_time := 0.0
+var _time := 0.0
+var _report_left := 0.0
+var _notice_left := 0.0
+var _told: Dictionary[StringName, float] = {}
 
 
 func _physics_process(delta: float) -> void:
@@ -95,13 +154,15 @@ func _physics_process(delta: float) -> void:
 func advance(delta: float) -> void:
 	if is_dead:
 		return
-	var drain := delta * (sprint_drain_multiplier if is_sprinting else 1.0)
-	hunger = maxf(hunger - hunger_drain * drain, 0.0)
-	thirst = maxf(thirst - thirst_drain * drain, 0.0)
-
+	var effort := ASLEEP_EFFORT if is_asleep else sprint_drain_multiplier if is_sprinting else 1.0
+	nutrition.advance(delta, effort)
+	hydration.advance(delta, effort, is_sprinting, temperature.sweat())
 	_advance_stamina(delta)
-	_advance_warmth(delta)
-	illness.advance(delta, is_shivering())
+	temperature.advance(delta, chill, hotness, insulation, is_near_fire, is_sprinting)
+	if not is_asleep:
+		rest.advance(delta)
+	immunity.advance(delta, Immunity.target(rest.value, nutrition.protein, nutrition.vitamins, hunger, thirst))
+	illness.advance(delta, is_shivering(), immunity.risk())
 
 	var health_rate := 0.0
 	if hunger <= 0.0:
@@ -111,8 +172,8 @@ func advance(delta: float) -> void:
 	if warmth <= 0.0:
 		health_rate -= freezing_damage
 	if hunger > regen_threshold and thirst > regen_threshold and not is_shivering() and not illness.blocks_healing():
-		health_rate = health_regen
-	health_rate -= illness.damage_per_second()
+		health_rate = health_regen * nutrition.healing_multiplier() * (ASLEEP_HEALING if is_asleep else 1.0)
+	health_rate -= illness.damage_per_second() + temperature.damage_per_second()
 	# Đang chảy máu thì không hồi được.
 	if is_bleeding():
 		bleed_left -= delta
@@ -123,7 +184,46 @@ func advance(delta: float) -> void:
 		poison_left = maxf(poison_left - delta, 0.0)
 		health_rate = minf(health_rate, 0.0) - poison_damage
 	_set_health(health + health_rate * delta)
+	_advance_report(delta)
 	changed.emit()
+
+
+## Ngủ `seconds` giây, bằng `hours` giờ trong game.
+func sleep(seconds: float, hours: float) -> void:
+	is_asleep = true
+	# Đói hay khát thì ngủ chập chờn.
+	rest.sleep(hours, 0.7 if hunger < slow_threshold or thirst < slow_threshold else 1.0)
+	var left := seconds
+	while left > 0.0 and not is_dead:
+		advance(minf(left, 1.0))
+		left -= 1.0
+	is_asleep = false
+
+
+func _advance_report(delta: float) -> void:
+	_time += delta
+	_notice_left -= delta
+	_report_left -= delta
+	if _report_left > 0.0:
+		return
+	_report_left = REPORT_INTERVAL
+	_refresh_report()
+	for id: StringName in _told.keys():
+		if not conditions.has(id) and _time - _told[id] > NOTICE_REPEAT:
+			_told.erase(id)
+	# Đang ngủ thì để dành, dậy rồi mới báo.
+	if _notice_left > 0.0 or is_asleep:
+		return
+	for id in conditions:
+		if not _told.has(id):
+			_told[id] = _time
+			_notice_left = NOTICE_GAP
+			noticed.emit(BodyReport.advice(id))
+			return
+
+
+func _refresh_report() -> void:
+	conditions = BodyReport.active(self)
 
 
 func start_bleeding() -> void:
@@ -149,17 +249,6 @@ func is_shivering() -> bool:
 	return warmth < shiver_threshold
 
 
-func _advance_warmth(delta: float) -> void:
-	var felt := chill * (1.0 - insulation)
-	if is_near_fire:
-		warmth += fire_warmth_regen * delta
-	elif felt <= comfortable_chill:
-		warmth += warmth_regen * delta
-	else:
-		warmth -= warmth_drain * felt * delta
-	warmth = clampf(warmth, 0.0, MAX_VALUE)
-
-
 func is_energized() -> bool:
 	return energy_left > 0.0
 
@@ -174,7 +263,8 @@ func _advance_stamina(delta: float) -> void:
 		# Đói, khát hoặc lạnh thì hồi chậm một nửa.
 		var weak := hunger < slow_threshold or thirst < slow_threshold or is_shivering()
 		stamina = minf(stamina + stamina_regen * (0.5 if weak else 1.0) * (ENERGY_REGEN if is_energized() else 1.0)
-				* illness.stamina_multiplier() * delta, MAX_VALUE)
+				* illness.stamina_multiplier() * hydration.stamina_multiplier() * temperature.stamina_multiplier()
+				* rest.stamina_multiplier(is_energized()) * delta, MAX_VALUE)
 	if stamina >= recovered_stamina:
 		is_exhausted = false
 
@@ -212,7 +302,7 @@ func take_damage(amount: float, ignores_armor := false, is_hit := true) -> void:
 
 static func is_consumable(item: ItemData) -> bool:
 	return (item.hunger_restore > 0.0 or item.thirst_restore > 0.0 or item.health_restore > 0.0
-			or item.stamina_restore > 0.0 or item.energy_seconds > 0.0
+			or item.stamina_restore > 0.0 or item.energy_seconds > 0.0 or item.salt_restore > 0.0 or item.vitamin_restore > 0.0
 			or item.is_antiseptic or item.is_antibiotic or item.cures_cold or item.relief_seconds > 0.0)
 
 
@@ -226,14 +316,19 @@ func consume(item: ItemData) -> bool:
 	var helps_illness := illness.can_treat(item, is_bleeding())
 	var helps_stamina := ((item.stamina_restore > 0.0 and stamina < MAX_VALUE - 1.0)
 			or (item.energy_seconds > 0.0 and energy_left < item.energy_seconds * 0.5))
-	if is_dead or not (helps_hunger or helps_thirst or helps_health or helps_bleeding or helps_poison or helps_illness or helps_stamina):
+	# No rồi vẫn ăn thêm được nếu đang thiếu chất mà món này có.
+	var helps_nutrition := (item.salt_restore > 0.0 and hydration.salt < NUTRIENT_WANTED
+			or item.protein_restore > 0.0 and nutrition.protein < NUTRIENT_WANTED
+			or item.vitamin_restore > 0.0 and nutrition.vitamins < NUTRIENT_WANTED)
+	if is_dead or not (helps_nutrition or helps_hunger or helps_thirst or helps_health or helps_bleeding or helps_poison or helps_illness or helps_stamina):
 		return false
 	stamina = minf(stamina + item.stamina_restore, MAX_VALUE)
 	if stamina >= recovered_stamina:
 		is_exhausted = false
 	energy_left = maxf(energy_left, item.energy_seconds)
-	hunger = clampf(hunger + item.hunger_restore, 0.0, MAX_VALUE)
-	thirst = clampf(thirst + item.thirst_restore, 0.0, MAX_VALUE)
+	nutrition.take(item.hunger_restore, item.protein_restore, item.vitamin_restore)
+	hydration.take(item.thirst_restore, item.salt_restore)
+	temperature.drink(item.thirst_restore)
 	if helps_illness:
 		illness.treat(item, is_bleeding())
 	if helps_bleeding:
@@ -241,12 +336,19 @@ func consume(item: ItemData) -> bool:
 	if helps_poison:
 		poison_left = 0.0
 	_set_health(health + item.health_restore)
+	_refresh_report()
 	changed.emit()
 	return true
 
 
 func speed_multiplier() -> float:
-	return lerpf(min_speed_multiplier, 1.0, clampf(thirst / slow_threshold, 0.0, 1.0)) * illness.speed_multiplier()
+	return lerpf(min_speed_multiplier, 1.0, clampf(thirst / slow_threshold, 0.0, 1.0)) * illness.speed_multiplier() \
+			* hydration.speed_multiplier() * temperature.speed_multiplier() * rest.speed_multiplier(is_energized())
+
+
+## Tay run vì thiếu ngủ, 0 tới 1: súng lắc và đạn tản ra.
+func tremor() -> float:
+	return rest.tremor(is_energized())
 
 
 func _set_health(value: float) -> void:

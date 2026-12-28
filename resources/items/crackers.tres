@@ -18,3 +18,5 @@ max_stack = 5
 mesh = SubResource("mesh")
 hunger_restore = 20.0
 thirst_restore = -8.0
+salt_restore = 12.0
+protein_restore = 3.0

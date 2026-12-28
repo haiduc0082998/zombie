@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/item_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/rehydration_salts_mesh.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"rehydration_salts"
+display_name = "Gói bù khoáng"
+description = "Pha uống sau khi chạy nhiều hoặc say nóng: bù cả nước lẫn muối."
+max_stack = 3
+mesh = ExtResource("2")
+thirst_restore = 15.0
+salt_restore = 55.0

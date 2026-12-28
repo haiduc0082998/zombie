@@ -13,3 +13,5 @@ mesh = ExtResource("2")
 thirst_restore = 14.0
 stamina_restore = 100.0
 energy_seconds = 120.0
+salt_restore = 10.0
+vitamin_restore = 8.0
