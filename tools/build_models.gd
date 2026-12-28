@@ -1,0 +1,91 @@
+extends "res://tools/build_city.gd"
+## Dựng lại hình của mọi nhà và xe hỏng mà không đụng tới bản đồ: ô phố, cây cối, navmesh giữ nguyên.
+##   godot --headless --path . --script res://tools/build_models.gd
+## Chỉ ghi mesh, trừ nhà nhỏ có mái ngói (thêm va chạm của mái) thì ghi cả scene.
+## Đổi vị trí tường, cửa hay va chạm khác thì phải chạy build_city.gd.
+
+const ROOFED: Array[String] = ["house_0", "house_1", "house_2"]
+## Đánh dấu ô nhìn từ xa đã có mái, để chạy lại không chồng thêm.
+const ROOF_MARK := &"has_roofs"
+
+var _is_kept := true
+
+
+func _run() -> void:
+	_material = load("res://assets/city/vertex_color.tres")
+	_make_facade()
+	_build_containers()
+	_build_wrecks()
+	_build_buildings()
+	load("res://tools/build_wild.gd").new(self).build_assets()
+	load("res://tools/build_outskirts.gd").new(self).build_assets()
+	_roof_far_houses()
+	_build_jeep()
+	quit()
+
+
+func _build_jeep() -> void:
+	var body := Kit.new()
+	Shapes.jeep(body)
+	var wheel := Kit.new()
+	Shapes.jeep_wheel(wheel)
+	for part: Array in [[body, "jeep_body"], [wheel, "jeep_wheel"]]:
+		var path := "res://assets/war/%s.tres" % part[1]
+		var error := ResourceSaver.save((part[0] as Kit).commit(load(MeshMerger.MATERIAL_PATH)), path)
+		assert(error == OK, "Không ghi được " + path)
+
+
+func _save_container(kit: Kit, id: String, display_name: String) -> void:
+	_is_kept = id in VEHICLES
+	super(kit, id, display_name)
+	_is_kept = true
+
+
+func _save_resource(resource: Resource, resource_name: String) -> Resource:
+	return super(resource, resource_name) if _is_kept else resource
+
+
+func _save_scene(scene_root: Node, path: String) -> void:
+	if path.get_file().get_basename() in ROOFED:
+		super(scene_root, path)
+	else:
+		scene_root.free()
+
+
+## Hình nhìn từ xa của nhà nhỏ có thêm mái dốc, không thì lại gần mái mới hiện ra.
+func _roof_far_houses() -> void:
+	var count := 0
+	for file in DirAccess.get_files_at("res://scenes/city/chunks"):
+		var path := "res://assets/city/%s.res" % file.get_basename().replace("chunk_", "far_")
+		if not ResourceLoader.exists(path):
+			continue
+		var far: ArrayMesh = load(path)
+		if far.has_meta(ROOF_MARK):
+			continue
+		var kit := Kit.new()
+		var chunk := (load("res://scenes/city/chunks/" + file) as PackedScene).instantiate()
+		for child in chunk.get_children():
+			var id := child.scene_file_path.get_file().get_basename()
+			if id in ROOFED:
+				for part: Array in _far_parts[id]:
+					# Tường và trần đã có sẵn; chỉ thêm hai tấm mái nghiêng.
+					if (part[3] as Basis).is_equal_approx(Basis.IDENTITY):
+						continue
+					var at: Transform3D = (child as Node3D).transform
+					kit.add_box(part[0], at * (part[1] as Vector3), part[2], at.basis * (part[3] as Basis))
+		chunk.free()
+		if kit.vertices.is_empty():
+			continue
+		# Chỉ lấy đỉnh, pháp tuyến và màu: các mảng còn lại sẽ lệch số đỉnh khi nối thêm mái.
+		var old := far.surface_get_arrays(0)
+		assert(old[Mesh.ARRAY_INDEX] == null, "Mesh nhìn từ xa phải không có chỉ số")
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = old[Mesh.ARRAY_VERTEX] + kit.vertices
+		arrays[Mesh.ARRAY_NORMAL] = old[Mesh.ARRAY_NORMAL] + kit.normals
+		arrays[Mesh.ARRAY_COLOR] = old[Mesh.ARRAY_COLOR] + kit.colors
+		var roofed := BoxMesher.from_arrays(arrays, far.surface_get_material(0))
+		roofed.set_meta(ROOF_MARK, true)
+		_save_resource(roofed, path.get_file().get_basename())
+		count += 1
+	print("Thêm mái cho %d ô nhìn từ xa" % count)

@@ -40,6 +40,9 @@
 [ext_resource type="Resource" path="res://resources/items/bread.tres" id="bread"]
 [ext_resource type="Resource" path="res://resources/items/molotov.tres" id="molotov"]
 [ext_resource type="Resource" path="res://resources/items/glock17.tres" id="glock17"]
+[ext_resource type="Resource" path="res://resources/items/antiseptic.tres" id="antiseptic"]
+[ext_resource type="Resource" path="res://resources/items/cold_medicine.tres" id="cold_medicine"]
+[ext_resource type="Resource" path="res://resources/items/painkillers.tres" id="painkillers"]
 
 [sub_resource type="Resource" id="r_water_bottle"]
 script = ExtResource("e")
@@ -307,9 +310,30 @@ weight = 1
 min_count = 1
 max_count = 1
 
+[sub_resource type="Resource" id="r_antiseptic"]
+script = ExtResource("e")
+item = ExtResource("antiseptic")
+weight = 1.5
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_cold_medicine"]
+script = ExtResource("e")
+item = ExtResource("cold_medicine")
+weight = 2
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_painkillers"]
+script = ExtResource("e")
+item = ExtResource("painkillers")
+weight = 2
+min_count = 1
+max_count = 2
+
 [resource]
 script = ExtResource("t")
-entries = Array[ExtResource("e")]([SubResource("r_water_bottle"), SubResource("r_canned_food"), SubResource("r_crackers"), SubResource("r_bandage"), SubResource("r_wood"), SubResource("r_scrap"), SubResource("r_gloves"), SubResource("r_cargo_pants"), SubResource("r_belt"), SubResource("r_boots"), SubResource("r_backpack"), SubResource("r_ammo_9mm"), SubResource("r_pistol"), SubResource("r_shotgun"), SubResource("r_long_sleeve_shirt"), SubResource("r_sling_bag"), SubResource("r_cap"), SubResource("r_bandana"), SubResource("r_hockey_mask"), SubResource("r_stab_vest"), SubResource("r_school_bag"), SubResource("r_hiking_pack"), SubResource("r_jeans"), SubResource("r_sneakers"), SubResource("r_leather_jacket"), SubResource("r_machete"), SubResource("r_baseball_bat"), SubResource("r_katana"), SubResource("r_sawed_off"), SubResource("r_chips"), SubResource("r_chocolate"), SubResource("r_instant_noodles"), SubResource("r_soda"), SubResource("r_coffee"), SubResource("r_juice"), SubResource("r_bread"), SubResource("r_molotov"), SubResource("r_glock17")])
+entries = Array[ExtResource("e")]([SubResource("r_water_bottle"), SubResource("r_canned_food"), SubResource("r_crackers"), SubResource("r_bandage"), SubResource("r_wood"), SubResource("r_scrap"), SubResource("r_gloves"), SubResource("r_cargo_pants"), SubResource("r_belt"), SubResource("r_boots"), SubResource("r_backpack"), SubResource("r_ammo_9mm"), SubResource("r_pistol"), SubResource("r_shotgun"), SubResource("r_long_sleeve_shirt"), SubResource("r_sling_bag"), SubResource("r_cap"), SubResource("r_bandana"), SubResource("r_hockey_mask"), SubResource("r_stab_vest"), SubResource("r_school_bag"), SubResource("r_hiking_pack"), SubResource("r_jeans"), SubResource("r_sneakers"), SubResource("r_leather_jacket"), SubResource("r_machete"), SubResource("r_baseball_bat"), SubResource("r_katana"), SubResource("r_sawed_off"), SubResource("r_chips"), SubResource("r_chocolate"), SubResource("r_instant_noodles"), SubResource("r_soda"), SubResource("r_coffee"), SubResource("r_juice"), SubResource("r_bread"), SubResource("r_molotov"), SubResource("r_glock17"), SubResource("r_antiseptic"), SubResource("r_cold_medicine"), SubResource("r_painkillers")])
 min_rolls = 1
 max_rolls = 4
 empty_chance = 0.15

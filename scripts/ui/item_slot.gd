@@ -13,6 +13,8 @@ const COLOR_HELD := Color(0.95, 0.75, 0.3, 1.0)
 
 ## Chữ mờ hiện khi ô trống.
 var placeholder := ""
+## Bấm vào ô trống cũng tính, để đặt đồ đang cầm xuống.
+var accepts_empty := false
 
 var _has_item := false
 var _style := StyleBoxFlat.new()
@@ -71,7 +73,7 @@ static func _make_label(align: HorizontalAlignment, font_size: int) -> Label:
 
 
 func _on_gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed and _has_item:
+	if event is InputEventMouseButton and event.pressed and (_has_item or accepts_empty):
 		if event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 			pressed.emit(event.button_index)
 			hovered.emit(true)

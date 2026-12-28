@@ -29,6 +29,10 @@ const SMASH_LOOKAHEAD := 12.0
 const FAR_DISTANCE := 26.0
 const FAR_STRIDE := 3
 const GROAN_REACH := 28.0
+## Zombie của đêm trăng máu, xem BloodMoon.
+const BLOOD_SPEED := 1.12
+const BLOOD_DAMAGE := 1.2
+const BLOOD_SIGHT := 1.4
 
 ## Trời tối và thời tiết đổi các hệ số này, xem WorldClock.
 static var sight_scale := 1.0
@@ -43,9 +47,6 @@ static var speed_scale := 1.0
 @export var chest_height := 1.1
 
 @export_group("Ngoại hình")
-@export var skin_color := Color(0.45, 0.55, 0.38)
-@export var shirt_color := Color(0.36, 0.3, 0.3)
-@export var pants_color := Color(0.2, 0.22, 0.27)
 ## Bò sát đất thay vì đi.
 @export var is_crawling := false
 
@@ -87,6 +88,8 @@ static var speed_scale := 1.0
 @export var bite_damage := 15.0
 
 var state := State.WANDER
+## Con của đêm trăng máu: mắt đỏ, hung hãn, trời sáng thì tan biến. Đặt bằng make_blood().
+var is_blood := false
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _health := 0.0
@@ -101,9 +104,7 @@ var _cooldown_left := 0.0
 var _attack_target: Node3D
 var _attack_point := Vector3.ZERO
 var _is_smashing := false
-var _walk_phase := 0.0
 var _model_rest: Vector3
-var _model_rest_pitch := 0.0
 var _strike_left := 0.0
 var _is_bite := false
 var _is_grabbing := false
@@ -123,10 +124,7 @@ var _steer_direction := Vector3.ZERO
 
 @onready var _agent: NavigationAgent3D = $Agent
 @onready var _model: Node3D = $Model
-@onready var _arm_left: Node3D = $Model/ArmLeft
-@onready var _arm_right: Node3D = $Model/ArmRight
-@onready var _leg_left: Node3D = $Model/LegLeft
-@onready var _leg_right: Node3D = $Model/LegRight
+var _body: ZombieBody
 
 
 func _ready() -> void:
@@ -134,12 +132,51 @@ func _ready() -> void:
 	_health = max_health
 	_home = global_position
 	_model_rest = _model.position
-	_model_rest_pitch = _model.rotation.x
 	_agent.target_position = global_position
 	_wait_left = randf_range(1.0, 4.0)
 	_player = get_tree().get_first_node_in_group("player")
 	$Damageable.damaged.connect(_on_damaged)
-	CharacterLook.apply(_model, [scene_file_path], skin_color, shirt_color, pants_color, true)
+	_build_look()
+
+
+## Gọi trước khi đưa vào cây cảnh.
+func make_blood() -> void:
+	is_blood = true
+	chase_speed *= BLOOD_SPEED
+	player_damage *= BLOOD_DAMAGE
+	sight_range *= BLOOD_SIGHT
+
+
+## Tan thành khói đỏ khi trời sáng, không để lại xác hay đồ.
+func vanish() -> void:
+	if state == State.DEAD:
+		return
+	if _is_grabbing:
+		release_grab()
+	Effects.puff(_world(), global_position + Vector3.UP, Color(0.55, 0.03, 0.03, 0.8), 0.9)
+	queue_free()
+
+
+## Trả về false nếu đã chết hoặc còn đầy máu.
+func heal(amount: float) -> bool:
+	if state == State.DEAD or _health >= max_health:
+		return false
+	_health = minf(_health + amount, max_health)
+	return true
+
+
+## Node3D gần nhất phía trên, để gắn hiệu ứng: con do ZombieSpawner thả nằm dưới một Node thường.
+func _world() -> Node3D:
+	var node := get_parent()
+	while node and not node is Node3D:
+		node = node.get_parent()
+	return node as Node3D
+
+
+## Loại dùng mô hình riêng thì ghi đè hàm này, _animate() và _fall().
+func _build_look() -> void:
+	_body = ZombieBody.create(scene_file_path.get_file().get_basename(), is_blood)
+	_model.add_child(_body)
 
 
 func _physics_process(delta: float) -> void:
@@ -477,6 +514,7 @@ func _start_attack(target: Node3D) -> void:
 	_is_bite = target is Player and randf() < bite_chance
 	_strike_side = -_strike_side
 	_cooldown_left = attack_windup + attack_cooldown
+	_play_attack()
 
 
 func _land_attack() -> void:
@@ -489,18 +527,25 @@ func _land_attack() -> void:
 		return
 	if _attack_target is Player or _attack_target is Survivor or _attack_target is Raider:
 		if _can_reach(_attack_target, attack_range + 0.3):
-			if _attack_target is Player:
-				(_attack_target as Player).receive_hit(player_damage)
-			elif _attack_target is Raider:
-				(_attack_target as Raider).take_damage(player_damage, self)
-			else:
-				(_attack_target as Survivor).take_damage(player_damage)
+			_hurt_prey(_attack_target, player_damage)
 	else:
 		var damageable := Damageable.find_on(_attack_target)
 		if damageable and _attack_target is BreakableWalls:
 			damageable.apply_damage_at(_attack_point, obstacle_damage, self, wall_damage, true)
 		elif damageable:
 			damageable.apply_damage(obstacle_damage, self)
+
+
+func _hurt_prey(prey_body: Node3D, amount: float) -> void:
+	if prey_body is Player:
+		var player := prey_body as Player
+		player.receive_hit(amount)
+		if player.vehicle == null:
+			player.stats.illness.on_scratched()
+	elif prey_body is Raider:
+		(prey_body as Raider).take_damage(amount, self)
+	elif prey_body is Survivor:
+		(prey_body as Survivor).take_damage(amount)
 
 
 func _on_damaged(amount: float, by: Node3D) -> void:
@@ -528,77 +573,42 @@ func _die() -> void:
 	set_deferred("collision_layer", 0)
 	set_deferred("collision_mask", 0)
 	var tween := create_tween()
-	tween.tween_property(_model, "rotation:x", _model.rotation.x if is_crawling else PI / 2.0, 0.45).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
-	tween.parallel().tween_property(_model, "position:y", 0.15, 0.45)
+	_fall(tween)
 	tween.tween_interval(20.0)
 	tween.tween_callback(queue_free)
 
 
+func _fall(tween: Tween) -> void:
+	if _body == null:
+		return
+	_body.set_aim(0.0)
+	_body.run_by_itself()
+	if is_crawling:
+		_body.animator.pause()
+		return
+	var fall := "Death_Front" if randf() < 0.6 else "Knockdown_Back"
+	_body.play(fall, 1.25)
+	tween.tween_interval(_body.animator.get_animation(fall).length)
+
+
+## Đòn vung tay, tay vồ tới xa nhất đúng lúc hết attack_windup. Loại dùng mô hình khác thì ghi đè.
+func _play_attack() -> void:
+	if _body and not is_crawling:
+		_body.play("Attack_Left_Swipe" if _strike_side < 0.0 else "Attack_Right_Swipe", ZombieBody.SWIPE_CONTACT / attack_windup)
+
+
 func _animate(delta: float) -> void:
 	_strike_left -= delta
+	_model.position = _model.position.lerp(_model_rest, 1.0 - exp(-12.0 * delta))
+	_model.rotation = Vector3.ZERO
 	var speed := Vector2(velocity.x, velocity.z).length()
-	_walk_phase += speed * delta * 3.5
-	var is_running := state != State.WANDER and speed > 0.5
-	var stride := minf(speed * 0.4, 1.0)
-	var step := sin(_walk_phase)
-	var swing := step * minf(speed * 0.3, 0.85 if is_running else 0.5)
-	_leg_left.rotation.x = swing
-	_leg_right.rotation.x = -swing
-
-	# Chạy thì chúi người theo tốc độ; ngửa ra lấy đà rồi chồm tới khi vồ.
-	var lean := minf(speed * 0.07, 0.32) if is_running else 0.0
-	var offset := Vector3(0.0, -absf(step) * (0.07 if is_running else 0.04) * stride, 0.0)
-	var twist := step * 0.12 * stride
-	var weight := 1.0 - exp(-12.0 * delta)
-	if _windup_left > 0.0:
-		var windup := 1.0 - _windup_left / attack_windup
-		lean = -0.15 * windup
-		twist = -0.35 * _strike_side * windup
-	elif _strike_left > 0.0:
-		lean = 0.12
-		twist = 0.4 * _strike_side
-		offset = Vector3(0.0, -0.06, 0.0)
-		weight = 1.0 - exp(-28.0 * delta)
 	if _is_grabbing:
-		# Rướn đầu cắn, giật qua giật lại.
-		var gnaw := Time.get_ticks_msec() / 1000.0 * 11.0
-		lean = 0.1 + sin(gnaw) * 0.05
-		twist = sin(gnaw * 0.7) * 0.14
-	elif _shoved_left > 0.0:
-		lean = -0.4 * minf(_shoved_left / SHOVE_SECONDS * 1.6, 1.0)
-		twist = 0.3 * _strike_side
-	if is_crawling:
-		lean *= 0.3
-		twist = 0.0
-	_model.position = _model.position.lerp(_model_rest + offset, weight)
-	_model.rotation = _model.rotation.lerp(
-			Vector3(_model_rest_pitch - lean, twist, cos(_walk_phase) * 0.07 * stride), weight)
-
-	# Tay: buông khi lang thang, với tới trước khi đuổi, giơ cao lấy đà rồi bổ xuống.
-	var left := 0.15 - swing * 0.5
-	var right := 0.15 + swing * 0.5
-	if _windup_left > 0.0:
-		# Tay chính giơ cao hơn, tay kia với ra để túm.
-		left = PI * (0.88 if _strike_side < 0.0 else 0.6)
-		right = PI * (0.88 if _strike_side > 0.0 else 0.6)
-	elif _strike_left > 0.0:
-		left = PI * (0.16 if _strike_side < 0.0 else 0.36)
-		right = PI * (0.16 if _strike_side > 0.0 else 0.36)
-	elif _shoved_left > 0.0:
-		# Hai tay văng lên khi mất thăng bằng.
-		left = PI * 0.62
-		right = PI * 0.5
-	elif state != State.WANDER:
-		left = PI * 0.42 - swing * 0.45
-		right = PI * 0.42 + swing * 0.45
-	if is_crawling:
-		left = PI * 0.95 - swing * 0.5
-		right = PI * 0.95 + swing * 0.5
-		if _windup_left > 0.0:
-			left = PI * 1.15
-			right = PI * 1.15
-		elif _strike_left > 0.0:
-			left = PI * 0.7
-			right = PI * 0.7
-	_arm_left.rotation.x = lerpf(_arm_left.rotation.x, left, weight)
-	_arm_right.rotation.x = lerpf(_arm_right.rotation.x, right, weight)
+		if not _body.is_playing("Attack_Bite"):
+			_body.play("Attack_Bite", 1.2)
+	elif _shoved_left > 0.0 or _dazed_left > 0.0:
+		_body.play("Stagger")
+	elif not is_crawling and _body.is_playing("Attack") and (_windup_left > 0.0 or _strike_left > 0.0 or speed < 0.3):
+		pass
+	else:
+		_body.move(speed, is_crawling)
+	_body.advance(delta)

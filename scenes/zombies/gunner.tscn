@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/zombies/zombie.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/ai/mutants/gunner.gd" id="2"]
+[ext_resource type="Resource" path="res://resources/items/ak103.tres" id="3"]
+[ext_resource type="Resource" path="res://resources/items/ammo_762.tres" id="4"]
+[ext_resource type="Script" path="res://scripts/inventory/item_data.gd" id="5"]
+
+[sub_resource type="StandardMaterial3D" id="spark_mat"]
+shading_mode = 0
+albedo_color = Color(1, 0.85, 0.4, 1)
+
+[sub_resource type="SphereMesh" id="spark"]
+material = SubResource("spark_mat")
+radius = 0.08
+height = 0.16
+radial_segments = 7
+rings = 3
+
+[node name="Gunner" instance=ExtResource("1")]
+script = ExtResource("2")
+weapon = ExtResource("3")
+max_health = 120.0
+chase_speed = 2.7
+player_damage = 11.0
+sight_range = 21.0
+bite_chance = 0.0
+drops = Array[ExtResource("5")]([ExtResource("4")])
+drop_counts = PackedInt32Array(12)
+rare_drop = ExtResource("3")
+rare_chance = 0.12
+
+[node name="Gun" type="MeshInstance3D" parent="Model"]
+
+[node name="Flash" type="MeshInstance3D" parent="Model/Gun"]
+visible = false
+cast_shadow = 0
+position = Vector3(0, 0.03, -0.5)
+mesh = SubResource("spark")

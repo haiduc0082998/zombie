@@ -40,6 +40,15 @@ const INDOOR_CHILL := 0.4
 const NIGHT_TOP := Color(0.05, 0.07, 0.14)
 const NIGHT_HORIZON := Color(0.13, 0.16, 0.25)
 const NIGHT_AMBIENT := Color(0.58, 0.66, 0.84)
+const BLOOD_TOP := Color(0.24, 0.05, 0.08)
+const BLOOD_HORIZON := Color(0.52, 0.16, 0.14)
+const BLOOD_AMBIENT := Color(0.95, 0.66, 0.68)
+const BLOOD_LIGHT := Color(1.0, 0.56, 0.48)
+## Trăng máu sáng hơn đêm thường: zombie nhìn rõ như ban ngày, người chơi cũng vậy.
+const BLOOD_MOON_ENERGY := 0.5
+const MOON_ANGLES := Vector3(-50.0, 40.0, 0.0)
+const MOON_DISTANCE := 185.0
+const MOON_SIZE := 26.0
 const CLOUD := Color(0.5, 0.52, 0.55)
 const SAND := Color(0.72, 0.55, 0.34)
 
@@ -72,6 +81,7 @@ var _environment: Environment
 var _sky: ProceduralSkyMaterial
 var _base: Dictionary[StringName, Color] = {}
 var _drops := CPUParticles3D.new()
+var _moon := MeshInstance3D.new()
 
 
 func _init() -> void:
@@ -103,6 +113,7 @@ func _ready() -> void:
 	hour = start_hour
 	_weather_left = max_weather_seconds
 	_build_rain()
+	_build_moon()
 	_apply()
 
 
@@ -122,6 +133,17 @@ func _process(delta: float) -> void:
 
 func is_night() -> bool:
 	return hour < DAWN or hour >= DUSK
+
+
+## Từ 18 giờ đêm trăng máu tới 6 giờ sáng hôm sau.
+func is_blood_moon() -> bool:
+	return is_night() and BloodMoon.is_moon_night(BloodMoon.night_of(day, hour))
+
+
+## Trời đỏ tới mức nào: 0 = không, 1 = đỏ hẳn. Đỏ dần lúc hoàng hôn, nhạt dần lúc rạng sáng.
+func redness() -> float:
+	var night := day if hour >= 12.0 else day - 1
+	return 1.0 - daylight() if BloodMoon.is_moon_night(night) else 0.0
 
 
 ## 1 = ban ngày, 0 = đêm hẳn.
@@ -238,6 +260,7 @@ func _follow_camera(delta: float) -> void:
 		return
 	var eye := camera.global_position
 	_drops.global_position = eye + Vector3.UP * RAIN_HEIGHT
+	_moon.global_position = eye + Basis.from_euler(MOON_ANGLES * PI / 180.0).z * MOON_DISTANCE
 	_roof_left -= delta
 	if _roof_left <= 0.0:
 		_roof_left = ROOF_INTERVAL
@@ -252,7 +275,8 @@ func _follow_camera(delta: float) -> void:
 
 func _apply() -> void:
 	var light := daylight()
-	Zombie.sight_scale = lerpf(NIGHT_SIGHT, 1.0, light) * _sight
+	var red := redness()
+	Zombie.sight_scale = lerpf(lerpf(NIGHT_SIGHT, 1.0, red), 1.0, light) * _sight
 	Zombie.hearing_scale = _hearing
 	Zombie.speed_scale = lerpf(NIGHT_SPEED, 1.0, light)
 	# Cùng một đèn: ban ngày là mặt trời, ban đêm là mặt trăng, đổi vai lúc tối nhất.
@@ -262,13 +286,17 @@ func _apply() -> void:
 		_sun.light_color = _base[&"sun"]
 		_sun.light_energy = (light - 0.5) * 2.0 * SUN_ENERGY * (1.0 - 0.8 * _cloud)
 	else:
-		_sun.rotation_degrees = Vector3(-50.0, 40.0, 0.0)
-		_sun.light_color = Color(0.78, 0.85, 1.0)
-		_sun.light_energy = (0.5 - light) * 2.0 * MOON_ENERGY * (1.0 - 0.7 * _cloud)
-	_environment.ambient_light_color = NIGHT_AMBIENT.lerp(_base[&"ambient"], light)
+		_sun.rotation_degrees = MOON_ANGLES
+		_sun.light_color = Color(0.78, 0.85, 1.0).lerp(BLOOD_LIGHT, red)
+		_sun.light_energy = (0.5 - light) * 2.0 * lerpf(MOON_ENERGY, BLOOD_MOON_ENERGY, red) * (1.0 - 0.7 * _cloud)
+	_moon.visible = red > 0.02
+	(_moon.mesh.surface_get_material(0) as StandardMaterial3D).albedo_color.a = red * (1.0 - 0.8 * _cloud)
+	_environment.ambient_light_color = NIGHT_AMBIENT.lerp(BLOOD_AMBIENT, red).lerp(_base[&"ambient"], light)
 	_environment.ambient_light_energy = lerpf(0.45, 0.55, light) + _flash
 	_environment.fog_density = _fog
-	var haze := _tinted(NIGHT_HORIZON, _base[&"fog"], light)
+	var horizon := NIGHT_HORIZON.lerp(BLOOD_HORIZON, red)
+	var top := NIGHT_TOP.lerp(BLOOD_TOP, red)
+	var haze := _tinted(horizon, _base[&"fog"], light)
 	if _is_in_desert and weather == Weather.FOG:
 		haze = haze.lerp(SAND * lerpf(0.18, 1.0, light), _cloud)
 	_environment.fog_light_color = haze
@@ -277,14 +305,43 @@ func _apply() -> void:
 	_sky_left -= get_process_delta_time()
 	if _sky_left <= 0.0:
 		_sky_left = SKY_INTERVAL
-		_sky.sky_top_color = _tinted(NIGHT_TOP, _base[&"sky_top_color"], light)
-		_sky.sky_horizon_color = _tinted(NIGHT_HORIZON, _base[&"sky_horizon_color"], light)
-		_sky.ground_horizon_color = _tinted(NIGHT_HORIZON, _base[&"ground_horizon_color"], light)
-		_sky.ground_bottom_color = _tinted(NIGHT_TOP, _base[&"ground_bottom_color"], light)
+		_sky.sky_top_color = _tinted(top, _base[&"sky_top_color"], light)
+		_sky.sky_horizon_color = _tinted(horizon, _base[&"sky_horizon_color"], light)
+		_sky.ground_horizon_color = _tinted(horizon, _base[&"ground_horizon_color"], light)
+		_sky.ground_bottom_color = _tinted(top, _base[&"ground_bottom_color"], light)
 
 
 func _tinted(night: Color, by_day: Color, light: float) -> Color:
 	return night.lerp(by_day.lerp(CLOUD, _cloud), light)
+
+
+# Mặt trăng đỏ to, chỉ hiện trong đêm trăng máu; nhà cửa vẫn che được nó.
+func _build_moon() -> void:
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1.0, 0.3, 0.2, 1.0))
+	fade.set_color(1, Color(0.8, 0.05, 0.03, 0.0))
+	fade.add_point(0.5, Color(0.85, 0.13, 0.08, 1.0))
+	fade.add_point(0.54, Color(0.8, 0.08, 0.05, 0.35))
+	var texture := GradientTexture2D.new()
+	texture.gradient = fade
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.5)
+	texture.fill_to = Vector2(1.0, 0.5)
+	texture.width = 256
+	texture.height = 256
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	material.disable_fog = true
+	material.albedo_texture = texture
+	var quad := QuadMesh.new()
+	quad.size = Vector2(MOON_SIZE, MOON_SIZE) * 2.0
+	quad.material = material
+	_moon.mesh = quad
+	_moon.visible = false
+	_moon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_moon)
 
 
 func _build_rain() -> void:

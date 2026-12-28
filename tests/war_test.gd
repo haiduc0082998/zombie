@@ -161,6 +161,9 @@ func _test_grenades() -> void:
 	_player.global_position = gas.global_position + Vector3(1, 0, 0)
 	await _frames(60)
 	_check("đứng trong khói không mặt nạ thì mất máu", stats.health < health)
+	var hazard: HazardView = _player.get_node("HUD/HazardView")
+	var splash: HurtFlashView = _player.get_node("HUD/HurtFlash")
+	_check("khói che màn hình, không văng máu", hazard.gas_level > 0.5 and hazard.burn_level == 0.0 and not splash.visible)
 	stats.health = 100.0
 	_player._set_equipped(Equipment.Slot.MASK, _item("mask"))
 	await _frames(60)
@@ -168,6 +171,17 @@ func _test_grenades() -> void:
 	_player._set_equipped(Equipment.Slot.MASK, null)
 	gas.free()
 	victim.free()
+	await _frames(60)
+	_check("hết khói thì màn hình rõ lại", hazard.gas_level == 0.0)
+	health = stats.health
+	var fire := HazardZone.create(_room, _player.global_position, HazardZone.Kind.FIRE, _item("molotov"), _player)
+	await _frames(60)
+	_check("đứng trong lửa thì mất máu, lửa liếm màn hình, không văng máu",
+			stats.health < health and hazard.burn_level > 0.5 and not splash.visible)
+	fire.free()
+	await _frames(90)
+	_check("ra khỏi lửa thì màn hình rõ lại", hazard.burn_level == 0.0)
+	stats.health = 100.0
 
 	_player.global_position = SPOT
 	victim = _zombie(SPOT + Vector3(0, 0, -6))

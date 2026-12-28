@@ -11,9 +11,6 @@ sight_range = 18.0
 player_damage = 9.0
 attack_windup = 0.3
 attack_cooldown = 0.6
-skin_color = Color(0.62, 0.5, 0.42, 1)
-shirt_color = Color(0.6, 0.2, 0.16, 1)
-pants_color = Color(0.15, 0.15, 0.17, 1)
 
 [node name="Model" parent="."]
 scale = Vector3(0.88, 1, 0.88)

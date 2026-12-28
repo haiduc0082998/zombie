@@ -41,6 +41,28 @@ func add(item: ItemData, amount := 1) -> int:
 	return left
 
 
+## Đặt vào đúng một ô (trống hoặc cùng loại). Trả về số lượng không chứa hết.
+func put_at(slot: int, item: ItemData, amount: int) -> int:
+	if _items[slot] != null and _items[slot] != item:
+		return amount
+	var moved := mini(amount, item.max_stack - _counts[slot])
+	if moved > 0:
+		_items[slot] = item
+		_counts[slot] += moved
+		changed.emit()
+	return amount - moved
+
+
+func has_room(item: ItemData, amount: int) -> bool:
+	var room := 0
+	for slot in capacity:
+		if _items[slot] == null:
+			room += item.max_stack
+		elif _items[slot] == item:
+			room += item.max_stack - _counts[slot]
+	return room >= amount
+
+
 func remove_at(slot: int, amount := 1) -> void:
 	if _items[slot] == null:
 		return

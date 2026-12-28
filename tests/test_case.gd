@@ -33,6 +33,7 @@ func _start() -> void:
 	await process_frame
 	# Cắn là ngẫu nhiên nên tắt đi; grapple_test tự bật lại.
 	_player.grapple.immune_left = INF
+	_player.stats.illness.is_scratch_safe = true
 	await _frames(30)
 	await _run()
 	_check("không có lỗi script", _errors.count == 0)

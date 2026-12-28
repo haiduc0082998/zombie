@@ -23,6 +23,11 @@ func _initialize() -> void:
 	var solid := ShaderMaterial.new()
 	solid.shader = load("res://shaders/solid.gdshader")
 	ResourceSaver.save(solid, MeshMerger.MATERIAL_PATH)
+	# Chỉ dựng lại thuốc: thêm `-- medicine` vào cuối.
+	_medicine()
+	if OS.get_cmdline_user_args().has("medicine"):
+		quit()
+		return
 	_items()
 	_gear_items()
 	_extra_weapons()
@@ -32,6 +37,49 @@ func _initialize() -> void:
 	_buildings()
 	_safe()
 	quit()
+
+
+## Thuốc: khối tiện nhiều mặt thay cho hộp.
+func _medicine() -> void:
+	var white := Color(0.92, 0.92, 0.9)
+	var red := Color(0.8, 0.14, 0.13)
+	var antiseptic := MeshMerger.new()
+	antiseptic.loft([[0.0, 0.034, 0.034], [0.006, 0.038, 0.038], [0.105, 0.038, 0.038], [0.13, 0.016, 0.016], [0.142, 0.015, 0.015]], Color(0.42, 0.2, 0.08), 10)
+	antiseptic.loft([[0.03, 0.0395, 0.0395], [0.088, 0.0395, 0.0395]], white, 10)
+	antiseptic.loft([[0.14, 0.02, 0.02], [0.168, 0.018, 0.018]], white, 10)
+	_cross(antiseptic, Vector3(0, 0.059, 0.039), 0.034, red)
+	_save_merged("items/antiseptic_mesh", antiseptic)
+
+	var antibiotics := MeshMerger.new()
+	antibiotics.loft([[0.0, 0.03, 0.03], [0.005, 0.033, 0.033], [0.08, 0.033, 0.033]], Color(0.88, 0.42, 0.08), 10)
+	antibiotics.loft([[0.016, 0.0345, 0.0345], [0.062, 0.0345, 0.0345]], white, 10)
+	antibiotics.loft([[0.08, 0.037, 0.037], [0.104, 0.037, 0.037], [0.108, 0.033, 0.033]], white, 12)
+	antibiotics.box(Vector3(0.036, 0.01, 0.004), Vector3(0, 0.049, 0.0335), Color(0.15, 0.35, 0.65))
+	antibiotics.box(Vector3(0.036, 0.004, 0.004), Vector3(0, 0.034, 0.0335), BLACK)
+	_save_merged("items/antibiotics_mesh", antibiotics)
+
+	var cold := MeshMerger.new()
+	cold.box(Vector3(0.115, 0.075, 0.035), Vector3(0, 0.0375, 0), white)
+	cold.box(Vector3(0.1165, 0.026, 0.0365), Vector3(0, 0.018, 0), Color(0.12, 0.45, 0.6))
+	_cross(cold, Vector3(0.036, 0.055, 0.0175), 0.022, Color(0.12, 0.45, 0.6))
+	_save_merged("items/cold_medicine_mesh", cold)
+
+	# Vỉ thuốc nằm phẳng, mười viên nhộng.
+	var pills := MeshMerger.new()
+	pills.box(Vector3(0.075, 0.003, 0.13), Vector3(0, 0.002, 0), SILVER)
+	for i in 10:
+		pills.loft([[0.0, 0.0105, 0.009], [0.005, 0.0095, 0.008], [0.0085, 0.005, 0.004]], red if i % 2 else white, 8,
+				Transform3D(Basis.IDENTITY, Vector3(-0.018 + 0.036 * (i % 2), 0.0035, -0.048 + 0.024 * (i / 2))))
+	_save_merged("items/painkillers_mesh", pills)
+
+
+func _cross(merger: MeshMerger, at: Vector3, size: float, color: Color) -> void:
+	merger.box(Vector3(size, size * 0.32, 0.003), at, color)
+	merger.box(Vector3(size * 0.32, size, 0.003), at, color)
+
+
+func _save_merged(path: String, merger: MeshMerger) -> void:
+	print(path, ": ", error_string(ResourceSaver.save(merger.commit(), "res://assets/%s.tres" % path)))
 
 
 func _items() -> void:
@@ -541,6 +589,25 @@ func _buildings() -> void:
 			[Vector3(0.18, 0.14, 0.2), Vector3(0.02, 0.07, 0.42)], [Vector3(0.18, 0.12, 0.2), Vector3(-0.02, 0.06, -0.42)],
 			[Vector3(0.19, 0.12, 0.19), Vector3(0.3, 0.06, 0.3)], [Vector3(0.18, 0.13, 0.18), Vector3(-0.3, 0.06, 0.3)],
 			[Vector3(0.18, 0.13, 0.19), Vector3(0.3, 0.06, -0.3)], [Vector3(0.19, 0.12, 0.18), Vector3(-0.3, 0.06, -0.3)],
+		],
+	})
+	# Bàn chế tạo: lưới 3 x 3 trên mặt, cưa và búa treo hai bên.
+	var lines: Array = []
+	for at: float in [-0.33, -0.11, 0.11, 0.33]:
+		lines.append([Vector3(0.7, 0.012, 0.03), Vector3(0, 0.952, at)])
+		lines.append([Vector3(0.03, 0.012, 0.7), Vector3(at, 0.952, 0)])
+	_save("buildings/crafting_table_mesh", {
+		PLANK: [[Vector3(1.0, 0.12, 1.0), Vector3(0, 0.89, 0)], [Vector3(0.84, 0.7, 0.84), Vector3(0, 0.45, 0)]],
+		WOOD: lines + [
+			[Vector3(0.12, 0.83, 0.12), Vector3(0.43, 0.415, 0.43)], [Vector3(0.12, 0.83, 0.12), Vector3(-0.43, 0.415, 0.43)],
+			[Vector3(0.12, 0.83, 0.12), Vector3(0.43, 0.415, -0.43)], [Vector3(0.12, 0.83, 0.12), Vector3(-0.43, 0.415, -0.43)],
+			[Vector3(0.96, 0.1, 0.96), Vector3(0, 0.08, 0)],
+			[Vector3(0.04, 0.34, 0.03), Vector3(0.12, 0.42, 0.44), Vector3(0, 0, 12)],
+			[Vector3(0.12, 0.09, 0.03), Vector3(-0.27, 0.6, 0.44)], [Vector3(0.03, 0.34, 0.04), Vector3(0.44, 0.42, 0)],
+		],
+		STEEL: [
+			[Vector3(0.18, 0.08, 0.05), Vector3(0.085, 0.6, 0.45), Vector3(0, 0, 12)],
+			[Vector3(0.05, 0.36, 0.012), Vector3(-0.27, 0.38, 0.435)], [Vector3(0.05, 0.08, 0.2), Vector3(0.45, 0.6, 0)],
 		],
 	})
 	_save("buildings/lamp_mesh", {

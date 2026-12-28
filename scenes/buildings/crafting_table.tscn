@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/buildings/crafting_table_mesh.tres" id="m"]
+[ext_resource type="Script" path="res://scripts/combat/damageable.gd" id="d"]
+[ext_resource type="Script" path="res://scripts/building/building_piece.gd" id="p"]
+[ext_resource type="Script" path="res://scripts/crafting/crafting_table.gd" id="s"]
+[ext_resource type="Script" path="res://scripts/world/interactable.gd" id="i"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(1, 0.95, 1)
+
+[node name="CraftingTable" type="StaticBody3D"]
+script = ExtResource("s")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = ExtResource("m")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.475, 0)
+shape = SubResource("shape")
+
+[node name="Damageable" type="Node" parent="."]
+script = ExtResource("d")
+
+[node name="BuildingPiece" type="Node" parent="."]
+script = ExtResource("p")
+max_health = 200.0
+
+[node name="Interactable" type="Node" parent="."]
+script = ExtResource("i")
+prompt = "Chế tạo"

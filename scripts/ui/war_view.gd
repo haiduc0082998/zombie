@@ -1,6 +1,6 @@
 class_name WarView
 extends Control
-## Lớp hiển thị cho đồ chơi hạng nặng: lóa mắt, sặc khói, tối màn hình khi đi thang máy,
+## Lớp hiển thị cho đồ chơi hạng nặng: lóa mắt, tối màn hình khi đi thang máy,
 ## loại lựu đạn đang cầm, khóa mục tiêu, tình trạng xe và thanh máu của boss.
 
 const FADE_SECONDS := 0.45
@@ -10,7 +10,6 @@ const REFRESH_INTERVAL := 0.1
 var player: Player
 
 var _flash := _overlay(Color(1, 1, 1, 0))
-var _gas := _overlay(Color(0.7, 0.75, 0.45, 0))
 var _fade := _overlay(Color(0, 0, 0, 0))
 var _grenades := _label(20)
 var _lock := _label(22)
@@ -26,8 +25,7 @@ var _refresh_left := 0.0
 
 func _init() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
-	for overlay: ColorRect in [_gas, _flash]:
-		add_child(overlay)
+	add_child(_flash)
 	_put(_grenades, Vector2(1, 1), Rect2(-380, -128, 356, 30), HORIZONTAL_ALIGNMENT_RIGHT)
 	_put(_vehicle, Vector2(0.5, 1), Rect2(-260, -78, 520, 30), HORIZONTAL_ALIGNMENT_CENTER)
 	_put(_lock, Vector2(0.5, 0.5), Rect2(-260, 70, 520, 34), HORIZONTAL_ALIGNMENT_CENTER)
@@ -95,11 +93,6 @@ func flash_alpha() -> float:
 	return _flash.color.a
 
 
-## Gọi liên tục khi còn đứng trong khói cay.
-func choke() -> void:
-	_gas.color.a = minf(_gas.color.a + 0.2, 0.62)
-
-
 func is_fading() -> bool:
 	return _fade_tween != null and _fade_tween.is_running()
 
@@ -114,7 +107,6 @@ func fade(middle: Callable) -> void:
 
 
 func _process(delta: float) -> void:
-	_gas.color.a = move_toward(_gas.color.a, 0.0, delta * 0.35)
 	_refresh_left -= delta
 	if player and _refresh_left <= 0.0:
 		_refresh_left = REFRESH_INTERVAL
@@ -163,3 +155,10 @@ func _refresh_boss() -> void:
 		_boss_name.text = nearest.display_name
 		_boss_bar.max_value = nearest.max_health
 		_boss_bar.value = nearest.health
+		return
+	var mutant := get_tree().get_first_node_in_group(LabMutant.BOSS_GROUP) as LabMutant
+	if mutant and mutant.is_awake and mutant.can_process():
+		_boss.show()
+		_boss_name.text = mutant.display_name
+		_boss_bar.max_value = mutant.max_health
+		_boss_bar.value = mutant.health_left()

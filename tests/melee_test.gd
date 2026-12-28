@@ -36,16 +36,23 @@ func _test_weapon(id: String, health_left: float) -> void:
 func _test_zombie_swing() -> void:
 	_player.stats.health = 100.0
 	var zombie := await _spawn_zombie(Vector3(6, 0, -7.0))
-	var arm_left: Node3D = zombie.get_node("Model/ArmLeft")
-	var arm_right: Node3D = zombie.get_node("Model/ArmRight")
-	var raised := 0.0
+	var is_swinging := false
+	var drawn_back := INF
 	while _player.stats.health >= 100.0 and _errors.count == 0:
 		await physics_frame
-		raised = maxf(raised, maxf(arm_left.rotation.x, arm_right.rotation.x))
-	_check("zombie giơ tay cao lấy đà", raised > PI * 0.7)
-	await _frames(10)
-	_check("zombie bổ tay xuống khi trúng", minf(arm_left.rotation.x, arm_right.rotation.x) < PI * 0.25)
+		if zombie._body.is_playing("Attack"):
+			is_swinging = true
+			drawn_back = minf(drawn_back, _reach(zombie))
+	_check("zombie lấy đà trước khi đánh", is_swinging)
+	_check("tay zombie vươn tới lúc trúng (%.2f -> %.2f m)" % [drawn_back, _reach(zombie)], _reach(zombie) > drawn_back + 0.15)
 	zombie.free()
+
+
+# Tay đang đánh vươn ra trước ngực bao xa.
+func _reach(zombie: Zombie) -> float:
+	var skeleton := zombie._body.skeleton
+	var hand := skeleton.get_bone_global_pose(skeleton.find_bone("hand.L" if zombie._body.is_playing("Attack_Left") else "hand.R")).origin
+	return -(zombie.global_transform.affine_inverse() * (skeleton.global_transform * hand)).z
 
 
 func _spawn_zombie(at: Vector3) -> Zombie:

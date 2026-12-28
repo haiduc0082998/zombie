@@ -51,6 +51,8 @@
 [ext_resource type="Resource" path="res://resources/items/energy_drink.tres" id="energy_drink"]
 [ext_resource type="Resource" path="res://resources/items/jerky.tres" id="jerky"]
 [ext_resource type="Resource" path="res://resources/items/ammo_300blk.tres" id="ammo_300blk"]
+[ext_resource type="Resource" path="res://resources/items/antibiotics.tres" id="antibiotics"]
+[ext_resource type="Resource" path="res://resources/items/painkillers.tres" id="painkillers"]
 
 [sub_resource type="Resource" id="r_ammo_762"]
 script = ExtResource("e")
@@ -395,9 +397,23 @@ weight = 5
 min_count = 20
 max_count = 50
 
+[sub_resource type="Resource" id="r_antibiotics"]
+script = ExtResource("e")
+item = ExtResource("antibiotics")
+weight = 2
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="r_painkillers"]
+script = ExtResource("e")
+item = ExtResource("painkillers")
+weight = 2
+min_count = 1
+max_count = 2
+
 [resource]
 script = ExtResource("t")
-entries = Array[ExtResource("e")]([SubResource("r_ammo_762"), SubResource("r_rifle"), SubResource("r_armor"), SubResource("r_helmet"), SubResource("r_tactical_rig"), SubResource("r_medkit"), SubResource("r_smg"), SubResource("r_ammo_9mm"), SubResource("r_shotgun"), SubResource("r_carbine"), SubResource("r_sniper_rifle"), SubResource("r_machine_gun"), SubResource("r_auto_shotgun"), SubResource("r_riot_helmet"), SubResource("r_heavy_armor"), SubResource("r_assault_rig"), SubResource("r_military_pack"), SubResource("r_tactical_gloves"), SubResource("r_combat_pants"), SubResource("r_ammo_belt"), SubResource("r_camo_jacket"), SubResource("r_medic_bag"), SubResource("r_heavy_pistol"), SubResource("r_battle_rifle"), SubResource("r_m4a1"), SubResource("r_awm"), SubResource("r_m82"), SubResource("r_ammo_556"), SubResource("r_ammo_338"), SubResource("r_ammo_50bmg"), SubResource("r_scope_4x"), SubResource("r_scope_8x"), SubResource("r_suppressor"), SubResource("r_compensator"), SubResource("r_vertical_grip"), SubResource("r_extended_mag"), SubResource("r_ak103"), SubResource("r_mcx"), SubResource("r_pkm"), SubResource("r_mp5"), SubResource("r_grenade_frag"), SubResource("r_grenade_gas"), SubResource("r_grenade_flash"), SubResource("r_at4"), SubResource("r_rpg7"), SubResource("r_ammo_rpg"), SubResource("r_energy_drink"), SubResource("r_jerky"), SubResource("r_ammo_300blk")])
+entries = Array[ExtResource("e")]([SubResource("r_ammo_762"), SubResource("r_rifle"), SubResource("r_armor"), SubResource("r_helmet"), SubResource("r_tactical_rig"), SubResource("r_medkit"), SubResource("r_smg"), SubResource("r_ammo_9mm"), SubResource("r_shotgun"), SubResource("r_carbine"), SubResource("r_sniper_rifle"), SubResource("r_machine_gun"), SubResource("r_auto_shotgun"), SubResource("r_riot_helmet"), SubResource("r_heavy_armor"), SubResource("r_assault_rig"), SubResource("r_military_pack"), SubResource("r_tactical_gloves"), SubResource("r_combat_pants"), SubResource("r_ammo_belt"), SubResource("r_camo_jacket"), SubResource("r_medic_bag"), SubResource("r_heavy_pistol"), SubResource("r_battle_rifle"), SubResource("r_m4a1"), SubResource("r_awm"), SubResource("r_m82"), SubResource("r_ammo_556"), SubResource("r_ammo_338"), SubResource("r_ammo_50bmg"), SubResource("r_scope_4x"), SubResource("r_scope_8x"), SubResource("r_suppressor"), SubResource("r_compensator"), SubResource("r_vertical_grip"), SubResource("r_extended_mag"), SubResource("r_ak103"), SubResource("r_mcx"), SubResource("r_pkm"), SubResource("r_mp5"), SubResource("r_grenade_frag"), SubResource("r_grenade_gas"), SubResource("r_grenade_flash"), SubResource("r_at4"), SubResource("r_rpg7"), SubResource("r_ammo_rpg"), SubResource("r_energy_drink"), SubResource("r_jerky"), SubResource("r_ammo_300blk"), SubResource("r_antibiotics"), SubResource("r_painkillers")])
 min_rolls = 2
 max_rolls = 5
 empty_chance = 0

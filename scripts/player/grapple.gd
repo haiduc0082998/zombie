@@ -68,7 +68,7 @@ func _physics_process(delta: float) -> void:
 		_finish()
 		_player.stats.take_damage(zombie.bite_damage)
 		_player.stats.start_bleeding()
-		_player.notified.emit("Bị cắn vào tay! Dùng băng gạc để cầm máu")
+		_player.notified.emit("Bị cắn vào tay! Băng lại ngay, để máu tự khô là viêm")
 		zombie.release_grab()
 		return
 	changed.emit()

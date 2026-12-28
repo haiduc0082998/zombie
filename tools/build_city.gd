@@ -5,6 +5,10 @@ extends SceneTree
 ## Quy ước: nhà có gốc ở giữa nền, mặt tiền hướng +Z. Đơn vị là mét.
 
 const Kit := preload("res://tools/kit.gd")
+const Shapes := preload("res://tools/vehicle_shapes.gd")
+const LeafRounder := preload("res://tools/leaf_rounder.gd")
+const VEHICLES: Array[String] = ["car_0", "car_1", "car_2", "bus", "tank", "truck", "tractor", "cargo"]
+const HOUSE_RISE := 2.2
 const PITCH := 34.0
 const BLOCK := 26.0
 const WALL := 0.2
@@ -52,7 +56,9 @@ const GLASS := Color(0.2, 0.3, 0.38)
 const RING_ROAD := 6.0
 const RING_COLOR := Color(0.4, 0.36, 0.3)
 
-var _material: StandardMaterial3D
+var _material: Material
+## Vật liệu tường nhà, xem shaders/facade.gdshader.
+var _facade: ShaderMaterial
 var _random := RandomNumberGenerator.new()
 var _footprints: Array[Rect2] = []
 ## Khối lớn của từng loại nhà và từng ô, để dựng hình nhìn từ xa: [kích thước, vị trí, màu, basis].
@@ -88,12 +94,13 @@ func _run() -> void:
 				_cells[Vector2i(x, y)] = true
 	for folder in ["res://assets/city", "res://scenes/city/containers", "res://scenes/city/furniture", "res://scenes/city/chunks"]:
 		DirAccess.make_dir_recursive_absolute(folder)
-	_material = StandardMaterial3D.new()
-	_material.vertex_color_use_as_albedo = true
-	_material.vertex_color_is_srgb = true
-	_material.roughness = 1.0
-	ResourceSaver.save(_material, "res://assets/city/vertex_color.tres")
+	var plain := StandardMaterial3D.new()
+	plain.vertex_color_use_as_albedo = true
+	plain.vertex_color_is_srgb = true
+	plain.roughness = 1.0
+	ResourceSaver.save(plain, "res://assets/city/vertex_color.tres")
 	_material = load("res://assets/city/vertex_color.tres")
+	_make_facade()
 	var grass := ShaderMaterial.new()
 	grass.shader = load("res://shaders/grass.gdshader")
 	ResourceSaver.save(grass, "res://assets/city/grass.tres")
@@ -115,8 +122,18 @@ func _run() -> void:
 # --- Lưu mesh và scene ---
 
 
+func _make_facade() -> void:
+	var facade := ShaderMaterial.new()
+	facade.shader = load("res://shaders/facade.gdshader")
+	ResourceSaver.save(facade, "res://assets/city/facade.tres")
+	_facade = load("res://assets/city/facade.tres")
+
+
 func _save_mesh(kit: Kit, mesh_name: String, material: Material = _material) -> ArrayMesh:
-	return _save_resource(kit.commit(material), mesh_name)
+	var mesh := kit.commit(material)
+	if LeafRounder.is_leafy(mesh_name):
+		mesh = LeafRounder.round_leaves(mesh, mesh_name.begins_with("far_"))
+	return _save_resource(mesh, mesh_name)
 
 
 func _save_resource(resource: Resource, resource_name: String) -> Resource:
@@ -143,7 +160,7 @@ func _add_shapes(kit: Kit, body: StaticBody3D, scene_root: Node) -> void:
 
 func _add_static(kit: Kit, mesh_name: String, scene_root: Node3D) -> void:
 	var mesh := MeshInstance3D.new()
-	mesh.mesh = _save_mesh(kit, mesh_name)
+	mesh.mesh = _save_mesh(kit, mesh_name, _facade)
 	_add(scene_root, mesh, "Mesh", scene_root)
 	var body := StaticBody3D.new()
 	body.add_to_group("nav_source", true)
@@ -154,7 +171,7 @@ func _add_static(kit: Kit, mesh_name: String, scene_root: Node3D) -> void:
 
 ## Tường phá được là một body riêng; khối va chạm do BreakableWalls tự dựng từ WallData.
 func _add_walls(kit: Kit, resource_name: String, parent: Node3D, scene_root: Node) -> void:
-	var data := kit.finish_walls(_material)
+	var data := kit.finish_walls(_facade)
 	if data == null:
 		return
 	data = _save_resource(data, resource_name + "_walls")
@@ -336,41 +353,24 @@ func _build_containers() -> void:
 
 	var colors: Array[Color] = [Color(0.5, 0.22, 0.17), Color(0.3, 0.38, 0.42), Color(0.55, 0.5, 0.38)]
 	for i in colors.size():
-		_save_container(_make_car(colors[i]), "car_%d" % i, "xe hỏng")
+		_save_container(_make_car(colors[i], i), "car_%d" % i, "xe hỏng")
 
 
 func _build_wrecks() -> void:
 	var olive := Color(0.3, 0.33, 0.2)
 	var kit := Kit.new()
-	kit.box(Vector3(2.3, 0.7, 6.2), Vector3(0, 1.0, 0), olive, false)
-	kit.box(Vector3(2.3, 0.12, 1.4), Vector3(0, 1.05, -3.4), olive.darkened(0.08), false, Vector3(-38, 0, 0))
-	for x: float in [-1.45, 1.45]:
-		kit.box(Vector3(0.62, 0.85, 6.4), Vector3(x, 0.5, 0), DARK, false)
-		kit.box(Vector3(0.8, 0.08, 6.6), Vector3(x, 1.08, 0), olive.darkened(0.15), false)
-		for i in 6:
-			kit.box(Vector3(0.1, 0.55, 0.55), Vector3(x * 1.2, 0.42, -2.5 + i), olive.darkened(0.35), false, Vector3(i * 15, 0, 0))
-	kit.box(Vector3(2.2, 0.75, 2.7), Vector3(0.05, 1.72, 0.4), olive.lightened(0.05), false, Vector3(0, 14, 0))
-	kit.box(Vector3(0.8, 0.1, 0.8), Vector3(0.45, 2.14, 0.8), olive.darkened(0.3), false, Vector3(0, 14, 0))
+	Shapes.tank(kit, olive)
+	kit.keep_open_look()
 	kit.leaf([[Vector3(0.72, 0.07, 0.72), Vector3(0.45, 2.22, 0.8), olive.darkened(0.15), Vector3(0, 14, 0)]], Vector3(0.45, 2.2, 1.14), Vector3(100, 0, 0))
 	kit.recess(Vector3(0.6, 0.02, 0.6), Vector3(0.45, 2.19, 0.8))
-	kit.box(Vector3(0.2, 0.2, 4.0), Vector3(-0.78, 1.72, -2.9), olive.darkened(0.12), false, Vector3(-4, 14, 0))
-	kit.box(Vector3(0.3, 0.3, 0.5), Vector3(-1.22, 1.86, -4.7), DARK, false, Vector3(-4, 14, 0))
-	kit.box(Vector3(1.6, 0.06, 1.0), Vector3(0, 1.38, 2.5), Color(0.14, 0.12, 0.11), false)
 	kit.shapes.append([Vector3(3.6, 1.12, 6.6), Vector3(0, 0.56, 0), Basis()])
 	kit.shapes.append([Vector3(2.2, 1.0, 2.7), Vector3(0.05, 1.6, 0.4), Basis()])
 	_save_container(kit, "tank", "xe tăng")
 
 	kit = Kit.new()
 	var paint := Color(0.66, 0.5, 0.2)
-	kit.box(Vector3(2.5, 1.1, 9.0), Vector3(0, 0.95, 0), paint, false)
-	kit.box(Vector3(2.4, 0.95, 8.8), Vector3(0, 1.95, 0), DARK, false)
-	kit.box(Vector3(2.5, 0.3, 9.0), Vector3(0, 2.55, 0), paint.lightened(0.1), false)
-	for i in 6:
-		kit.box(Vector3(2.52, 0.95, 0.16), Vector3(0, 1.95, -4.4 + i * 1.76), paint.darkened(0.1), false)
-	for x: float in [-1.1, 1.1]:
-		for z: float in [-2.9, 2.9]:
-			kit.box(Vector3(0.32, 0.95, 0.95), Vector3(x, 0.48, z), DARK, false)
-	kit.box(Vector3(1.6, 0.3, 0.05), Vector3(0, 2.5, 4.52), Color(0.85, 0.82, 0.7), false)
+	Shapes.bus(kit, paint)
+	kit.keep_open_look()
 	for side: float in [-1.0, 1.0]:
 		kit.leaf([[Vector3(0.05, 2.0, 0.95), Vector3(side * 1.28, 1.42, 3.5), paint.lightened(0.05)], [Vector3(0.06, 0.8, 0.7), Vector3(side * 1.285, 1.9, 3.5), DARK]],
 				Vector3(side * 1.28, 0, 3.5), Vector3.ZERO, Vector3(side * 0.04, 0, -0.9))
@@ -379,17 +379,12 @@ func _build_wrecks() -> void:
 	_save_container(kit, "bus", "xe buýt")
 
 
-func _make_car(color: Color) -> Kit:
+func _make_car(color: Color, style: int) -> Kit:
 	var kit := Kit.new()
-	kit.box(Vector3(1.75, 0.55, 4.1), Vector3(0, 0.6, 0), color, false)
-	kit.box(Vector3(1.55, 0.5, 2.0), Vector3(0, 1.1, 0.25), DARK, false)
-	kit.box(Vector3(1.6, 0.06, 1.8), Vector3(0, 1.38, 0.25), color.darkened(0.15), false)
+	Shapes.car(kit, color, style)
+	kit.keep_open_look()
 	kit.leaf([[Vector3(1.6, 0.05, 1.2), Vector3(0, 0.9, -1.42), color.lightened(0.06)], [Vector3(1.4, 0.03, 1.0), Vector3(0, 0.875, -1.42), DARK]], Vector3(0, 0.89, -0.8), Vector3(52, 0, 0))
 	kit.recess(Vector3(1.4, 0.015, 1.05), Vector3(0, 0.879, -1.42))
-	for x: float in [-0.8, 0.8]:
-		for z: float in [-1.3, 1.3]:
-			kit.box(Vector3(0.22, 0.6, 0.6), Vector3(x, 0.3, z), DARK, false)
-			kit.box(Vector3(0.04, 0.12, 0.2), Vector3(x * 0.75, 0.65, z * 1.58), Color(0.8, 0.75, 0.6), false)
 	kit.shapes.append([Vector3(1.8, 0.9, 4.1), Vector3(0, 0.45, 0), Basis()])
 	kit.shapes.append([Vector3(1.6, 0.55, 2.0), Vector3(0, 1.13, 0.25), Basis()])
 	return kit
@@ -426,6 +421,9 @@ func _save_opening(kit: Kit, id: String) -> OpeningData:
 
 
 func _save_container(kit: Kit, id: String, display_name: String) -> void:
+	var plain := _material
+	if id in VEHICLES:
+		_material = load(MeshMerger.MATERIAL_PATH)
 	var body := StaticBody3D.new()
 	body.name = id.to_pascal_case()
 	body.set_script(load("res://scripts/loot/loot_container.gd"))
@@ -434,6 +432,7 @@ func _save_container(kit: Kit, id: String, display_name: String) -> void:
 	body.add_to_group("nav_source", true)
 	var mesh := MeshInstance3D.new()
 	mesh.mesh = _save_mesh(kit, id)
+	_material = plain
 	mesh.visibility_range_end = 80.0 if id.begins_with("car") or id in ["tank", "bus", "tractor", "truck", "cargo"] else 45.0
 	_add(body, mesh, "Mesh", body)
 	_add_shapes(kit, body, body)
@@ -547,11 +546,14 @@ func _shell(size: Vector3, color: Color, front: Array, back: Array, left: Array,
 	var x := size.x / 2.0 - WALL / 2.0
 	var z := size.z / 2.0 - WALL / 2.0
 	kit.wall_kind = kind
+	if kind == BreakableWalls.Kind.PARTITION:
+		kit.wall_look = Kit.LOOK_PLANK
 	kit.wall(Vector2(-x, z), Vector2(x, z), size.y, color, _holes(front))
 	kit.wall(Vector2(-x, -z), Vector2(x, -z), size.y, color, _holes(back))
 	kit.wall(Vector2(-x, -z), Vector2(-x, z), size.y, color.darkened(0.06), _holes(left))
 	kit.wall(Vector2(x, -z), Vector2(x, z), size.y, color.darkened(0.06), _holes(right))
 	kit.wall_kind = BreakableWalls.Kind.PARTITION
+	kit.wall_look = -1.0
 	kit.box(Vector3(size.x, 0.03, size.z), Vector3(0, FLOOR_Y - 0.015, 0), color.darkened(0.45), false)
 	if has_roof:
 		kit.box(Vector3(size.x + 0.5, 0.2, size.z + 0.5), Vector3(0, size.y + 0.1, 0), color.darkened(0.35))
@@ -559,8 +561,61 @@ func _shell(size: Vector3, color: Color, front: Array, back: Array, left: Array,
 		for side: float in [-1.0, 1.0]:
 			kit.box(Vector3(size.x + 0.5, 0.35, 0.14), Vector3(0, size.y + 0.35, side * (size.z / 2.0 + 0.18)), color.darkened(0.2), false)
 			kit.box(Vector3(0.14, 0.35, size.z + 0.5), Vector3(side * (size.x / 2.0 + 0.18), size.y + 0.35, 0), color.darkened(0.2), false)
-		kit.box(Vector3(1.0, 0.7, 0.8), Vector3(size.x * 0.25, size.y + 0.55, -size.z * 0.2), METAL, false)
+		_roof_gear(kit, size)
+	_drain_pipes(kit, size)
 	return kit
+
+
+## Đồ trên mái bằng: cục nóng, ống thông gió, bồn nước, chảo ăng ten. Chỉ để nhìn.
+func _roof_gear(kit: Kit, size: Vector3) -> void:
+	var y := size.y + 0.2
+	var at := Vector3(size.x * 0.25, y, -size.z * 0.2)
+	kit.box(Vector3(1.0, 0.7, 0.8), at + Vector3(0, 0.38, 0), METAL.lightened(0.15), false)
+	kit.frustum(0.28, 0.28, 0.04, at + Vector3(0, 0.38, 0.4), DARK, false, 10, Vector3(90, 0, 0))
+	for i in 3:
+		kit.box(Vector3(0.9, 0.03, 0.02), at + Vector3(0, 0.2 + i * 0.18, 0.45), METAL.darkened(0.2), false)
+	for i in 2:
+		var vent := Vector3(-size.x * 0.12 + i * 0.7, y, -size.z * 0.3)
+		kit.frustum(0.1, 0.1, 0.7, vent, METAL, false, 8)
+		kit.frustum(0.2, 0.06, 0.16, vent + Vector3(0, 0.7, 0), METAL.darkened(0.25), false, 8)
+	if size.x > 10.0:
+		var tank := Vector3(-size.x * 0.32, y, size.z * 0.12)
+		for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+			kit.box(Vector3(0.08, 0.7, 0.08), tank + Vector3(corner.x * 0.5, 0.35, corner.y * 0.5), DARK, false)
+		kit.frustum(0.75, 0.75, 1.3, tank + Vector3(0, 0.7, 0), Color(0.5, 0.42, 0.33), false, 10)
+		kit.frustum(0.8, 0.1, 0.4, tank + Vector3(0, 2.0, 0), Color(0.36, 0.3, 0.25), false, 10)
+	var dish := Vector3(size.x * 0.4, y, size.z * 0.32)
+	kit.box(Vector3(0.06, 0.8, 0.06), dish + Vector3(0, 0.4, 0), METAL, false)
+	kit.frustum(0.12, 0.45, 0.16, dish + Vector3(0, 0.8, 0), CONCRETE.lightened(0.3), false, 10, Vector3(55, 20, 0))
+
+
+func _drain_pipes(kit: Kit, size: Vector3) -> void:
+	for side: float in [-1.0, 1.0]:
+		var at := Vector3(side * (size.x / 2.0 - 0.25), 0, -side * (size.z / 2.0 + 0.07))
+		kit.frustum(0.05, 0.05, size.y, at, METAL.darkened(0.2), false, 6)
+		for i in 3:
+			kit.box(Vector3(0.16, 0.05, 0.12), at + Vector3(0, size.y * (0.15 + 0.33 * i), 0), METAL.darkened(0.4), false)
+
+
+## Mái ngói của nhà nhỏ: trần phẳng bên dưới, hai mái dốc và ống khói bên trên.
+func _house_roof(kit: Kit, size: Vector3, roof: Color, wall_color: Color) -> void:
+	kit.box(Vector3(size.x, 0.2, size.z), Vector3(0, size.y + 0.1, 0), wall_color.darkened(0.35))
+	kit.gable(Vector3(size.x, size.y + 0.2, size.z), HOUSE_RISE, roof, Color(wall_color, Kit.LOOK_BRICK))
+	var stack := Vector3(size.x * 0.28, size.y + 0.9, -size.z * 0.2)
+	kit.box(Vector3(0.7, 2.4, 0.7), stack + Vector3(0, 1.1, 0), Color(0.5, 0.3, 0.24, Kit.LOOK_BRICK), false)
+	kit.box(Vector3(0.86, 0.14, 0.86), stack + Vector3(0, 2.3, 0), CONCRETE.darkened(0.2), false)
+	kit.frustum(0.17, 0.14, 0.35, stack + Vector3(0, 2.37, 0), Color(0.45, 0.24, 0.17), false, 8)
+
+
+## Bậc thềm, mái che cửa và đèn hiên cho nhà nhỏ; cửa ở `x`, mặt tiền +Z.
+func _porch(kit: Kit, x: float, size: Vector3, roof: Color) -> void:
+	var z := size.z / 2.0
+	for side: float in [-1.0, 1.0]:
+		kit.beam(Vector3(x + side * 0.75, 2.05, z), Vector3(x + side * 0.75, 2.42, z + 0.75), 0.07, WOOD)
+		var edge := side * 0.95
+		kit.add_sheet([Vector3(x + edge, 2.42, z), Vector3(x + edge, 2.42, z + 0.95), Vector3(x + edge, 2.75, z)], WOOD.darkened(0.1))
+	kit.box(Vector3(2.0, 0.08, 1.05), Vector3(x, 2.58, z + 0.5), Color(roof, Kit.LOOK_TILE), false, Vector3(19, 0, 0))
+	kit.box(Vector3(0.12, 0.2, 0.12), Vector3(x + 0.85, 1.85, z + 0.07), Color(0.85, 0.75, 0.5), false)
 
 
 func _holes(list: Array) -> Array:
@@ -571,7 +626,10 @@ func _build_buildings() -> void:
 	var paints: Array[Color] = [Color(0.72, 0.62, 0.48), Color(0.58, 0.63, 0.62), Color(0.66, 0.44, 0.35)]
 	for i in paints.size():
 		var kit := _shell(Vector3(9, 3, 8), paints[i], [[2.4, DOOR], [6.6, WINDOW]], [[2.4, WINDOW], [6.6, WINDOW]],
-				[[4.0, WINDOW]], [[4.0, WINDOW]])
+				[[4.0, WINDOW]], [[4.0, WINDOW]], false)
+		var tiles: Color = [Color(0.5, 0.2, 0.14), Color(0.27, 0.3, 0.34), Color(0.36, 0.25, 0.18)][i]
+		_house_roof(kit, Vector3(9, 3, 8), tiles, paints[i])
+		_porch(kit, -2.0, Vector3(9, 3, 8), tiles)
 		kit.wall(Vector2(0.6, -3.8), Vector2(0.6, 3.8), 3.0, paints[i].lightened(0.1), [[4.8, 1.1, 0.0, 2.2]])
 		kit.box(Vector3(1.1, 0.06, 0.7), Vector3(-2.2, 0.74, -0.6), WOOD)
 		kit.box(Vector3(0.12, 0.72, 0.5), Vector3(-2.2, 0.36, -0.6), WOOD)
@@ -675,21 +733,59 @@ func _build_apartment(index: int) -> void:
 	# Các tầng trên chỉ là khối đặc có ô cửa sổ.
 	var floors := 5 + index * 3
 	var height := floors * 3.0
-	kit.box(Vector3(11, height, 11), Vector3(0, 3.2 + height / 2.0, 0), color)
+	kit.box(Vector3(11, height, 11), Vector3(0, 3.2 + height / 2.0, 0), Color(color, Kit.LOOK_BRICK))
+	_roof_gear(kit, Vector3(11, 3.4 + height, 11))
 	kit.box(Vector3(11.4, 0.4, 11.4), Vector3(0, 3.4 + height, 0), color.darkened(0.3))
 	for level in floors:
 		var y := 4.7 + level * 3.0
-		for offset: float in [-3.6, 0.0, 3.6]:
-			var glass := DARK if (level + int(offset)) % 3 else Color(0.32, 0.3, 0.25)
-			kit.box(Vector3(1.6, 1.4, 0.06), Vector3(offset, y, 5.51), glass, false)
-			kit.box(Vector3(1.6, 1.4, 0.06), Vector3(offset, y, -5.51), glass, false)
-			kit.box(Vector3(0.06, 1.4, 1.6), Vector3(5.51, y, offset), glass, false)
-			kit.box(Vector3(0.06, 1.4, 1.6), Vector3(-5.51, y, offset), glass, false)
-		kit.box(Vector3(2.4, 0.12, 0.9), Vector3(3.6, y - 0.9, 5.9), color.darkened(0.2), false)
+		# Gờ phân tầng.
+		kit.box(Vector3(11.16, 0.14, 11.16), Vector3(0, y - 1.35, 0), color.lightened(0.08), false)
+		for turn in 4:
+			var basis := Basis(Vector3.UP, turn * PI / 2.0)
+			for offset: float in [-3.6, 0.0, 3.6]:
+				_upper_window(kit, basis, Vector3(offset, y, 5.5), (level * 5 + turn * 3 + int(offset)) % 7, color)
+		if level % 2 == 0:
+			_balcony(kit, Vector3(3.6, y - 0.9, 5.5), color)
+			_balcony(kit, Vector3(-3.6, y - 0.9, 5.5), color)
+		else:
+			_balcony(kit, Vector3(0, y - 0.9, 5.5), color)
 	_save_building(kit, "apartment_%d" % index, [
 		["counter", -2.0, -4.9, 0, "food"], ["wardrobe", -4.9, -2.0, 90, "home"], ["fridge", 0.6, -4.8, 0, "food"],
 		["wardrobe", 4.9, -3.0, -90, "home"], ["desk", 4.6, 2.6, -90, "home"], ["box", -4.5, 4.2, 10, "home"],
 	])
+
+
+## Cửa sổ tầng trên của khối đặc: khung lồi, kính, vài ô che ván, rèm hoặc gắn máy lạnh theo `style`.
+func _upper_window(kit: Kit, basis: Basis, at: Vector3, style: int, color: Color) -> void:
+	# Chỉ dựng mặt nhìn thấy từ ngoài: cả khu có hàng trăm cửa sổ.
+	var no_back: Array[Vector3] = [Vector3.FORWARD]
+	var only_front: Array[Vector3] = [Vector3.FORWARD, Vector3.UP, Vector3.DOWN, Vector3.LEFT, Vector3.RIGHT]
+	var place := func(size: Vector3, offset: Vector3, tint: Color, hidden: Array[Vector3]) -> void:
+		kit.add_box(size, basis * (at + offset), tint, basis, hidden)
+	place.call(Vector3(1.84, 1.64, 0.1), Vector3.ZERO, Kit.TRIM.darkened(0.1), no_back)
+	place.call(Vector3(1.6, 1.4, 0.13), Vector3.ZERO, Color(GLASS, Kit.LOOK_GLASS), only_front)
+	place.call(Vector3(2.0, 0.08, 0.34), Vector3(0, -0.84, 0.08), color.lightened(0.15), no_back)
+	if style == 0:
+		for i in 3:
+			kit.add_box(Vector3(1.8, 0.22, 0.04), basis * (at + Vector3(0, -0.42 + i * 0.42, 0.09)), WOOD.darkened(0.08 * i), basis * Basis(Vector3.BACK, 0.12 * (i - 1)), only_front)
+		return
+	if style == 1 or style == 4:
+		place.call(Vector3(0.72, 1.3, 0.135), Vector3(-0.41, 0, 0), Color(0.62, 0.5, 0.4) if style == 1 else Color(0.45, 0.52, 0.55), only_front)
+	elif style == 3:
+		place.call(Vector3(0.8, 0.5, 0.45), Vector3(0.3, -1.16, 0.25), METAL.lightened(0.2), no_back)
+		place.call(Vector3(0.6, 0.34, 0.02), Vector3(0.3, -1.16, 0.48), DARK, only_front)
+	place.call(Vector3(0.06, 1.4, 0.15), Vector3.ZERO, Kit.TRIM, only_front)
+	place.call(Vector3(1.6, 0.05, 0.15), Vector3(0, 0.25, 0), Kit.TRIM, only_front)
+
+
+func _balcony(kit: Kit, at: Vector3, color: Color) -> void:
+	kit.add_box(Vector3(2.5, 0.14, 1.0), at + Vector3(0, -0.02, 0.5), color.darkened(0.2), Basis.IDENTITY, [Vector3.FORWARD])
+	kit.add_box(Vector3(2.5, 0.06, 0.06), at + Vector3(0, 0.95, 0.96), DARK)
+	for side: float in [-1.0, 1.0]:
+		kit.add_box(Vector3(0.06, 0.06, 1.0), at + Vector3(side * 1.22, 0.95, 0.5), DARK, Basis.IDENTITY, [Vector3.FORWARD, Vector3.BACK])
+		kit.add_sheet([at + Vector3(side * 1.1, -0.08, 0), at + Vector3(side * 1.1, -0.08, 0.7), at + Vector3(side * 1.1, -0.6, 0)], color.darkened(0.25))
+	for i in 9:
+		kit.add_box(Vector3(0.03, 0.95, 0.03), at + Vector3(-1.22 + i * 0.305, 0.48, 0.96), DARK, Basis.IDENTITY, [Vector3.UP, Vector3.DOWN])
 
 
 ## Phần thân cao ốc phía trên: khối đặc, mỗi tầng một dải kính chạy quanh, nên rất nhẹ.
@@ -698,7 +794,7 @@ func _glass_body(kit: Kit, size: Vector2, bottom: float, floors: int, frame: Col
 	kit.box(Vector3(size.x, height, size.y), Vector3(0, bottom + height / 2.0, 0), frame)
 	for level in floors:
 		var tint := glass.lightened(0.05 * (level % 3))
-		kit.box(Vector3(size.x + 0.05, 2.15, size.y + 0.05), Vector3(0, bottom + level * STOREY + 1.75, 0), tint, false)
+		kit.box(Vector3(size.x + 0.05, 2.15, size.y + 0.05), Vector3(0, bottom + level * STOREY + 1.75, 0), Color(tint, Kit.LOOK_GLASS), false)
 	# Gờ đứng chia ô kính.
 	var columns := roundi(size.x / 2.7)
 	for i in range(1, columns):
@@ -713,7 +809,7 @@ func _glass_body(kit: Kit, size: Vector2, bottom: float, floors: int, frame: Col
 	var top := bottom + height
 	kit.box(Vector3(size.x + 0.4, 0.5, size.y + 0.4), Vector3(0, top + 0.25, 0), frame.darkened(0.25))
 	kit.box(Vector3(size.x * 0.4, 1.8, size.y * 0.35), Vector3(size.x * 0.12, top + 1.4, 0), frame.darkened(0.1), false)
-	kit.box(Vector3(1.4, 1.0, 1.4), Vector3(-size.x * 0.28, top + 1.0, size.y * 0.2), METAL, false)
+	_roof_gear(kit, Vector3(size.x, top + 0.3, size.y))
 
 
 func _build_skyscraper(index: int) -> void:
@@ -730,9 +826,11 @@ func _build_skyscraper(index: int) -> void:
 	_glass_body(kit, Vector2(11, 11), 3.8, floors, frame, glass)
 	var top := 3.8 + floors * STOREY
 	if index == 1:
-		kit.box(Vector3(7.5, 6.0, 7.5), Vector3(0, top + 3.4, 0), glass, false)
+		kit.box(Vector3(7.5, 6.0, 7.5), Vector3(0, top + 3.4, 0), Color(glass, Kit.LOOK_GLASS), false)
 	if index > 0:
-		kit.box(Vector3(0.18, 9.0, 0.18), Vector3(-1.5, top + 8.0, 0), METAL, false)
+		kit.frustum(0.2, 0.05, 9.0, Vector3(-1.5, top + 3.5, 0), METAL, false, 6)
+		for i in 3:
+			kit.frustum(0.5 - i * 0.12, 0.5 - i * 0.12, 0.06, Vector3(-1.5, top + 7.0 + i * 1.6, 0), Color(0.6, 0.2, 0.15), false, 8)
 	_save_building(kit, "skyscraper_%d" % index, [
 		["desk", -4.0, -4.6, 0, "home"], ["locker", -1.0, -4.9, 0, "home"], ["box", 1.2, -4.4, 12, "warehouse"],
 		["desk", 4.4, -3.4, -90, "home"], ["fridge", 2.8, -4.9, 0, "food"],

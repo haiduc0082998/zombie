@@ -26,7 +26,7 @@ func add(mesh: Mesh, at := Transform3D.IDENTITY, color := KEEP, material: Materi
 		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] else PackedInt32Array(range(points.size()))
 		var tint := color
 		if color == KEEP and tints.is_empty():
-			tint = _color_of(material if material else mesh.surface_get_material(surface))
+			tint = color_of(material if material else mesh.surface_get_material(surface))
 		for i in indices:
 			_vertices.append(at * points[i])
 			_normals.append((normal_basis * directions[i]).normalized())
@@ -49,6 +49,46 @@ func add_polygon(points: Array, normal: Vector3, at: Transform3D, color: Color) 
 			_colors.append(color)
 
 
+## Khối tiện nhiều mặt nối các vòng bầu dục từ dưới lên. Mỗi vòng: [độ cao, bán kính x, bán kính z, lệch z].
+func loft(rings: Array, color: Color, sides := 8, at := Transform3D.IDENTITY) -> void:
+	var middle := Vector3(0, (rings[0][0] + rings[-1][0]) / 2.0, 0)
+	var point := func(ring: Array, side: int) -> Vector3:
+		var angle := (side + 0.5) * TAU / sides
+		return Vector3(sin(angle) * ring[1], ring[0], cos(angle) * ring[2] + (ring[3] if ring.size() > 3 else 0.0))
+	for i in rings.size() - 1:
+		for side in sides:
+			var a: Vector3 = point.call(rings[i], side)
+			var b: Vector3 = point.call(rings[i], side + 1)
+			var c: Vector3 = point.call(rings[i + 1], side + 1)
+			var d: Vector3 = point.call(rings[i + 1], side)
+			# Hai mảnh hơi khác sắc để thấy rõ từng tam giác.
+			_facet([a, b, c], middle, at, color)
+			_facet([a, c, d], middle, at, Color(color.darkened(0.035), color.a))
+	for end: int in [0, rings.size() - 1]:
+		var cap := []
+		for side in sides:
+			cap.append(point.call(rings[end], side))
+		add_polygon(cap, Vector3.DOWN if end == 0 else Vector3.UP, at, color)
+
+
+func _facet(points: Array, middle: Vector3, at: Transform3D, color: Color) -> void:
+	var normal: Vector3 = (points[1] - points[0]).cross(points[2] - points[0])
+	if normal.length_squared() < 1e-14:
+		return
+	var center: Vector3 = (points[0] + points[1] + points[2]) / 3.0
+	var out := Vector3(center.x, 0, center.z - middle.z)
+	add_polygon(points, (normal if normal.dot(out) > 0.0 else -normal).normalized(), at, color)
+
+
+## Hộp bo góc: tám cạnh đứng, mép trên và dưới vát vào.
+func rounded(size: Vector3, at: Transform3D, color: Color) -> void:
+	var x := size.x * 0.54
+	var z := size.z * 0.54
+	var y := size.y / 2.0
+	var bevel := minf(y * 0.35, 0.025)
+	loft([[-y, x * 0.88, z * 0.88], [bevel - y, x, z], [y - bevel, x, z], [y, x * 0.88, z * 0.88]], color, 8, at)
+
+
 func commit() -> ArrayMesh:
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
@@ -61,7 +101,7 @@ func commit() -> ArrayMesh:
 	return mesh
 
 
-static func _color_of(material: Material) -> Color:
+static func color_of(material: Material) -> Color:
 	var standard := material as StandardMaterial3D
 	if standard == null:
 		return Color.WHITE

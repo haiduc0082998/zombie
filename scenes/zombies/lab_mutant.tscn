@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/zombies/zombie.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/ai/lab_mutant.gd" id="2"]
+[ext_resource type="PackedScene" path="res://models/Zombie_Gravewalker_Realistic_25_Animations.glb" id="3"]
+
+[sub_resource type="CapsuleShape3D" id="big"]
+radius = 0.65
+height = 3.6
+
+[node name="LabMutant" instance=ExtResource("1")]
+script = ExtResource("2")
+max_health = 2600.0
+wander_speed = 0.9
+chase_speed = 3.6
+turn_speed = 7.0
+eye_height = 3.2
+chest_height = 2.2
+sight_range = 26.0
+sight_angle_degrees = 150.0
+search_seconds = 12.0
+player_damage = 28.0
+obstacle_damage = 70.0
+attack_range = 2.5
+attack_windup = 0.6
+attack_cooldown = 0.9
+bite_chance = 0.0
+
+[node name="Collision" parent="."]
+position = Vector3(0, 1.8, 0)
+shape = SubResource("big")
+
+[node name="Agent" parent="."]
+radius = 0.65
+height = 3.6
+
+[node name="Damageable" parent="."]
+head_height = 3.15
+head_multiplier = 2.0
+
+[node name="Model" parent="."]
+scale = Vector3(2.1, 2.1, 2.1)
+
+[node name="Visual" parent="Model" instance=ExtResource("3")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)

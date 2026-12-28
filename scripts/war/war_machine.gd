@@ -177,17 +177,12 @@ func _add_part(parent: Node3D, mesh_id: String, at: Vector3) -> Node3D:
 
 ## Zombie cầm lái, thò nửa người ra khỏi thân xe.
 func _add_zombie_crew(parent: Node3D, at: Vector3, yaw := 0.0) -> void:
-	var donor: Node = load("res://scenes/zombies/soldier_zombie.tscn").instantiate()
-	var model: Node3D = donor.get_node("Model")
-	donor.remove_child(model)
-	model.owner = null
-	donor.free()
-	CharacterLook.apply(model, [&"crew"], Color(0.45, 0.55, 0.38), Color(0.3, 0.33, 0.21), Color(0.25, 0.27, 0.18), true)
+	var model := ZombieBody.create("soldier_zombie")
 	model.position = at
-	model.rotation.y = yaw
-	model.get_node("ArmLeft").rotation.x = 1.2
-	model.get_node("ArmRight").rotation.x = 1.2
+	model.rotation.y += yaw
 	parent.add_child(model)
+	model.set_aim(0.8)
+	model.run_by_itself()
 
 
 func pack() -> Dictionary:

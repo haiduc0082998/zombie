@@ -8,6 +8,8 @@ signal slot_pressed(slot: int, button: MouseButton)
 signal slot_hovered(slot: int)
 
 var inventory: Inventory
+## Đặt trước khi bind(), xem ItemSlot.
+var accepts_empty := false
 
 var _icons: ItemIcons
 var _first := 0
@@ -32,6 +34,7 @@ func bind(new_inventory: Inventory, icons: ItemIcons, first: int, count: int) ->
 		extra.queue_free()
 	while get_child_count() < count:
 		var slot := ItemSlot.new()
+		slot.accepts_empty = accepts_empty
 		var index := get_child_count()
 		slot.pressed.connect(func(button: MouseButton) -> void: slot_pressed.emit(_first + index, button))
 		slot.hovered.connect(func(inside: bool) -> void: slot_hovered.emit(_first + index if inside else -1))

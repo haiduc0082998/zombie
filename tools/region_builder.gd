@@ -376,16 +376,7 @@ func _add_wheel(kit: Kit, at: Vector3, radius: float) -> void:
 
 ## Mái dốc hai bên, sống mái dọc trục X, đầu hồi bịt kín.
 func _add_gable(kit: Kit, size: Vector3, rise: float, roof: Color, wall: Color) -> void:
-	var half := size.z / 2.0 + 0.5
-	var length := Vector2(half, rise).length() + 0.1
-	for side: float in [-1.0, 1.0]:
-		kit.box(Vector3(size.x + 0.9, 0.16, length), Vector3(0, size.y + rise / 2.0, side * half / 2.0), roof.darkened(0.05 * (side + 1.0)), true,
-				Vector3(rad_to_deg(atan2(rise, half)) * side, 0, 0))
-	var steps := 10
-	for i in steps:
-		var width := minf(half * 2.0 * (1.0 - (i + 0.6) / steps), size.z)
-		for side: float in [-1.0, 1.0]:
-			kit.box(Vector3(0.16, rise / steps, width), Vector3(side * (size.x / 2.0 - 0.1), size.y + rise * (i + 0.5) / steps, 0), wall, false)
+	kit.gable(size, rise, roof, Color(wall, Kit.LOOK_PLANK))
 
 
 func _place_prop(id: String, at: Vector3, angle: float, table: String) -> void:

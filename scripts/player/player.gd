@@ -97,6 +97,8 @@ func _ready() -> void:
 	_hud.keypad.solved.connect(_close_menus)
 	stats.died.connect(_on_died)
 	stats.hurt.connect(Sfx.play.bind(self, "hurt", 0.0, 0.08))
+	stats.illness.worsened.connect(notified.emit)
+	stats.illness.coughed.connect(_on_coughed)
 	grapple.changed.connect(_on_grapple_changed)
 	for item in starting_gear:
 		pick_up(item.make_instance(), 1)
@@ -134,6 +136,10 @@ func _input(event: InputEvent) -> void:
 		return
 	if ((_hud.is_menu_open() or builder.current) and event is InputEventKey
 			and event.pressed and event.physical_keycode == KEY_ESCAPE):
+		_close_menus()
+		get_viewport().set_input_as_handled()
+		return
+	if _hud.crafting_panel.visible and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_E:
 		_close_menus()
 		get_viewport().set_input_as_handled()
 		return
@@ -294,7 +300,11 @@ func has_gas_mask() -> bool:
 
 
 func choke() -> void:
-	_hud.war_view.choke()
+	_hud.hazard_view.choke()
+
+
+func scorch() -> void:
+	_hud.hazard_view.scorch()
 
 
 ## Lóa mắt vì lựu đạn choáng; quay lưng lại thì đỡ hơn nhiều.
@@ -328,6 +338,12 @@ func camera_pitch() -> float:
 	return _camera.rotation.x
 
 
+## Ho thì zombie gần đó nghe thấy.
+func _on_coughed() -> void:
+	Sfx.play(self, "cough", -4.0, 0.08)
+	get_tree().call_group("zombies", "hear_noise", global_position, COUGH_NOISE)
+
+
 func _on_weapon_discarded(gun: WeaponData) -> void:
 	for slot: Equipment.Slot in Equipment.SLOT_KINDS:
 		if equipment.item_in(slot) == gun:
@@ -337,10 +353,13 @@ func _on_weapon_discarded(gun: WeaponData) -> void:
 
 # --- Lưu và tải ---
 
-const SAVED_STATS: Array[StringName] = [&"health", &"hunger", &"thirst", &"stamina", &"warmth", &"bleed_left", &"energy_left", &"is_exhausted"]
+const COUGH_NOISE := 9.0
+const SAVED_STATS: Array[StringName] = [&"health", &"hunger", &"thirst", &"stamina", &"warmth", &"bleed_left", &"poison_left", &"energy_left", &"is_exhausted", &"illness_state"]
 
 
 func pack() -> Dictionary:
+	# Tự lưu lúc đang chế tạo thì đồ trên lưới cũng phải nằm trong bản lưu.
+	_hud.crafting_panel.stow()
 	var values := {}
 	for property in SAVED_STATS:
 		values[property] = stats.get(property)
@@ -527,6 +546,19 @@ func open_trade(post: TradePost) -> void:
 	_close_menus()
 	_hud.trade_panel.open(post, self)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func open_crafting() -> void:
+	_close_menus()
+	_hud.crafting_panel.open()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+## Cất vào túi, phần không vừa thì rơi ra sàn.
+func give(item: ItemData, amount: int) -> void:
+	var left := inventory.add(item, amount)
+	if left > 0:
+		_drop(item, left)
 
 
 ## Không bị cắn, chưa chết và chưa mở bảng nào.

@@ -76,6 +76,13 @@ Làm lần lượt. Xong và chơi thử ổn một giai đoạn mới sang giai
 - [ ] Các phe còn lại
 - [x] Ngày đêm (3 phút / 2 phút), sương mù, bão cát, mưa, bão; ảnh hưởng tới mắt, tai và tốc độ zombie; đèn pin
 - [x] Sự kiện: bầy zombie ban đêm, thùng tiếp tế thả dù, radio buổi sáng
+- [x] Trăng máu mỗi ba đêm: bầy hung hãn tan biến lúc trời sáng, sau đó zombie mạnh lên và có 7 loại đột biến (nổ, độc, phá căn cứ, dùng súng, nhảy vồ, tàng hình, hồi máu)
+- [x] Zombie và đột biến dùng mô hình trong `models/` (có xương, 25 động tác); người và cây cối dựng bằng khối nhiều mặt thay cho hộp
+- [x] Viêm, nhiễm trùng, cảm lạnh, viêm phổi; cồn sát trùng, kháng sinh, thuốc cảm, thuốc giảm đau
+- [ ] Người làm game chơi thử bệnh tật, chỉnh nhịp nặng lên và độ hiếm của thuốc
+- [x] Nhà có gạch lộ, tôn gỉ, ván, ngói, khung cửa, kính vỡ, ban công, mái dốc; xe hỏng và jeep dựng lại bằng khối vát, bánh tròn
+- [ ] Nâng cấp hình đồ đạc và xe của boss (T-90, BTR, trực thăng)
+- [ ] Người làm game chơi thử trăng máu, chỉnh nhịp ba đêm, cỡ bầy và tỉ lệ đột biến
 - [ ] Người làm game chơi thử, chỉnh độ dài ngày đêm, độ tối và cỡ bầy
 - [x] Trời lạnh và thân nhiệt: đồ mặc giữ ấm, trú trong nhà, đống lửa đốt gỗ
 - [x] Két khởi đầu thêm bánh mì, nước, băng gạc vô hạn; M4A1 gắn sẵn đủ phụ kiện
@@ -85,6 +92,10 @@ Làm lần lượt. Xong và chơi thử ổn một giai đoạn mới sang giai
 - [x] Trực thăng địch và boss bị hạ thì rơi ra hòm kỹ thuật
 - [x] Bản đồ lớn (M) với dấu căn cứ, điểm đến, có đồ, nguy hiểm
 - [x] Dời tủ, bàn, giường, két để lấy chỗ xây căn cứ
+- [x] Màn hình: máu loang khi sắp chết, máu văng khi trúng đòn, khói và lửa riêng
+- [x] Tầng thử nghiệm dưới hầm trú ẩn: khí độc, mặt nạ phòng độc, boss Thể đột biến số 7
+- [x] Bàn chế tạo lưới 3 x 3, 15 công thức, sổ công thức tự xếp
+- [ ] Người làm game chơi thử tầng thử nghiệm, chỉnh máu boss và giá công thức
 - [ ] Tách bàn ghế gắn liền ở các nhà khác thành đồ rời như căn hộ của người chơi
 - [ ] Người làm game chơi thử căn cứ, chỉnh độ khó của boss và đặc công
 

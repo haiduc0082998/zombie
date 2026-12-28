@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/item_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/painkillers_mesh.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"painkillers"
+display_name = "Thuốc giảm đau"
+description = "Trong 2 phút bệnh không làm bạn chậm và không ho. Bệnh vẫn nặng dần. Hồi 10 máu."
+max_stack = 5
+mesh = ExtResource("2")
+health_restore = 10.0
+relief_seconds = 120.0

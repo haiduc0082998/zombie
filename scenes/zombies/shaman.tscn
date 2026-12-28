@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/zombies/zombie.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/ai/mutants/shaman.gd" id="2"]
+
+[node name="Shaman" instance=ExtResource("1")]
+script = ExtResource("2")
+max_health = 150.0
+wander_speed = 0.7
+chase_speed = 2.2
+player_damage = 12.0
+bite_chance = 0.0

@@ -37,6 +37,8 @@ var _notice_after := 0
 
 
 func _ready() -> void:
+	# Scene nhà nhúng một bản sao của mesh; lấy bản dùng chung để luôn khớp với `data`.
+	_mesh.mesh = data.mesh
 	for segment in data.centers.size():
 		_owners.append(PackedInt32Array([_add_shape(data.centers[segment], data.sizes[segment])]))
 	($Damageable as Damageable).struck.connect(_on_struck)

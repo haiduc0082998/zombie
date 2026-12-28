@@ -59,7 +59,32 @@ Trong thành phố còn có: kẻ cướp (đeo khăn đỏ) giữ tiệm súng,
 
 Ngày dài 3 phút, đêm 2 phút. Ban đêm zombie nhìn kém hơn nhưng chạy nhanh hơn, và 22 giờ có một bầy kéo tới chỗ bạn, đông dần theo ngày. Bật đèn pin thì trời tối hay sương mù không giấu được bạn nữa. Sương mù (ở nửa sa mạc là bão cát) che mắt zombie, mưa và bão át tiếng động. Radio báo tin lúc 7 giờ; cứ hai ngày một lần, 10 giờ có thùng tiếp tế thả dù, tìm cột khói đỏ hoặc chấm đỏ trên bản đồ.
 
-Dưới 25 máu thì màn hình mờ, nhạt màu, rìa đỏ và nghe tiếng tim đập, càng ít máu càng nặng; băng bó hoặc hồi máu là hết.
+### Bệnh và thuốc
+
+| Bệnh | Vì sao | Ảnh hưởng | Chữa |
+|---|---|---|---|
+| Viêm vết thương | Bị cắn mà để máu tự khô; đôi khi do bị cào | Máu không tự hồi, chừng 3 phút thì nhiễm trùng | Cồn sát trùng, hộp cứu thương, kháng sinh |
+| Nhiễm trùng, nhiễm trùng máu | Để viêm lâu | Đi chậm, mau mệt; nặng thì mất máu dần | Kháng sinh |
+| Cảm lạnh | Run vì lạnh gần một phút | Mau mệt, ho làm zombie gần đó nghe thấy | Thuốc cảm, hoặc giữ ấm cho tự khỏi |
+| Viêm phổi | Đang cảm mà vẫn để lạnh | Chậm, mệt, mất máu dần | Kháng sinh |
+
+Bị cắn thì băng ngay là không sao; bôi cồn lúc đang chảy máu cũng chặn được viêm. Thuốc giảm đau giúp đi lại bình thường và hết ho trong 2 phút nhưng không chữa bệnh. Thuốc có trong tủ thuốc, nhà dân, trường học, khu quân sự và trạm buôn.
+
+### Trăng máu
+
+Cứ ba đêm một lần (đêm 3, 6, 9...) là trăng máu: trời đỏ, từ 19 giờ một bầy mắt đỏ hung hãn luôn biết chỗ bạn kéo tới, đêm sau đông hơn đêm trước; 6 giờ sáng thì chúng tan biến. Dưới bản đồ nhỏ có đếm ngược. Ngày đầu zombie ít và yếu; sau mỗi đêm trăng máu chúng khỏe, nhanh, đông hơn và có thêm loại đột biến:
+
+| Từ sau trăng máu | Loại | Cách đối phó |
+|---|---|---|
+| 1 | Phát nổ (bụng cam): áp sát rồi nổ, phá tường và công trình | Bắn từ xa, để nó nổ giữa bầy |
+| 1 | Mang độc (xanh lá): đánh trúng thì nhiễm độc, chết thì tỏa khí độc | Mặt nạ phòng độc cản khí; hộp cứu thương giải độc |
+| 2 | Phá căn cứ (to, tay đá): tìm công trình bạn xây mà đập | Hạ trước khi nó tới hàng rào |
+| 2 | Dùng súng: đứng xa bắn từng loạt | Nấp, hoặc áp sát |
+| 3 | Nhảy vồ (gai lưng): nhảy qua hàng rào | Chạy sang bên lúc nó thu mình |
+| 3 | Tàng hình: gần như trong suốt, không kêu | Rọi đèn pin |
+| 4 | Hồi máu cho bầy (áo choàng tím) | Hạ nó trước |
+
+Dưới 25 máu thì màn hình mờ, nhạt màu, máu loang dần từ mép vào và nghe tiếng tim đập, càng ít máu càng nặng; băng bó hoặc hồi máu là hết.
 
 Đêm và mưa bão làm bạn mất thân nhiệt. Lạnh quá thì run (thể lực hồi chậm, máu không tự hồi), cạn hẳn thì mất máu. Giữ ấm bằng áo khoác, quần dài, giày, vào trong nhà, hoặc dựng đống lửa (B, 3 gỗ) và thêm gỗ cho cháy tiếp; mưa làm lửa ngoài trời mau tàn.
 
@@ -70,6 +95,10 @@ Game tự lưu lúc 6 giờ sáng, riêng với bản lưu tay bằng F5. Chết
 Từ ngày thứ 2, lúc 13 hoặc 16 giờ có thể có trực thăng địch bay tới tấn công; nấp trong nhà hoặc bắn rơi nó. Vũ khí chống tăng: AT-4 (bắn một lần), RPG-7, Javelin (giữ ngắm để khóa mục tiêu rồi mới bắn). Lựu đạn có bốn loại: nổ, hơi cay, choáng, molotov.
 
 Khu quân sự là căn cứ có hai xe jeep lái được và ba boss do zombie điều khiển: trực thăng chiến đấu, BTR và T-90A. Đạn thường gần như không xuyên được xe tăng. Hạ được trực thăng địch hay boss nào thì một hòm kỹ thuật văng ra cạnh xác (khói xanh, chấm xanh trên bản đồ): súng bên trong đã lắp phụ kiện và đầy đạn. Hòm của xe tăng có Javelin và PKM, của BTR có RPG-7, AK-103 và SPAS-12, của trực thăng chiến đấu có Barrett M82 và hai ống AT-4, của trực thăng thường có SIG MCX và AT-4; hòm nào cũng có hộp cứu thương và thêm một phần ngẫu nhiên. Cũng ở đó có thang máy xuống Hầm trú ẩn số 3, nơi đặc công zombie canh giữ; chỉ đặc công mới rơi dao CO2, và đội trưởng thì chắc chắn có.
+
+Cuối hành lang Hầm trú ẩn số 3 có thang máy xuống tầng thử nghiệm. Phòng đầu an toàn, có mặt nạ phòng độc, bàn chế tạo và ít vật liệu; các phòng sau ngập khí độc, không đeo mặt nạ thì mất máu. Trong cùng là boss Thể đột biến số 7: khạc khí độc và húc rất mạnh, dụ nó húc vào tường hoặc cột thì nó choáng và ăn đòn nặng gần gấp đôi; còn nửa máu thì nổi điên và gọi thêm zombie. Hạ được thì rơi hòm kỹ thuật có SIG MCX và giáp nặng.
+
+Bàn chế tạo dùng lưới 3 x 3 như Minecraft, dựng được ở bất cứ đâu (B, 4 gỗ). Chuột trái cầm hoặc đặt cả chồng, chuột phải cầm nửa hoặc đặt 1, Shift + chuột trái vào ô kết quả để làm hết một lượt. Bấm công thức ở bên phải thì nguyên liệu tự xếp vào lưới.
 
 Muốn thử nhanh từng hệ thống: mở `scenes/world/test_room.tscn` và nhấn F6.
 
@@ -98,11 +127,17 @@ godot --headless --fixed-fps 60 --path . --script res://tests/zombie_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/equipment_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/building_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/zombie_types_test.gd
+godot --headless --fixed-fps 60 --path . --script res://tests/illness_test.gd
+godot --headless --fixed-fps 60 --path . --script res://tests/mutant_test.gd
+godot --headless --fixed-fps 60 --path . --script res://tests/look_test.gd
+godot --headless --fixed-fps 60 --path . --script res://tests/blood_moon_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/community_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/city_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/wild_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/war_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/base_test.gd
+godot --headless --fixed-fps 60 --path . --script res://tests/lab_test.gd
+godot --headless --fixed-fps 60 --path . --script res://tests/crafting_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/save_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/region_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/layout_test.gd

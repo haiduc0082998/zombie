@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/zombies/zombie.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/ai/mutants/bomber.gd" id="2"]
+
+[node name="Bomber" instance=ExtResource("1")]
+script = ExtResource("2")
+max_health = 80.0
+chase_speed = 3.6
+attack_range = 1.7
+bite_chance = 0.0
+
+[node name="Model" parent="."]
+scale = Vector3(1.15, 1, 1.15)

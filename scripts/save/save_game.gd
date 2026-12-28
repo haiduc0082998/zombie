@@ -201,6 +201,7 @@ func capture() -> Dictionary:
 		"player": player.pack(),
 		"clock": clock.pack(),
 		"events": (tree.get_first_node_in_group(WorldEvents.GROUP) as WorldEvents).pack(),
+		"blood_moon": (tree.get_first_node_in_group(BloodMoon.GROUP) as BloodMoon).pack(),
 		"missions": (tree.get_first_node_in_group(Missions.GROUP) as Missions).pack(),
 		"spawner": (_city.get_node("ZombieSpawner") as ZombieSpawner).pack(),
 		"base": (tree.get_first_node_in_group(MilitaryBase.GROUP) as MilitaryBase).pack(),
@@ -218,6 +219,7 @@ func restore(data: Dictionary) -> void:
 	var tree := get_tree()
 	(tree.get_first_node_in_group(WorldClock.GROUP) as WorldClock).unpack(data["clock"])
 	(tree.get_first_node_in_group(WorldEvents.GROUP) as WorldEvents).unpack(data["events"])
+	(tree.get_first_node_in_group(BloodMoon.GROUP) as BloodMoon).unpack(data.get("blood_moon", {}))
 	(tree.get_first_node_in_group(Missions.GROUP) as Missions).unpack(data["missions"])
 	(_city.get_node("ZombieSpawner") as ZombieSpawner).unpack(data["spawner"])
 	_unpack_buildings(data["buildings"])

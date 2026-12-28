@@ -95,9 +95,10 @@ func _on_hour_passed(day: int, hour: int) -> void:
 			announced.emit(_radio_text(day))
 		DROP_HOUR:
 			_is_drop_due = _is_drop_due or is_drop_day(day)
-		HORDE_WARNING_HOUR:
+		# Đêm trăng máu đã có bầy riêng, xem BloodMoon.
+		HORDE_WARNING_HOUR when not BloodMoon.is_moon_night(day):
 			announced.emit("Radio: có bầy đang di chuyển trong khu của bạn. Tìm chỗ trú trước 22 giờ!")
-		HORDE_HOUR:
+		HORDE_HOUR when not BloodMoon.is_moon_night(day):
 			_start_horde(day)
 	if day >= HELICOPTER_FIRST_DAY and HELICOPTER_HOURS.has(hour) and randf() < HELICOPTER_CHANCE:
 		send_helicopter()
@@ -108,6 +109,8 @@ func _on_hour_passed(day: int, hour: int) -> void:
 
 func _radio_text(day: int) -> String:
 	var text := "Radio, ngày %d. Trời: %s. " % [day, _clock.weather_name().to_lower()]
+	if BloodMoon.is_moon_night(day):
+		text += "ĐÊM NAY LÀ TRĂNG MÁU! Gia cố căn cứ, gom đạn trước %d giờ. " % WorldClock.DUSK
 	if is_drop_day(day):
 		return text + "Máy bay sẽ thả hàng tiếp tế lúc %d giờ, tìm cột khói đỏ." % DROP_HOUR
 	return text + TIPS[day % TIPS.size()]

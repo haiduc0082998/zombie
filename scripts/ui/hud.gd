@@ -9,7 +9,6 @@ var _stats: SurvivalStats
 var _weapon: WeaponHolder
 var _grapple: Grapple
 var _hit_tween: Tween
-var _hurt_tween: Tween
 var _notice_tween: Tween
 
 @onready var inventory_panel: InventoryPanel = $InventoryPanel
@@ -18,11 +17,12 @@ var _notice_tween: Tween
 @onready var keypad: KeypadPanel = $KeypadPanel
 @onready var trade_panel: TradePanel = $TradePanel
 @onready var map_panel: MapPanel = $MapPanel
+@onready var crafting_panel: CraftingPanel = $CraftingPanel
 @onready var war_view: WarView = $WarView
+@onready var hazard_view: HazardView = $HazardView
 @onready var game_menu: GameMenu = $GameMenu
 @onready var _build_hint: Label = $BuildHint
 @onready var _prompt: Label = $Prompt
-@onready var _hurt_flash: ColorRect = $HurtFlash
 @onready var _crosshair: ColorRect = $Crosshair
 @onready var _ammo: Label = $Ammo
 @onready var _notice: Label = $Notice
@@ -43,8 +43,9 @@ func bind(player: Player) -> void:
 	($LowHealth as LowHealthView).bind(stats)
 	war_view.player = player
 	game_menu.player = player
-	stats.hurt.connect(_flash_hurt)
+	stats.struck.connect(($HurtFlash as HurtFlashView).play)
 	inventory_panel.bind(player.inventory, player.equipment)
+	crafting_panel.bind(player, inventory_panel.icons())
 	($Scope as ScopeView).bind(weapon, _crosshair)
 	build_menu.bind(player)
 	($Compass as Compass).player = player
@@ -65,7 +66,7 @@ func bind(player: Player) -> void:
 
 func is_menu_open() -> bool:
 	return inventory_panel.visible or build_menu.visible or community_panel.visible or keypad.visible \
-			or trade_panel.visible or map_panel.visible or game_menu.visible
+			or trade_panel.visible or map_panel.visible or crafting_panel.visible or game_menu.visible
 
 
 func close_menus() -> void:
@@ -75,6 +76,8 @@ func close_menus() -> void:
 	keypad.hide()
 	trade_panel.hide()
 	map_panel.hide()
+	if crafting_panel.visible:
+		crafting_panel.close()
 	if game_menu.visible:
 		game_menu.close()
 
@@ -93,9 +96,15 @@ func _refresh_stats() -> void:
 	_warmth_bar.value = _stats.warmth
 	_warmth_bar.modulate = Color(0.55, 0.75, 1.0) if _stats.is_shivering() else Color.WHITE
 	($Stats/WarmthLabel as Label).text = "Lạnh cóng" if _stats.warmth <= 0.0 else "Thân nhiệt"
-	$Bleeding.visible = _stats.is_bleeding()
+	var ills := _stats.illness.names()
+	if _stats.is_bleeding():
+		ills.append("Đang chảy máu")
+	if _stats.is_poisoned():
+		ills.append("Trúng độc")
+	$Bleeding.visible = not ills.is_empty()
+	$Bleeding.text = "  ·  ".join(ills)
 	# Nhấp nháy theo nhịp mất máu.
-	$Bleeding.modulate.a = 0.65 + 0.35 * sin(_stats.bleed_left * 6.0)
+	$Bleeding.modulate.a = 0.65 + 0.35 * sin(maxf(_stats.bleed_left, _stats.poison_left) * 6.0)
 	_stamina_bar.modulate = Color(1.0, 0.45, 0.4) if _stats.is_exhausted else Color.WHITE
 
 
@@ -123,14 +132,6 @@ func _refresh_weapon() -> void:
 		_ammo.text = "Đang nạp đạn..."
 	else:
 		_ammo.text = "%d / %d" % [gun.rounds_loaded, _weapon.reserve_rounds()]
-
-
-func _flash_hurt() -> void:
-	if _hurt_tween:
-		_hurt_tween.kill()
-	_hurt_flash.color.a = 0.4
-	_hurt_tween = create_tween()
-	_hurt_tween.tween_property(_hurt_flash, "color:a", 0.0, 0.5)
 
 
 func _flash_crosshair() -> void:

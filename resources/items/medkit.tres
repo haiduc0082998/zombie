@@ -7,8 +7,10 @@
 script = ExtResource("1")
 id = &"medkit"
 display_name = "Hộp cứu thương"
-description = "Cầm máu, hồi 80 máu."
+description = "Cầm máu, sát trùng, giải độc, hồi 80 máu."
 max_stack = 1
 mesh = ExtResource("2")
 health_restore = 80.0
 stops_bleeding = true
+cures_poison = true
+is_antiseptic = true

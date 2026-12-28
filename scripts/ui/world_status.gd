@@ -37,9 +37,16 @@ func _process(delta: float) -> void:
 			return
 		_missions.announced.connect(show_radio)
 		events.announced.connect(show_radio)
-	_time.text = "%s\n%s" % [_clock.clock_text(), _clock.weather_name()]
+	_time.text = "%s\n%s\n%s" % [_clock.clock_text(), _clock.weather_name(), _moon_text()]
 	_mission.text = _missions.summary(player) if player else ""
-	_time.modulate = Color(0.65, 0.75, 1.0) if _clock.is_night() else Color.WHITE
+	_time.modulate = Color(1.0, 0.4, 0.35) if _clock.is_blood_moon() else Color(0.65, 0.75, 1.0) if _clock.is_night() else Color.WHITE
+
+
+func _moon_text() -> String:
+	if _clock.is_blood_moon():
+		return "TRĂNG MÁU"
+	var nights := BloodMoon.nights_left(_clock.day, _clock.hour)
+	return "Trăng máu: %s" % ("đêm nay" if nights == 0 else "%d đêm nữa" % nights)
 
 
 func show_radio(text: String) -> void:

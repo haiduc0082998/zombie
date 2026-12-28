@@ -1,6 +1,7 @@
 extends SceneTree
 ## Tổng hợp mọi âm thanh của game vào assets/sounds/, không dùng file thu sẵn. Sửa công thức rồi chạy lại:
 ##   godot --headless --path . --script res://tools/make_sounds.gd
+## Chỉ ghi vài tiếng: thêm `-- tên_tiếng` vào cuối.
 ## Mỗi tiếng là một mảng mẫu -1..1; _save() chỉnh về cùng độ lớn đỉnh rồi ghi 16 bit.
 
 const RATE := 22050
@@ -19,6 +20,8 @@ func _initialize() -> void:
 	_voices()
 	_interface()
 	_loops()
+	# Thêm tiếng mới ở cuối để các tiếng cũ không đổi theo bộ ngẫu nhiên.
+	_save("cough", _cough(), 0.6)
 	quit()
 
 
@@ -187,6 +190,19 @@ func _growl(seconds: float, from: float, to: float, breath: float) -> PackedFloa
 	return out
 
 
+## Hai tiếng ho liền nhau.
+func _cough() -> PackedFloat32Array:
+	var first := _growl(0.3, 210.0, 120.0, 1.6)
+	var second := _growl(0.38, 190.0, 100.0, 1.8)
+	var out := _blank(0.8)
+	for i in first.size():
+		out[i] += first[i]
+	var start := int(0.36 * RATE)
+	for i in second.size():
+		out[start + i] += second[i] * 0.8
+	return out
+
+
 func _tones(notes: Array, seconds: float) -> PackedFloat32Array:
 	var out := _blank(seconds)
 	for note: Array in notes:
@@ -281,6 +297,9 @@ func _mix(first: PackedFloat32Array, second: PackedFloat32Array, gain: float) ->
 # --- Ghi file ---
 
 func _save(id: String, samples: PackedFloat32Array, peak: float, loops := false) -> void:
+	var wanted := OS.get_cmdline_user_args()
+	if not wanted.is_empty() and id not in wanted:
+		return
 	if loops:
 		samples = _seamless(samples)
 	else:

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/item_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/antibiotics_mesh.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"antibiotics"
+display_name = "Kháng sinh"
+description = "Chữa viêm, nhiễm trùng, nhiễm trùng máu và viêm phổi. Không có tác dụng với cảm lạnh."
+max_stack = 3
+mesh = ExtResource("2")
+is_antibiotic = true

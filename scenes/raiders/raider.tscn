@@ -4,9 +4,6 @@
 [ext_resource type="Script" path="res://scripts/ai/raider.gd" id="2"]
 [ext_resource type="Resource" path="res://resources/items/pistol.tres" id="3"]
 
-[sub_resource type="StandardMaterial3D" id="skin"]
-albedo_color = Color(0.72, 0.54, 0.42, 1)
-
 [sub_resource type="StandardMaterial3D" id="cloth"]
 albedo_color = Color(0.55, 0.12, 0.1, 1)
 
@@ -40,12 +37,6 @@ rings = 3
 script = ExtResource("2")
 weapon = ExtResource("3")
 
-[node name="Head" parent="Model"]
-material_override = SubResource("skin")
-
-[node name="Eyes" parent="Model"]
-material_override = SubResource("dark")
-
 [node name="Mask" type="MeshInstance3D" parent="Model"]
 position = Vector3(0, 1.56, -0.035)
 mesh = SubResource("mask")
@@ -58,17 +49,31 @@ mesh = SubResource("hood")
 position = Vector3(0, 1.2, 0)
 mesh = SubResource("vest")
 
-[node name="Mesh" parent="Model/ArmLeft"]
-material_override = SubResource("skin")
+[node name="ArmLeft" type="Node3D" parent="Model"]
+position = Vector3(-0.28, 1.4, 0)
 
-[node name="Mesh" parent="Model/ArmRight"]
-material_override = SubResource("skin")
+[node name="Mesh" type="MeshInstance3D" parent="Model/ArmLeft"]
+cast_shadow = 0
+position = Vector3(0, -0.27, 0)
 
-[node name="Mesh" parent="Model/LegLeft"]
-material_override = SubResource("dark")
+[node name="ArmRight" type="Node3D" parent="Model"]
+position = Vector3(0.28, 1.4, 0)
 
-[node name="Mesh" parent="Model/LegRight"]
-material_override = SubResource("dark")
+[node name="Mesh" type="MeshInstance3D" parent="Model/ArmRight"]
+cast_shadow = 0
+position = Vector3(0, -0.27, 0)
+
+[node name="LegLeft" type="Node3D" parent="Model"]
+position = Vector3(-0.11, 0.83, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Model/LegLeft"]
+position = Vector3(0, -0.41, 0)
+
+[node name="LegRight" type="Node3D" parent="Model"]
+position = Vector3(0.11, 0.83, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Model/LegRight"]
+position = Vector3(0, -0.41, 0)
 
 [node name="Gun" type="MeshInstance3D" parent="Model/ArmRight"]
 position = Vector3(0, -0.62, -0.05)

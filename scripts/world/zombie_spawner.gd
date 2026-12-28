@@ -20,6 +20,12 @@ const HORDE_SECONDS := 40.0
 ## Con bị giết thì điểm đó chờ chừng này giây mới có con mới.
 @export var respawn_seconds := 420.0
 
+## Số đêm trăng máu đã qua, do BloodMoon đặt: quyết định độ mạnh, độ đông và loại đột biến.
+var stage := 0
+## Số chỗ nhường cho bầy trăng máu, để tổng số zombie không vượt giới hạn.
+var reserved := 0
+
+var _mutants: Dictionary[String, PackedScene] = {}
 var _alive: Dictionary[int, Zombie] = {}
 var _blocked_until: Dictionary[int, float] = {}
 var _time := 0.0
@@ -96,12 +102,81 @@ func _collect(center: Vector3) -> void:
 		elif zombie.global_position.distance_to(center) > despawn_distance:
 			_alive.erase(index)
 			zombie.queue_free()
+	if _alive.size() > crowd_limit():
+		_retire_one()
+
+
+## Số zombie thường tối đa lúc này.
+func crowd_limit() -> int:
+	return maxi(mini(max_alive, Mutation.at_stage(Mutation.CROWD, stage)) - reserved, 0)
+
+
+# Bớt một con đang lang thang ngoài tầm mắt để nhường chỗ.
+func _retire_one() -> void:
+	for index: int in _alive.keys():
+		var zombie := _alive[index]
+		if zombie.state == Zombie.State.WANDER and not _is_in_view(zombie.global_position):
+			_alive.erase(index)
+			zombie.queue_free()
+			return
+
+
+## Gọi khi sang giai đoạn mới: những con đang lang thang ngoài tầm mắt được thay bằng lứa mạnh hơn.
+func evolve() -> void:
+	var player: Player = get_tree().get_first_node_in_group("player")
+	for index: int in _alive.keys():
+		if not is_instance_valid(_alive[index]):
+			continue
+		var zombie := _alive[index]
+		if (zombie.state == Zombie.State.WANDER and not _is_in_view(zombie.global_position)
+				and (player == null or zombie.global_position.distance_to(player.global_position) >= min_distance)):
+			_alive.erase(index)
+			zombie.queue_free()
+
+
+## Một con ngẫu nhiên hợp với giai đoạn này, chưa đưa vào cây cảnh.
+func create_zombie(is_blood := false) -> Zombie:
+	var odds: PackedFloat32Array = []
+	for i in types.size():
+		odds.append(Mutation.common_weight(types[i].resource_path.get_file().get_basename(), weights[i], stage, is_blood))
+	for entry in Mutation.LIST:
+		odds.append(Mutation.mutant_weight(entry, stage, is_blood))
+	var chosen := _random.rand_weighted(odds)
+	var scene := types[chosen] if chosen < types.size() else _mutant_scene(Mutation.LIST[chosen - types.size()][0])
+	var zombie: Zombie = scene.instantiate()
+	Mutation.strengthen(zombie, stage)
+	if is_blood:
+		zombie.make_blood()
+	zombie.rotation.y = _random.randf() * TAU
+	return zombie
+
+
+func _mutant_scene(id: String) -> PackedScene:
+	if not _mutants.has(id):
+		_mutants[id] = load(Mutation.PATH % id)
+	return _mutants[id]
+
+
+## Một điểm thả ngoài tầm mắt cách `center` trong khoảng này; Vector3.INF nếu lần này không chọn được.
+func find_spot(center: Vector3, nearest: float, farthest: float) -> Vector3:
+	var map := get_viewport().find_world_3d().navigation_map
+	if NavigationServer3D.map_get_iteration_id(map) == 0:
+		return Vector3.INF
+	var near: PackedVector3Array = []
+	for point in points:
+		var distance := point.distance_to(center)
+		if distance >= nearest and distance <= farthest:
+			near.append(point)
+	if near.is_empty():
+		return Vector3.INF
+	var chosen := near[_random.randi() % near.size()]
+	return Vector3.INF if _is_in_view(chosen) else NavigationServer3D.map_get_closest_point(map, chosen)
 
 
 # Mỗi lần kiểm tra chỉ thả một con để không giật hình.
 func _spawn_one(center: Vector3) -> void:
 	var map := get_viewport().find_world_3d().navigation_map
-	if _alive.size() >= max_alive or NavigationServer3D.map_get_iteration_id(map) == 0:
+	if _alive.size() >= crowd_limit() or NavigationServer3D.map_get_iteration_id(map) == 0:
 		return
 	var candidates: PackedInt32Array = []
 	for index in points.size():
@@ -114,10 +189,9 @@ func _spawn_one(center: Vector3) -> void:
 	var chosen := candidates[_random.randi() % candidates.size()]
 	if _is_in_view(points[chosen]):
 		return
-	var zombie: Zombie = types[_random.rand_weighted(weights)].instantiate()
+	var zombie := create_zombie()
 	# Điểm có thể vướng đồ đạc nên dời ra chỗ đi được gần nhất.
 	zombie.position = NavigationServer3D.map_get_closest_point(map, points[chosen])
-	zombie.rotation.y = _random.randf() * TAU
 	add_child(zombie)
 	_alive[chosen] = zombie
 	if _horde_left > 0 and _time < _horde_until:

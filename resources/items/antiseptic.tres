@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/item_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/antiseptic_mesh.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"antiseptic"
+display_name = "Cồn sát trùng"
+description = "Bôi lên vết thương đang chảy máu hoặc mới viêm. Không chữa được khi đã nhiễm trùng."
+max_stack = 3
+mesh = ExtResource("2")
+is_antiseptic = true

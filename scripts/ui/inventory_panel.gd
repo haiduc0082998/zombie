@@ -72,6 +72,10 @@ func open(storage: Inventory = null, storage_name := "Kho") -> void:
 	show()
 
 
+func icons() -> ItemIcons:
+	return _icons
+
+
 func icon_for(item: ItemData) -> Texture2D:
 	return _icons.icon_for(item)
 

@@ -829,16 +829,8 @@ func _add_gas_station(center: Vector3, props: Kit) -> void:
 
 func _build_truck() -> void:
 	var kit := Kit.new()
-	kit.box(Vector3(2.2, 1.7, 1.9), Vector3(0, 1.6, 2.4), OLIVE, false)
-	kit.box(Vector3(2.24, 0.7, 1.0), Vector3(0, 2.0, 2.7), Builder.GLASS, false)
-	kit.box(Vector3(2.1, 0.9, 1.0), Vector3(0, 1.1, 3.6), OLIVE.darkened(0.08), false)
-	kit.box(Vector3(2.3, 0.35, 4.6), Vector3(0, 0.95, -0.9), OLIVE.darkened(0.25), false)
-	kit.box(Vector3(2.3, 1.8, 4.4), Vector3(0, 2.0, -0.9), Color(0.42, 0.4, 0.28), false)
-	for i in 4:
-		kit.box(Vector3(2.36, 1.84, 0.1), Vector3(0, 2.02, -2.8 + i * 1.3), Color(0.36, 0.34, 0.24), false)
-	for x: float in [-1.0, 1.0]:
-		for z: float in [-2.4, -1.2, 2.9]:
-			_add_wheel(kit, Vector3(x, 0.5, z), 0.5)
+	Builder.Shapes.truck(kit, OLIVE)
+	kit.keep_open_look()
 	kit.leaf([[Vector3(2.1, 1.65, 0.05), Vector3(0, 1.98, -3.14), Color(0.46, 0.44, 0.31)]], Vector3(0, 2.8, -3.14), Vector3(100, 0, 0))
 	kit.recess(Vector3(1.95, 1.5, 0.02), Vector3(0, 1.98, -3.115))
 	kit.shapes.append([Vector3(2.4, 2.9, 6.4), Vector3(0, 1.45, 0.05), Basis()])
@@ -850,8 +842,8 @@ func _build_cargo() -> void:
 	var kit := Kit.new()
 	var color := Color(0.56, 0.32, 0.16)
 	kit.box(Vector3(2.4, 2.56, 6.0), Vector3(0, 1.28, 0), color)
-	for i in 5:
-		kit.box(Vector3(2.48, 2.3, 0.12), Vector3(0, 1.28, -2.4 + i * 1.2), color.darkened(0.12), false)
+	Builder.Shapes.cargo(kit, color)
+	kit.keep_open_look()
 	for x: float in [-0.6, 0.6]:
 		kit.leaf([[Vector3(1.1, 2.3, 0.06), Vector3(x, 1.28, 3.05), color.lightened(0.1)], [Vector3(0.05, 2.2, 0.06), Vector3(x * 0.4, 1.28, 3.11), WHITE]],
 				Vector3(signf(x) * 1.15, 0, 3.05), Vector3(0, 115 * signf(x), 0))

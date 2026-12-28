@@ -5,7 +5,7 @@ extends StaticBody3D
 const GROUP := "trade_posts"
 const TABLES: Array[String] = ["food", "medical", "guns", "hunter", "warehouse", "home"]
 ## Luôn có, mỗi ngày một ít.
-const STAPLES: Dictionary[String, int] = {"water_bottle": 3, "canned_food": 3, "bandage": 3, "ammo_9mm": 30}
+const STAPLES: Dictionary[String, int] = {"water_bottle": 3, "canned_food": 3, "bandage": 3, "antiseptic": 1, "ammo_9mm": 30}
 const MAX_STACKS := 16
 
 var missions: Missions

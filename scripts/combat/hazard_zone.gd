@@ -15,6 +15,8 @@ const NOISE := 12.0
 var kind := Kind.GAS
 var data: ThrowableData
 var thrower: Node3D
+## Khí do zombie nhả ra thì không làm choáng zombie.
+var spares_zombies := false
 
 var _left := 0.0
 var _tick_left := 0.0
@@ -73,7 +75,7 @@ func _covers(body: Node3D) -> bool:
 func _affect() -> void:
 	var by := thrower if is_instance_valid(thrower) else self as Node3D
 	for body: Node3D in get_tree().get_nodes_in_group("zombies") + get_tree().get_nodes_in_group("raiders"):
-		if not _covers(body):
+		if not _covers(body) or (spares_zombies and body is Zombie):
 			continue
 		if kind == Kind.GAS:
 			body.daze(DAZE)
@@ -83,10 +85,19 @@ func _affect() -> void:
 	if player == null or player.vehicle or not _covers(player):
 		return
 	if kind == Kind.GAS:
-		if player.has_gas_mask():
+		if not choke_player(player):
 			return
-		player.stats.stamina = maxf(player.stats.stamina - 25.0 * TICK, 0.0)
-		player.choke()
+	else:
+		player.scorch()
 	if _player_left <= 0.0:
 		_player_left = PLAYER_TICK
-		player.stats.take_damage(PLAYER_GAS_DAMAGE if kind == Kind.GAS else PLAYER_FIRE_DAMAGE, kind == Kind.GAS)
+		player.stats.take_damage(PLAYER_GAS_DAMAGE if kind == Kind.GAS else PLAYER_FIRE_DAMAGE, kind == Kind.GAS, false)
+
+
+## Gọi mỗi TICK giây khi người chơi hít phải khí. Trả về false nếu có mặt nạ phòng độc.
+static func choke_player(player: Player) -> bool:
+	if player.has_gas_mask():
+		return false
+	player.stats.stamina = maxf(player.stats.stamina - 25.0 * TICK, 0.0)
+	player.choke()
+	return true

@@ -125,9 +125,10 @@ func _test_jammed_doors() -> void:
 
 
 func _test_reachability() -> void:
-	# Hầm trú ẩn chỉ vào được bằng thang máy; đường đi trong đó do base_test kiểm tra.
+	# Hầm trú ẩn và tầng thử nghiệm chỉ vào được bằng thang máy; đường đi trong đó do base_test và lab_test kiểm tra.
 	var bunker := _room.find_child("Bunker", true, false)
-	var containers := _containers().filter(func(body: Node3D) -> bool: return not bunker.is_ancestor_of(body))
+	var lab := _room.find_child("TestLab", true, false)
+	var containers := _containers().filter(func(body: Node3D) -> bool: return not bunker.is_ancestor_of(body) and not lab.is_ancestor_of(body))
 	var stuck: PackedStringArray = []
 	for container in containers:
 		var best := INF

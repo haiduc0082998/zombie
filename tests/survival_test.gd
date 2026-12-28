@@ -165,3 +165,11 @@ func _test_low_health() -> void:
 	stats.health = 100.0
 	await _frames(90)
 	_check("hồi máu thì rõ lại", not view.visible)
+	var splash: HurtFlashView = _player.get_node("HUD/HurtFlash")
+	_check("chưa trúng đòn thì không có máu văng", not splash.visible)
+	stats.take_damage(10.0)
+	await _frames(5)
+	_check("trúng đòn thì máu văng lên màn hình", splash.visible)
+	await _frames(90)
+	_check("máu văng tan hết", not splash.visible)
+	stats.health = 100.0

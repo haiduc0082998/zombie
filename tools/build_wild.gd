@@ -430,17 +430,8 @@ func _add_machine_yard(center: Vector3, props: Kit) -> void:
 func _build_tractor() -> void:
 	var kit := Kit.new()
 	var paint := Color(0.56, 0.2, 0.13)
-	kit.box(Vector3(0.9, 0.8, 1.9), Vector3(0, 1.05, 1.0), paint, false)
-	kit.box(Vector3(1.3, 0.35, 1.5), Vector3(0, 0.95, -0.7), paint.darkened(0.2), false)
-	kit.box(Vector3(0.6, 0.12, 0.5), Vector3(0, 1.3, -0.7), Builder.DARK, false)
-	kit.box(Vector3(0.6, 0.6, 0.1), Vector3(0, 1.55, -1.0), Builder.DARK, false)
-	for x: float in [-0.65, 0.65]:
-		for z: float in [-1.3, 0.0]:
-			kit.box(Vector3(0.07, 1.4, 0.07), Vector3(x, 1.8, z), Builder.DARK, false)
-		_add_wheel(kit, Vector3(x * 1.45, 0.8, -0.8), 0.8)
-		_add_wheel(kit, Vector3(x * 1.1, 0.45, 1.55), 0.45)
-	kit.box(Vector3(1.5, 0.08, 1.6), Vector3(0, 2.52, -0.65), paint.darkened(0.1), false)
-	kit.box(Vector3(0.09, 0.9, 0.09), Vector3(0.3, 1.85, 1.3), Builder.DARK, false)
+	Builder.Shapes.tractor(kit, paint)
+	kit.keep_open_look()
 	kit.leaf([[Vector3(0.94, 0.05, 1.5), Vector3(0, 1.48, 1.15), paint.lightened(0.06)]], Vector3(0, 1.47, 0.42), Vector3(-48, 0, 0))
 	kit.recess(Vector3(0.8, 0.015, 1.3), Vector3(0, 1.457, 1.15))
 	kit.shapes.append([Vector3(2.2, 1.5, 3.4), Vector3(0, 0.75, 0.1), Basis()])

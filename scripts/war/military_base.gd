@@ -9,6 +9,8 @@ const CENTER := Vector3(-170, 0, 170)
 const ENTRANCE := Vector3(-136, 0, 102)
 const JEEPS: Array[Vector3] = [Vector3(-101.7, 0, 144), Vector3(-135.7, 0, 178)]
 const DEPTH := 16.0
+## Tầng thử nghiệm nằm dưới hầm trú ẩn.
+const LAB_DEPTH := 26.0
 ## Xa hơn thế này thì ba boss đứng yên và không được vẽ.
 const ACTIVE_DISTANCE := 150.0
 const CHECK_INTERVAL := 0.5
@@ -20,7 +22,9 @@ const LEADER_NAME := "Leader"
 var bosses: Array[WarMachine] = []
 var jeeps: Array[Jeep] = []
 var bunker: Node3D
+var lab: TestLab
 var entrance: Node3D
+## Đang ở dưới đất, kể cả ở tầng thử nghiệm.
 var is_player_inside := false
 var was_entered := false
 
@@ -51,7 +55,13 @@ func _ready() -> void:
 	bunker.position.y = -DEPTH
 	add_child(bunker)
 	(bunker.get_node("Lift/Interactable") as Interactable).interacted.connect(_on_lift_up)
+	(bunker.get_node("LabLift/Interactable") as Interactable).interacted.connect(_on_lab_down)
 	_show_bunker(false)
+	lab = load("res://scenes/city/test_lab.tscn").instantiate()
+	lab.transform = _place(ENTRANCE)
+	lab.position.y = -LAB_DEPTH
+	add_child(lab)
+	(lab.get_node("Lift/Interactable") as Interactable).interacted.connect(_on_lab_up)
 	for point in JEEPS:
 		var jeep := Jeep.new()
 		jeep.transform = _place(point)
@@ -140,10 +150,29 @@ func _on_lift_up(by: Node3D) -> void:
 func _open_bunker() -> void:
 	is_player_inside = true
 	_show_bunker(true)
+	lab.prepare()
 	if not was_entered:
 		was_entered = true
 		for marker: Node3D in bunker.get_node("Spawns").get_children():
 			_add_commando(marker.transform, marker.name.begins_with(LEADER_NAME))
+
+
+func _on_lab_down(by: Node3D) -> void:
+	var player := by as Player
+	if player:
+		player.travel(func() -> void:
+			_show_bunker(false)
+			lab.open(),
+				func() -> Transform3D: return (lab.get_node("Arrival") as Node3D).global_transform)
+
+
+func _on_lab_up(by: Node3D) -> void:
+	var player := by as Player
+	if player:
+		player.travel(func() -> void: _show_bunker(true),
+				func() -> Transform3D:
+					lab.close.call_deferred()
+					return (bunker.get_node("LabArrival") as Node3D).global_transform)
 
 
 func _show_bunker(is_shown: bool) -> void:
@@ -182,6 +211,7 @@ func pack() -> Dictionary:
 	return {
 		"inside": is_player_inside,
 		"entered": was_entered,
+		"lab": lab.pack(),
 		"contents": contents,
 		"commandos": commandos().map(func(one: Zombie) -> Dictionary:
 			return {"transform": one.transform, "leader": one.name.begins_with(LEADER_NAME)}),
@@ -202,7 +232,10 @@ func unpack(state: Dictionary) -> void:
 		bosses[i].unpack(state["bosses"][i])
 	for i in jeeps.size():
 		jeeps[i].unpack(state["jeeps"][i])
+	# Bản lưu cũ chưa có tầng thử nghiệm.
+	if state.has("lab"):
+		lab.unpack(state["lab"])
 	if state["inside"]:
 		is_player_inside = true
-		_show_bunker(true)
+		_show_bunker(not lab.is_player_inside)
 	_update_activity()

@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/zombies/zombie.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/ai/mutants/stalker.gd" id="2"]
+
+[node name="Stalker" instance=ExtResource("1")]
+script = ExtResource("2")
+max_health = 85.0
+wander_speed = 1.0
+chase_speed = 3.7
+turn_speed = 8.0
+player_damage = 17.0
+attack_windup = 0.4
+bite_chance = 0.2
+is_silent = true
+
+[node name="Model" parent="."]
+scale = Vector3(0.9, 1.06, 0.9)

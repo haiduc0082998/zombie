@@ -1,6 +1,7 @@
 extends "res://tools/make_meshes.gd"
 ## Đồ ăn vặt, súng mới, bệ phóng, lựu đạn và xe cộ. Tách riêng để chạy lại mà không ghi lại các mô hình cũ:
 ##   godot --headless --path . --script res://tools/make_war_meshes.gd
+## Xe jeep nằm ở tools/build_models.gd.
 ## Xe và máy bay quay mũi về -Z, gốc ở mặt đất giữa thân.
 
 const TAN := Color(0.58, 0.5, 0.36)
@@ -21,7 +22,6 @@ func _initialize() -> void:
 	_helicopter()
 	_tank()
 	_btr()
-	_jeep()
 	_tech_crate()
 	quit()
 
@@ -388,29 +388,3 @@ func _tech_crate() -> void:
 	opening.slides = [Vector3.ZERO]
 	print("tech_crate_opening: ", error_string(ResourceSaver.save(opening, "res://assets/war/tech_crate_opening.tres")))
 
-
-func _jeep() -> void:
-	var slots := []
-	for i in 7:
-		slots.append([Vector3(0.05, 0.24, 0.02), Vector3(-0.3 + i * 0.1, 0.84, -2.115)])
-	_save("war/jeep_body", {
-		ARMY: [
-			[Vector3(1.2, 0.36, 1.45), Vector3(0, 0.86, -1.35)], [Vector3(1.3, 0.42, 0.06), Vector3(0, 0.84, -2.08)], [Vector3(1.6, 0.08, 2.6), Vector3(0, 0.5, 0.75)],
-			[Vector3(0.07, 0.42, 1.1), Vector3(0.82, 0.72, 0.75)], [Vector3(0.07, 0.42, 1.1), Vector3(-0.82, 0.72, 0.75)], [Vector3(0.07, 0.6, 0.85), Vector3(0.82, 0.82, 1.65)], [Vector3(0.07, 0.6, 0.85), Vector3(-0.82, 0.82, 1.65)],
-			[Vector3(1.7, 0.55, 0.07), Vector3(0, 0.8, 2.06)], [Vector3(0.38, 0.07, 1.0), Vector3(0.8, 0.95, -1.4)], [Vector3(0.38, 0.07, 1.0), Vector3(-0.8, 0.95, -1.4)],
-			[Vector3(0.38, 0.07, 0.9), Vector3(0.85, 1.0, 1.4)], [Vector3(0.38, 0.07, 0.9), Vector3(-0.85, 1.0, 1.4)], [Vector3(1.6, 0.32, 0.08), Vector3(0, 0.92, -0.62)],
-		],
-		ARMY_DARK: [
-			[Vector3(0.5, 0.14, 0.5), Vector3(-0.42, 0.66, 0.35)], [Vector3(0.5, 0.14, 0.5), Vector3(0.42, 0.66, 0.35)], [Vector3(0.5, 0.5, 0.1), Vector3(-0.42, 0.95, 0.66), Vector3(8, 0, 0)], [Vector3(0.5, 0.5, 0.1), Vector3(0.42, 0.95, 0.66), Vector3(8, 0, 0)],
-			[Vector3(1.3, 0.14, 0.4), Vector3(0, 0.7, 1.5)],
-		],
-		BLACK: slots + [
-			[Vector3(1.8, 0.14, 0.12), Vector3(0, 0.55, -2.16)], [Vector3(1.8, 0.14, 0.12), Vector3(0, 0.5, 2.14)], [Vector3(0.05, 0.5, 0.05), Vector3(0.76, 1.32, -0.6)], [Vector3(0.05, 0.5, 0.05), Vector3(-0.76, 1.32, -0.6)],
-			[Vector3(1.57, 0.05, 0.05), Vector3(0, 1.58, -0.6)], [Vector3(0.3, 0.025, 0.025), Vector3(-0.42, 1.05, -0.3), Vector3(30, 0, 0)], [Vector3(0.025, 0.3, 0.025), Vector3(-0.42, 1.05, -0.3), Vector3(-30, 0, 0)],
-			[Vector3(0.03, 0.03, 0.3), Vector3(-0.42, 0.98, -0.45), Vector3(-30, 0, 0)], _barrel(0.36, 0.2, Vector3(0.2, 0.98, 2.2), 14),
-		],
-		Color(1.0, 0.92, 0.7, 0.0): [[Vector3(0.16, 0.16, 0.04), Vector3(0.52, 0.86, -2.12)], [Vector3(0.16, 0.16, 0.04), Vector3(-0.52, 0.86, -2.12)]],
-		RED: [[Vector3(0.1, 0.1, 0.03), Vector3(0.75, 0.7, 2.11)], [Vector3(0.1, 0.1, 0.03), Vector3(-0.75, 0.7, 2.11)]],
-		Color(0.92, 0.92, 0.88): [[Vector3(0.3, 0.005, 0.3), Vector3(0, 1.043, -1.35), Vector3(0, 45, 0)]],
-	})
-	_save("war/jeep_wheel", {RUBBER: [_wheel(0.42, 0.26, Vector3.ZERO)], ARMY_DARK: [_wheel(0.2, 0.28, Vector3.ZERO)], SILVER: [_wheel(0.07, 0.3, Vector3.ZERO)]})

@@ -22,6 +22,8 @@
 - Xe địch và boss kế thừa `WarMachine` (lớp va chạm 5, bitmask 16); đồ rơi khai báo trong `loot`, nằm trong hòm `TechCrate`.
 - Đồ có sẵn dời được (`Builder.lift`): món lục được dài tối đa 2,5 m, `CodeSafe` và `Furniture` (scenes/city/furniture). Dời rồi thì nó rời ô, vào nhóm `moved_furniture`, được `SaveGame` lưu riêng. Sửa căn hộ thì chạy `tools/build_home.gd`, không cần dựng lại cả thành phố. Căn cứ, hầm và boss do `MilitaryBase` đặt; hầm nằm ở y = -16, có navmesh riêng không nối với mặt đất.
 - Đừng `preload` scene zombie trong script mà `City` hay `SaveGame` dùng tới (vòng lặp nạp); dùng `load()` lúc chạy.
+- Công thức chế tạo: thêm một dòng vào `Recipes.LIST` (`scripts/crafting/recipes.gd`); hình không được trùng công thức khác, kể cả khi lật ngang.
+- Tầng thử nghiệm (`TestLab`, y = -26) nằm dưới hầm trú ẩn, dựng cùng `tools/build_base.gd`. Mỗi phòng một mesh và một lớp vẽ riêng để chỉ nhận đèn của phòng đó. Boss dùng mô hình trong `models/` (ghi đè `_build_look`, `_animate`, `_fall` của `Zombie`). Phòng ngập khí độc: đặt `GasField`. Sát thương không do va đập (khí, lửa) gọi `take_damage` với `is_hit = false` để không văng máu.
 - Mô hình xe, súng mới, hầm và tiếng chiến tranh: `tools/make_war_meshes.gd`, `tools/build_base.gd`, `tools/make_war_sounds.gd`.
 - Âm thanh: sửa công thức trong `tools/make_sounds.gd` rồi chạy lại; phát bằng `Sfx.play()` (trong tai) hoặc `Sfx.play_at()` (trong thế giới). Zombie không nghe `Sfx`, vẫn phải gọi `hear_noise`.
 - Vật phẩm mới: đồ thường và đạn thêm giá vào `TradePrices`; súng, đồ mặc, phụ kiện tự có giá.
@@ -45,6 +47,13 @@
 - Kẻ cướp: `scenes/raiders/raider.tscn`, đổi `weapon` để đổi súng cầm và súng rơi ra. Zombie rơi đồ: đặt `drops` và `drop_counts`.
 - Leo trèo dò bằng tia trong `scripts/player/climber.gd`, bản đồ không cần đánh dấu gì. Cửa sổ phải có khe cao ít nhất 0,8 m.
 - Loại zombie mới: scene kế thừa `scenes/zombies/zombie.tscn`, rồi thêm vào `types` và `weights` trong `tools/build_city.gd`.
+- Bệnh (`Illness`, trong `SurvivalStats.illness`): hai thang `infection` và `cold`. Thuốc mới: đặt `is_antiseptic`, `is_antibiotic`, `cures_cold` hoặc `relief_seconds` trong `.tres`. Test tắt nhiễm trùng ngẫu nhiên bằng `is_scratch_safe`.
+- Trăng máu (`BloodMoon`): giai đoạn tính thẳng từ ngày giờ (`stage_at`), không lưu riêng. Độ mạnh theo giai đoạn và danh sách đột biến ở `scripts/ai/mutation.gd`; loại đột biến mới là scene kế thừa `zombie.tscn`, script trong `scripts/ai/mutants/`, thêm một dòng vào `Mutation.LIST` (không cần vào `types`). Zombie do `ZombieSpawner` thả nằm dưới Node thường: gắn hiệu ứng vào `_world()`, đừng dùng `get_parent()`.
+- Thân zombie (`ZombieBody`) là lưới có xương nướng sẵn trong `assets/characters/zombies/` từ hai mô hình trong `models/`, mọi loại chung một bộ xương và động tác. Loại mới, kể cả đột biến: thêm một dòng vào `LOOKS` trong `tools/make_zombies.gd` (tên trùng tên scene) rồi chạy lại công cụ đó. Đừng thêm hộp vào scene zombie. Động tác chỉ chạy khi `_animate()` gọi `advance()`.
+- Người (kẻ cướp, người sống sót) do `CharacterLook` dựng lúc chạy bằng `MeshMerger.loft()`; `raider.tscn` có tay chân riêng vì `zombie.tscn` không còn tay chân. Sửa hình dáng xong thì chạy `look_test`.
+- Tán cây, bụi: script dựng vẫn đặt hộp, `tools/leaf_rounder.gd` đổi hộp lá thành khối nhiều mặt (nhận ra bằng màu xanh và tỉ lệ cao/rộng 0.75, 0.7, 0.6). `build_city.gd` tự gọi; chạy riêng được mà không phải dựng lại thành phố.
+- Hình nhà và xe: sửa trong `tools/build_city.gd`, `tools/vehicle_shapes.gd`, `tools/kit.gd` rồi chạy `tools/build_models.gd` (khoảng 1–2 phút). Nó chỉ ghi lại mesh, scene ba nhà nhỏ, mái nhà nhìn từ xa và xe jeep; bản đồ, đồ lục, navmesh giữ nguyên. Đổi tường, cửa hay va chạm thì vẫn phải chạy `build_city.gd`.
+- Mặt tường, mái và kính vẽ bằng `shaders/facade.gdshader`: alpha của màu đỉnh nói chất liệu (`Kit.LOOK_*`), không phải độ trong suốt. Màu mới dùng cho nhà mà không cần chất liệu thì để alpha = 1. Nhà lặp lại nhiều (chung cư) bỏ mặt khuất bằng tham số `hidden` của `add_box`; tường phá được thì không được bỏ mặt nào.
 - Mô hình tạm dựng bằng `tools/make_meshes.gd`; sửa ở đó rồi chạy lại, đừng sửa file mesh bằng tay.
 - Tiếng động: `call_group("zombies", "hear_noise", vị_trí, bán_kính)`.
 - Trong `_input` và `_unhandled_input`, kiểm tra kiểu sự kiện trước khi đọc thuộc tính: `event is InputEventKey and event.pressed`.

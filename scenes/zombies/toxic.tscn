@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/zombies/zombie.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/ai/mutants/toxic.gd" id="2"]
+
+[node name="Toxic" instance=ExtResource("1")]
+script = ExtResource("2")
+max_health = 95.0
+chase_speed = 3.1
+player_damage = 9.0
+bite_chance = 0.0
