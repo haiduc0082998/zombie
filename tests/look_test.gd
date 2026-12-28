@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## Hình dáng: thân zombie nướng sẵn có xương, động tác, cây cối nhiều mặt, nhà và xe. Cách chạy: xem README.md.
+## Hình dáng: thân zombie nướng sẵn có xương, động tác, cây cối nhiều mặt, nhà, xe và đồ đạc. Cách chạy: xem README.md.
 
 const LeafRounder := preload("res://tools/leaf_rounder.gd")
 const CITY := "res://assets/city/"
@@ -16,6 +16,7 @@ func _run() -> void:
 	await _test_people()
 	_test_leaves()
 	_test_vehicles()
+	_test_furniture()
 	await _test_buildings()
 
 
@@ -134,6 +135,34 @@ func _test_vehicles() -> void:
 		if opening.frame == null or opening.frame.surface_get_array_len(0) >= closed.surface_get_array_len(0):
 			stuck.append(id)
 	_check("mở nắp xe thì nắp cũ không nằm lại, lỗi: %s" % [stuck], stuck.is_empty())
+
+
+## Hình không được lòi xa khối va chạm (mở cửa ra vẫn đụng đúng chỗ thấy), cũng không được quá nặng.
+func _test_furniture() -> void:
+	var bad: Array[String] = []
+	var count := 0
+	for folder: String in ["res://scenes/city/containers/", "res://scenes/city/furniture/"]:
+		for file in DirAccess.get_files_at(folder):
+			var id := file.get_basename()
+			if not file.ends_with(".tscn") or id in VEHICLES or id == "cargo":
+				continue
+			count += 1
+			var item: Node3D = load(folder + file).instantiate()
+			var solid := AABB()
+			for shape: CollisionShape3D in item.find_children("*", "CollisionShape3D", true, false):
+				var size := (shape.shape as BoxShape3D).size
+				var box := AABB(shape.position - size / 2.0, size)
+				solid = box if solid.size == Vector3.ZERO else solid.merge(box)
+			var mesh := (item.get_node("Mesh") as MeshInstance3D).mesh as ArrayMesh
+			var look := mesh.get_aabb()
+			var triangles := mesh.surface_get_array_len(0) / 3
+			# Lá cây, đèn bàn, đầu giường được cao hơn; bề ngang thì phải khớp.
+			if absf(look.size.x - solid.size.x) > 0.45 or absf(look.size.z - solid.size.z) > 0.45 or look.position.y < -0.05:
+				bad.append("%s lệch cỡ %s / %s" % [id, look.size, solid.size])
+			if triangles < 100 or triangles > 2500:
+				bad.append("%s %d tam giác" % [id, triangles])
+			item.free()
+	_check("%d món đồ có hình chi tiết, khớp khối va chạm, lỗi: %s" % [count, bad], count >= 20 and bad.is_empty())
 
 
 func _test_buildings() -> void:

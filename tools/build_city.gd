@@ -6,6 +6,7 @@ extends SceneTree
 
 const Kit := preload("res://tools/kit.gd")
 const Shapes := preload("res://tools/vehicle_shapes.gd")
+const Furniture := preload("res://tools/furniture_shapes.gd")
 const LeafRounder := preload("res://tools/leaf_rounder.gd")
 const VEHICLES: Array[String] = ["car_0", "car_1", "car_2", "bus", "tank", "truck", "tractor", "cargo"]
 const HOUSE_RISE := 2.2
@@ -209,147 +210,28 @@ func _instance(path: String) -> Node3D:
 # --- Đồ lục được ---
 
 func _build_containers() -> void:
-	var kit := Kit.new()
-	kit.box(Vector3(0.95, 1.9, 0.5), Vector3(0, 0.95, 0), WOOD)
-	for x: float in [-0.23, 0.23]:
-		kit.leaf([[Vector3(0.43, 1.75, 0.03), Vector3(x, 0.97, 0.26), WOOD.lightened(0.12)], [Vector3(0.03, 0.16, 0.03), Vector3(x * 0.25, 1.0, 0.285), DARK]],
-				Vector3(signf(x) * 0.445, 0, 0.26), Vector3(0, 105 * signf(x), 0))
-	kit.hollow(Vector3(0.95, 1.9, 0.5), WOOD, 2)
-	_save_container(kit, "wardrobe", "tủ quần áo")
-
-	kit = Kit.new()
-	kit.box(Vector3(1.6, 0.86, 0.6), Vector3(0, 0.43, 0), Color(0.68, 0.64, 0.55))
-	kit.box(Vector3(1.66, 0.05, 0.66), Vector3(0, 0.88, 0), DARK, false)
-	for x: float in [-0.52, 0.0, 0.52]:
-		var side := -1.0 if x < 0.1 else 1.0
-		kit.leaf([[Vector3(0.47, 0.7, 0.03), Vector3(x, 0.45, 0.31), Color(0.78, 0.74, 0.65)], [Vector3(0.03, 0.12, 0.03), Vector3(x - side * 0.17, 0.62, 0.335), METAL]],
-				Vector3(x + side * 0.235, 0, 0.31), Vector3(0, 100 * side, 0))
-	kit.hollow(Vector3(1.6, 0.86, 0.6), Color(0.68, 0.64, 0.55), 1)
-	kit.frame.box(Vector3(1.66, 0.05, 0.66), Vector3(0, 0.88, 0), DARK, false)
-	_save_container(kit, "counter", "tủ bếp")
-
-	kit = Kit.new()
-	var enamel := Color(0.82, 0.83, 0.82)
-	kit.box(Vector3(0.7, 1.75, 0.59), Vector3(0, 0.875, -0.03), enamel)
-	for door: Array in [[0.6, 1.17, 0.9], [1.475, 0.53, 1.38]]:
-		kit.leaf([[Vector3(0.7, door[1], 0.06), Vector3(0, door[0], 0.297), enamel.lightened(0.04)], [Vector3(0.03, 0.3 if door[1] > 1.0 else 0.18, 0.04), Vector3(-0.27, door[2], 0.345), METAL]],
-				Vector3(0.35, 0, 0.297), Vector3(0, 110 if door[1] > 1.0 else 65, 0))
-	kit.hollow(Vector3(0.7, 1.75, 0.6), Color(0.9, 0.93, 0.95), 4)
-	_save_container(kit, "fridge", "tủ lạnh")
-
-	kit = Kit.new()
-	kit.frame = Kit.new()
-	var pulled := []
-	for y: float in [0.12, 0.62, 1.12]:
-		for i in 7:
-			var side := 0.18 if i % 2 == 0 else -0.18
-			var goods := [Vector3(0.16, 0.2 + 0.03 * (i % 3), 0.16), Vector3(-0.78 + i * 0.26, y + 0.13, side), Color.from_hsv(fmod(i * 0.17 + y, 1.0), 0.45, 0.6)]
-			if i == 2 or (i == 4 and y > 0.5):
-				pulled.append(goods)
-			else:
-				kit.box(goods[0], goods[1], goods[2], false)
-				kit.frame.box(goods[0], goods[1], goods[2], false)
-	for target: Kit in [kit, kit.frame]:
-		target.box(Vector3(1.9, 1.7, 0.08), Vector3(0, 0.85, 0), METAL, false)
-		for y: float in [0.12, 0.62, 1.12]:
-			target.box(Vector3(1.9, 0.05, 0.7), Vector3(0, y, 0), METAL.lightened(0.15), false)
-	for goods: Array in pulled:
-		kit.leaf([goods], goods[1], Vector3(0, 38, 0), Vector3(0.05, 0, 0.1))
-	kit.shapes.append([Vector3(1.9, 1.7, 0.7), Vector3(0, 0.85, 0), Basis()])
-	_save_container(kit, "shelf", "kệ hàng")
-
-	kit = Kit.new()
-	kit.box(Vector3(1.2, 1.85, 0.5), Vector3(0, 0.925, 0), Color(0.3, 0.38, 0.45))
-	for x: float in [-0.4, 0.0, 0.4]:
-		kit.leaf([[Vector3(0.36, 1.75, 0.02), Vector3(x, 0.93, 0.255), Color(0.36, 0.45, 0.53)], [Vector3(0.2, 0.02, 0.02), Vector3(x, 1.6, 0.27), DARK],
-				[Vector3(0.2, 0.02, 0.02), Vector3(x, 1.52, 0.27), DARK], [Vector3(0.03, 0.1, 0.03), Vector3(x + 0.13, 0.95, 0.27), METAL]],
-				Vector3(x - 0.18, 0, 0.255), Vector3(0, -100.0 + x * 60.0, 0))
-	kit.hollow(Vector3(1.2, 1.85, 0.5), Color(0.3, 0.38, 0.45), 1)
-	for x: float in [-0.2, 0.2]:
-		kit.frame.box(Vector3(0.03, 1.8, 0.46), Vector3(x, 0.93, 0), Color(0.24, 0.3, 0.37), false)
-	_save_container(kit, "locker", "tủ sắt")
-
-	kit = Kit.new()
-	kit.box(Vector3(0.9, 1.7, 0.4), Vector3(0, 0.85, 0), Color(0.86, 0.87, 0.86))
-	kit.leaf([[Vector3(0.84, 1.62, 0.025), Vector3(0, 0.85, 0.21), Color(0.92, 0.93, 0.92)], [Vector3(0.3, 0.09, 0.02), Vector3(0, 1.25, 0.225), Color(0.75, 0.15, 0.15)],
-			[Vector3(0.09, 0.3, 0.02), Vector3(0, 1.25, 0.225), Color(0.75, 0.15, 0.15)], [Vector3(0.03, 0.16, 0.03), Vector3(0.36, 0.85, 0.235), METAL]],
-			Vector3(-0.42, 0, 0.21), Vector3(0, -112, 0))
-	kit.hollow(Vector3(0.9, 1.7, 0.4), Color(0.86, 0.87, 0.86), 3)
-	for i in 6:
-		kit.frame.box(Vector3(0.09, 0.14, 0.09), Vector3(-0.28 + (i % 3) * 0.27, 0.51 + (i / 3) * 0.425, 0.02), [Color(0.75, 0.3, 0.2), Color(0.9, 0.88, 0.8), Color(0.3, 0.5, 0.65)][i % 3], false)
-	_save_container(kit, "medical_cabinet", "tủ thuốc")
-
-	kit = Kit.new()
-	kit.box(Vector3(1.8, 0.08, 0.7), Vector3(0, 0.88, 0), WOOD, false)
-	kit.box(Vector3(1.7, 0.84, 0.6), Vector3(0, 0.42, 0), Color(0.55, 0.2, 0.15), false)
-	kit.box(Vector3(0.3, 0.12, 0.2), Vector3(-0.5, 0.98, 0), METAL, false)
-	kit.box(Vector3(0.5, 0.05, 0.08), Vector3(0.3, 0.95, 0.1), METAL, false, Vector3(0, 25, 0))
-	for x: float in [-0.42, 0.42]:
-		_drawer(kit, Vector3(0.74, 0.22, 0.4), Vector3(x, 0.68, 0.3), Color(0.62, 0.25, 0.18), 0.26 if x < 0.0 else 0.0)
-	kit.shapes.append([Vector3(1.8, 0.95, 0.7), Vector3(0, 0.475, 0), Basis()])
-	_save_container(kit, "workbench", "bàn dụng cụ")
-
-	kit = Kit.new()
-	kit.box(Vector3(1.0, 0.74, 1.0), Vector3(0, 0.37, 0), WOOD.lightened(0.1))
-	kit.box(Vector3(1.05, 0.1, 1.05), Vector3(0, 0.08, 0), WOOD, false)
-	kit.leaf([[Vector3(1.05, 0.08, 1.05), Vector3(0, 0.76, 0), WOOD], [Vector3(0.12, 0.03, 1.0), Vector3(-0.3, 0.81, 0), WOOD.darkened(0.15)], [Vector3(0.12, 0.03, 1.0), Vector3(0.3, 0.81, 0), WOOD.darkened(0.15)]],
-			Vector3(0, 0.74, -0.52), Vector3(-72, 0, 0))
-	kit.hollow(Vector3(1.0, 0.72, 1.0), WOOD.lightened(0.1), 0, true)
-	kit.frame.box(Vector3(1.05, 0.1, 0.03), Vector3(0, 0.08, 0.51), WOOD, false)
-	_save_container(kit, "box", "thùng gỗ")
-
-	kit = Kit.new()
-	kit.box(Vector3(1.4, 0.06, 0.7), Vector3(0, 0.74, 0), WOOD.lightened(0.15), false)
-	for x: float in [-0.5, 0.5]:
-		kit.box(Vector3(0.36, 0.7, 0.62), Vector3(x, 0.36, 0), WOOD, false)
-	for x: float in [-0.5, 0.5]:
-		for y: float in [0.24, 0.54]:
-			_drawer(kit, Vector3(0.3, 0.24, 0.4), Vector3(x, y, 0.3), WOOD.lightened(0.08), 0.28 if x > 0.0 and y > 0.5 else (0.16 if x < 0.0 and y < 0.5 else 0.0))
-	kit.shapes.append([Vector3(1.4, 0.77, 0.7), Vector3(0, 0.385, 0), Basis()])
-	_save_container(kit, "desk", "bàn làm việc")
-
-	kit = Kit.new()
-	kit.box(Vector3(1.1, 0.45, 0.6), Vector3(0, 0.225, 0), Color(0.25, 0.3, 0.18))
-	kit.leaf([[Vector3(1.14, 0.08, 0.64), Vector3(0, 0.47, 0), Color(0.18, 0.22, 0.13)], [Vector3(0.1, 0.1, 0.02), Vector3(-0.35, 0.45, 0.325), METAL], [Vector3(0.1, 0.1, 0.02), Vector3(0.35, 0.45, 0.325), METAL]],
-			Vector3(0, 0.45, -0.32), Vector3(-75, 0, 0))
-	kit.hollow(Vector3(1.1, 0.45, 0.6), Color(0.25, 0.3, 0.18), 0, true)
-	kit.frame.box(Vector3(0.4, 0.12, 0.01), Vector3(0, 0.25, 0.305), Color(0.8, 0.75, 0.5), false)
-	kit.box(Vector3(0.4, 0.12, 0.01), Vector3(0, 0.25, 0.305), Color(0.8, 0.75, 0.5), false)
-	_save_container(kit, "military_crate", "thùng quân sự")
-
-	kit = Kit.new()
-	kit.frame = Kit.new()
-	for row in 3:
-		for i in 4 - row:
-			var log := [Vector3(2.0, 0.2, 0.22), Vector3(0.03 * row, 0.11 + row * 0.21, -0.36 + row * 0.12 + i * 0.24), WOOD.lightened(0.08 * (i % 3))]
-			if row == 2 and i == 1:
-				kit.leaf([log], log[1], Vector3(100, 6, 0), Vector3(0.05, -0.42, 0.5))
-				continue
-			kit.box(log[0], log[1], log[2], false)
-			kit.frame.box(log[0], log[1], log[2], false)
-	kit.shapes.append([Vector3(2.0, 0.65, 1.0), Vector3(0, 0.325, 0), Basis()])
-	_save_container(kit, "wood_pile", "đống gỗ")
-
-	kit = Kit.new()
-	kit.box(Vector3(1.0, 1.5, 0.75), Vector3(0, 0.75, 0), Color(0.34, 0.37, 0.4))
-	var gold := Color(0.8, 0.68, 0.3)
-	kit.leaf([[Vector3(0.86, 1.36, 0.06), Vector3(0, 0.75, 0.39), Color(0.42, 0.45, 0.48)], [Vector3(0.3, 0.05, 0.05), Vector3(0.15, 0.8, 0.44), gold], [Vector3(0.05, 0.3, 0.05), Vector3(0.15, 0.8, 0.44), gold]],
-			Vector3(-0.43, 0, 0.39), Vector3(0, -115, 0))
-	kit.hollow(Vector3(1.0, 1.5, 0.75), Color(0.34, 0.37, 0.4), 2)
-	for i in 5:
-		kit.frame.box(Vector3(0.2, 0.07, 0.1), Vector3(-0.28 + (i % 3) * 0.24, 0.55 if i < 3 else 0.62, 0.1), gold, false)
-	_save_container(kit, "safe", "két sắt")
-
-	kit = Kit.new()
-	kit.box(Vector3(1.8, 0.8, 0.5), Vector3(0, 0.4, 0), WOOD.darkened(0.2))
-	kit.box(Vector3(1.8, 1.2, 0.06), Vector3(0, 1.4, -0.2), WOOD, false)
-	for i in 3:
-		kit.box(Vector3(1.0, 0.07, 0.05), Vector3(-0.15, 1.1 + i * 0.32, -0.13), DARK, false)
-		kit.box(Vector3(0.35, 0.12, 0.05), Vector3(0.5, 1.07 + i * 0.32, -0.13), WOOD.darkened(0.4), false)
-	for x: float in [-0.44, 0.44]:
-		_drawer(kit, Vector3(0.8, 0.5, 0.36), Vector3(x, 0.45, 0.2), WOOD, 0.26 if x > 0.0 else 0.0)
-	kit.shapes.append([Vector3(1.8, 2.0, 0.12), Vector3(0, 1.0, -0.2), Basis()])
-	_save_container(kit, "gun_rack", "giá súng")
+	# [tên, tên hiện ra, khối va chạm, hình].
+	var list := [
+		["wardrobe", "tủ quần áo", [[Vector3(0.95, 1.9, 0.5), Vector3(0, 0.95, 0)]], Furniture.wardrobe],
+		["counter", "tủ bếp", [[Vector3(1.6, 0.86, 0.6), Vector3(0, 0.43, 0)]], Furniture.counter],
+		["fridge", "tủ lạnh", [[Vector3(0.7, 1.75, 0.59), Vector3(0, 0.875, -0.03)]], Furniture.fridge],
+		["shelf", "kệ hàng", [[Vector3(1.9, 1.7, 0.7), Vector3(0, 0.85, 0)]], Furniture.shelf],
+		["locker", "tủ sắt", [[Vector3(1.2, 1.85, 0.5), Vector3(0, 0.925, 0)]], Furniture.locker],
+		["medical_cabinet", "tủ thuốc", [[Vector3(0.9, 1.7, 0.4), Vector3(0, 0.85, 0)]], Furniture.medical_cabinet],
+		["workbench", "bàn dụng cụ", [[Vector3(1.8, 0.95, 0.7), Vector3(0, 0.475, 0)]], Furniture.workbench.bind(_drawer)],
+		["box", "thùng gỗ", [[Vector3(1.0, 0.74, 1.0), Vector3(0, 0.37, 0)]], Furniture.crate],
+		["desk", "bàn làm việc", [[Vector3(1.4, 0.77, 0.7), Vector3(0, 0.385, 0)]], Furniture.desk.bind(_drawer)],
+		["military_crate", "thùng quân sự", [[Vector3(1.1, 0.45, 0.6), Vector3(0, 0.225, 0)]], Furniture.military_crate],
+		["wood_pile", "đống gỗ", [[Vector3(2.0, 0.65, 1.0), Vector3(0, 0.325, 0)]], Furniture.wood_pile],
+		["safe", "két sắt", [[Vector3(1.0, 1.5, 0.75), Vector3(0, 0.75, 0)]], Furniture.safe],
+		["gun_rack", "giá súng", [[Vector3(1.8, 0.8, 0.5), Vector3(0, 0.4, 0)], [Vector3(1.8, 2.0, 0.12), Vector3(0, 1.0, -0.2)]], Furniture.gun_rack.bind(_drawer)],
+	]
+	for entry: Array in list:
+		var kit := Kit.new()
+		for shape: Array in entry[2]:
+			kit.shapes.append([shape[0], shape[1], Basis()])
+		(entry[3] as Callable).call(kit)
+		_save_container(kit, entry[0], entry[1])
 
 	var colors: Array[Color] = [Color(0.5, 0.22, 0.17), Color(0.3, 0.38, 0.42), Color(0.55, 0.5, 0.38)]
 	for i in colors.size():
@@ -392,12 +274,17 @@ func _make_car(color: Color, style: int) -> Kit:
 
 ## Ngăn kéo: `at` là giữa mặt trước, `size.z` là độ sâu. `pull` = 0 thì chỉ vẽ mặt ngăn, không kéo ra.
 func _drawer(kit: Kit, size: Vector3, at: Vector3, color: Color, pull: float) -> void:
-	var front := [[Vector3(size.x, size.y, 0.03), at + Vector3(0, 0, 0.015), color], [Vector3(size.x * 0.35, 0.03, 0.03), at + Vector3(0, 0, 0.045), DARK]]
+	var front := func(part: Kit) -> void:
+		part.bevel(Vector3(size.x, size.y, 0.03), at + Vector3(0, 0, 0.015), color, 0.008)
+		part.bevel(Vector3(size.x - 0.08, size.y - 0.08, 0.012), at + Vector3(0, 0, 0.032), color.darkened(0.06), 0.005)
+		if size.x > 0.5:
+			Furniture.handle(part, at + Vector3(0, 0, 0.036), Vector3(size.x * 0.16, 0, 0))
+		else:
+			Furniture.knob(part, at + Vector3(0, 0, 0.036))
 	if pull <= 0.0:
-		for entry: Array in front:
-			kit.box(entry[0], entry[1], entry[2], false)
+		front.call(kit)
 		return
-	kit.leaf(front, at, Vector3.ZERO, Vector3(0, 0, pull))
+	kit.flap(front, at, Vector3.ZERO, Vector3(0, 0, pull))
 	# Thân ngăn kéo chỉ thấy khi đã kéo ra.
 	var body := []
 	for x: float in [-1.0, 1.0]:
@@ -422,8 +309,7 @@ func _save_opening(kit: Kit, id: String) -> OpeningData:
 
 func _save_container(kit: Kit, id: String, display_name: String) -> void:
 	var plain := _material
-	if id in VEHICLES:
-		_material = load(MeshMerger.MATERIAL_PATH)
+	_material = load(MeshMerger.MATERIAL_PATH) if id in VEHICLES else _facade
 	var body := StaticBody3D.new()
 	body.name = id.to_pascal_case()
 	body.set_script(load("res://scripts/loot/loot_container.gd"))
@@ -449,39 +335,34 @@ func _save_container(kit: Kit, id: String, display_name: String) -> void:
 ## Đồ đạc không lục được nhưng dời được. Gốc ở giữa mặt đáy.
 func _build_furniture() -> void:
 	DirAccess.make_dir_recursive_absolute("res://scenes/city/furniture")
-	var cream := Color(0.88, 0.85, 0.78)
-	var table := Kit.new()
-	table.box(Vector3(2.0, HOME_TABLE.y, 0.7), Vector3(0, HOME_TABLE.y / 2.0, 0), WOOD)
-	_save_furniture(table, "home_table", "bàn gỗ")
-	# Bát đĩa và chậu hoa trên bàn ăn đi theo bàn.
-	var dining := Kit.new()
-	dining.box(Vector3(1.6, 0.75, 0.9), Vector3(0, 0.375, 0), WOOD.lightened(0.1))
-	for x: float in [-0.4, 0.4]:
-		dining.box(Vector3(0.24, 0.015, 0.24), Vector3(x, 0.758, 0), cream, false)
-		dining.box(Vector3(0.07, 0.1, 0.07), Vector3(x + 0.2, 0.8, -0.2), Color(0.35, 0.5, 0.6), false)
-	dining.box(Vector3(0.12, 0.2, 0.12), Vector3(0, 0.85, 0.1), Color(0.7, 0.42, 0.3), false)
-	dining.box(Vector3(0.26, 0.2, 0.26), Vector3(0, 1.03, 0.1), LEAF, false, Vector3(0, 30, 0))
-	_save_furniture(dining, "dining_table", "bàn ăn")
-	# Ghế dài ngồi quay mặt về +X.
-	var sofa := Kit.new()
-	sofa.box(Vector3(0.9, 0.45, 2.2), Vector3(0, 0.225, 0), Color(0.5, 0.36, 0.34))
-	sofa.box(Vector3(0.25, 0.45, 2.2), Vector3(-0.35, 0.65, 0), Color(0.44, 0.31, 0.29), false)
-	for z: float in [-0.75, 0.7]:
-		sofa.box(Vector3(0.18, 0.36, 0.42), Vector3(-0.12, 0.66, z), Color(0.82, 0.66, 0.4), false, Vector3(0, 0, 14))
-	_save_furniture(sofa, "sofa", "ghế dài")
-	var plant := Kit.new()
-	plant.box(Vector3(0.34, 0.36, 0.34), Vector3(0, 0.18, 0), Color(0.66, 0.4, 0.28))
-	for i in 5:
-		plant.box(Vector3(0.1, 0.7, 0.04), Vector3(0, 0.66, 0) + Vector3(0.14, 0, 0).rotated(Vector3.UP, i * TAU / 5.0), LEAF.lightened(0.05 * (i % 3)), false, Vector3(12 * sin(i * 2.0), i * 72, 18))
-	_save_furniture(plant, "potted_plant", "chậu cây")
-	for i in 2:
-		var bed := Kit.new()
-		bed.box(Vector3(1.4, 0.45, 2.0), Vector3(0, 0.225, 0), [Color(0.35, 0.42, 0.52), Color(0.5, 0.36, 0.34)][i])
-		bed.box(Vector3(1.4, 0.12, 0.5), Vector3(0, 0.5, 0.7), Color(0.85, 0.83, 0.78), false)
-		_save_furniture(bed, "old_bed_%d" % i, "giường cũ")
-	var lobby := Kit.new()
-	lobby.box(Vector3(2.4, 1.05, 0.6), Vector3(0, 0.525, 0), WOOD)
-	_save_furniture(lobby, "lobby_desk", "quầy gỗ")
+	var list := [
+		["home_table", "bàn gỗ", Vector3(2.0, HOME_TABLE.y, 0.7), Furniture.home_table.bind(HOME_TABLE.y)],
+		["dining_table", "bàn ăn", Vector3(1.6, 0.75, 0.9), Furniture.dining_table],
+		# Ghế dài ngồi quay mặt về +X.
+		["sofa", "ghế dài", Vector3(0.9, 0.45, 2.2), Furniture.sofa],
+		["potted_plant", "chậu cây", Vector3(0.34, 0.36, 0.34), Furniture.potted_plant],
+		["old_bed_0", "giường cũ", Vector3(1.4, 0.45, 2.0), Furniture.old_bed.bind(Color(0.35, 0.42, 0.52))],
+		["old_bed_1", "giường cũ", Vector3(1.4, 0.45, 2.0), Furniture.old_bed.bind(Color(0.5, 0.36, 0.34))],
+		["lobby_desk", "quầy gỗ", Vector3(2.4, 1.05, 0.6), Furniture.lobby_desk],
+	]
+	for entry: Array in list:
+		var kit := Kit.new()
+		var size: Vector3 = entry[2]
+		kit.shapes.append([size, Vector3(0, size.y / 2.0, 0), Basis()])
+		(entry[3] as Callable).call(kit)
+		_save_furniture(kit, entry[0], entry[1])
+
+
+## Đồ gắn liền với nhà: khối va chạm `size` tâm `at` (theo trục của nhà), hình do `build` vẽ rồi xoay `angle` độ.
+func _fixture(kit: Kit, size: Vector3, at: Vector3, build: Callable, angle := 0.0) -> void:
+	kit.shapes.append([size, at, Basis()])
+	var part := Kit.new()
+	build.call(part)
+	kit.put(part, Transform3D(Basis(Vector3.UP, deg_to_rad(angle)), at - Vector3(0, size.y / 2.0, 0)))
+
+
+func _long_counter(kit: Kit, size: Vector3, at: Vector3, color: Color, top := Color(0.3, 0.3, 0.31)) -> void:
+	_fixture(kit, size, at, Furniture.long_counter.bind(size, Color(color, Kit.LOOK_GRAIN), top))
 
 
 func _save_furniture(kit: Kit, id: String, display_name: String) -> void:
@@ -491,7 +372,7 @@ func _save_furniture(kit: Kit, id: String, display_name: String) -> void:
 	body.set("display_name", display_name)
 	body.add_to_group("nav_source", true)
 	var mesh := MeshInstance3D.new()
-	mesh.mesh = _save_mesh(kit, id)
+	mesh.mesh = _save_mesh(kit, id, _facade)
 	mesh.visibility_range_end = 45.0
 	_add(body, mesh, "Mesh", body)
 	_add_shapes(kit, body, body)
@@ -652,9 +533,9 @@ func _build_buildings() -> void:
 	clinic.wall(Vector2(-5.3, -0.6), Vector2(5.3, -0.6), 3.1, Color(0.7, 0.76, 0.76), [[2.6, 1.3, 0.0, 2.2], [8.0, 1.3, 0.0, 2.2]])
 	clinic.wall(Vector2(0, -4.3), Vector2(0, -0.6), 3.1, Color(0.7, 0.76, 0.76))
 	clinic.box(Vector3(1.4, 0.45, 0.2), Vector3(0, 2.75, 4.62), Color(0.75, 0.15, 0.15), false)
-	clinic.box(Vector3(2.4, 1.0, 0.6), Vector3(-3.0, 0.5, 1.2), Color(0.75, 0.77, 0.76))
+	_long_counter(clinic, Vector3(2.4, 1.0, 0.6), Vector3(-3.0, 0.5, 1.2), Color(0.75, 0.77, 0.76))
 	for x: float in [-3.6, 3.4]:
-		clinic.box(Vector3(0.9, 0.55, 1.9), Vector3(x, 0.28, -3.2), Color(0.55, 0.68, 0.7))
+		_fixture(clinic, Vector3(0.9, 0.55, 1.9), Vector3(x, 0.28, -3.2), Furniture.cot.bind(Vector3(0.9, 0.55, 1.9), Color(0.55, 0.68, 0.7)))
 	_save_building(clinic, "clinic", [
 		["medical_cabinet", -1.6, -4.05, 0, "medical"], ["medical_cabinet", 1.2, -4.05, 0, "medical"],
 		["medical_cabinet", 5.0, -2.0, -90, "medical"], ["desk", 4.0, 1.6, -90, "medical"], ["locker", -4.9, 2.6, 90, "home"],
@@ -676,7 +557,7 @@ func _build_buildings() -> void:
 		for z: float in [-1.6, 1.0]:
 			goods.append(["shelf", x, z, 90, "food"])
 	for x: float in [-7.0, 7.0]:
-		market.box(Vector3(2.4, 0.95, 0.7), Vector3(x, 0.475, 5.0), Color(0.4, 0.42, 0.45))
+		_long_counter(market, Vector3(2.4, 0.95, 0.7), Vector3(x, 0.475, 5.0), Color(0.4, 0.42, 0.45))
 	goods.append_array([["fridge", -9.8, -2.5, 90, "food"], ["fridge", -9.8, -1.5, 90, "food"], ["box", 0.0, -6.4, 0, "food"],
 			["box", 2.0, -6.5, 15, "warehouse"], ["shelf", -4.0, -6.9, 0, "food"]])
 	_save_building(market, "market", goods, [[6.6, -7.4, 0]])
@@ -687,9 +568,9 @@ func _build_buildings() -> void:
 	var inside := Color(0.55, 0.58, 0.6)
 	police.wall(Vector2(-8.3, 0.5), Vector2(8.3, 0.5), 3.4, inside, [[3.4, 1.3, 0.0, 2.2], [13.2, DOOR[0], DOOR[1], DOOR[2]]])
 	police.wall(Vector2(1.6, -6.3), Vector2(1.6, 0.5), 3.4, inside)
-	police.box(Vector3(4.0, 1.05, 0.6), Vector3(-0.6, 0.525, 2.6), WOOD)
+	_long_counter(police, Vector3(4.0, 1.05, 0.6), Vector3(-0.6, 0.525, 2.6), WOOD)
 	for z: float in [-5.4, -3.6]:
-		police.box(Vector3(0.9, 0.5, 1.6), Vector3(-7.6, 0.25, z), Color(0.35, 0.36, 0.38))
+		_fixture(police, Vector3(0.9, 0.5, 1.6), Vector3(-7.6, 0.25, z), Furniture.cot.bind(Vector3(0.9, 0.5, 1.6), Color(0.35, 0.36, 0.38)))
 	_save_building(police, "police", [
 		["locker", 3.0, -6.1, 0, "police"], ["locker", 4.6, -6.1, 0, "police"], ["locker", 8.0, -3.4, -90, "police"],
 		["military_crate", 5.4, -3.2, 0, "police"], ["desk", -3.0, -5.4, 0, "police"], ["desk", 6.6, 4.2, -90, "home"],
@@ -716,7 +597,7 @@ func _build_buildings() -> void:
 		school.wall(Vector2(minf(side * 10.8, side * 1.7), 0), Vector2(maxf(side * 10.8, side * 1.7), 0), 3.4, plaster)
 		for z: float in [-5.6, 2.2]:
 			for x: float in [4.2, 6.4, 8.6]:
-				school.box(Vector3(0.9, 0.7, 0.5), Vector3(side * x, 0.35, z + 1.4), WOOD.lightened(0.2))
+				_fixture(school, Vector3(0.9, 0.7, 0.5), Vector3(side * x, 0.35, z + 1.4), Furniture.school_desk.bind(WOOD.lightened(0.2), int(x * 5.0 + z + side) % 2 == 0))
 	_save_building(school, "school", [
 		["desk", -6.2, -6.2, 0, "school"], ["desk", 6.2, -6.2, 0, "school"], ["wardrobe", -10.4, 5.6, 90, "school"],
 		["wardrobe", 10.4, 5.6, -90, "school"], ["locker", -1.35, 0.0, 90, "school"], ["locker", 1.35, 0.0, -90, "school"],
@@ -921,7 +802,7 @@ func _build_home_tower() -> void:
 func _furnish_home(kit: Kit, y: float) -> void:
 	# Tất cả dưới đây nằm chung một mesh với tòa nhà nên không thêm lượt vẽ nào.
 	var trim := Color(0.88, 0.85, 0.78)
-	var rug := Color(0.52, 0.2, 0.17)
+	var rug := Color(0.52, 0.2, 0.17, Kit.LOOK_FABRIC)
 	for ring: Array in [[2.4, 3.0, rug], [2.1, 2.7, Color(0.85, 0.72, 0.5)], [1.9, 2.5, rug.darkened(0.25)], [0.9, 1.3, Color(0.8, 0.62, 0.4)]]:
 		kit.box(Vector3(ring[0], 0.012, ring[1]), Vector3(-5.2, y + 0.045 + 0.004 * (2.4 - ring[0]) * 4.0, 3.8), ring[2], false)
 	# Chân tường.
@@ -935,19 +816,17 @@ func _furnish_home(kit: Kit, y: float) -> void:
 		kit.box(Vector3(1.6, 0.06, 0.16), Vector3(x, y + 0.97, 6.24), trim, false)
 		kit.box(Vector3(2.1, 0.035, 0.035), Vector3(x, y + 2.3, 6.2), DARK, false)
 		for side: float in [-1.0, 1.0]:
-			for fold in 3:
-				kit.box(Vector3(0.09, 1.5, 0.05 + 0.03 * (fold % 2)), Vector3(x + side * (0.78 + fold * 0.085), y + 1.54, 6.21), Color(0.62, 0.34, 0.26).lightened(0.08 * (fold % 2)), false)
+			Furniture.curtain(kit, x + side * 0.87, y + 0.79, y + 2.3, 6.2, 0.36, Color(0.62, 0.34, 0.26))
+			kit.add_blob(Basis.from_scale(Vector3.ONE * 0.04), Vector3(x + side * 1.08, y + 2.3, 6.2), DARK, 0)
 	# Tranh treo tường: [vị trí, màu nền, màu giữa].
 	for art: Array in [[Vector3(4.4, 1.75, 1.115), Color(0.3, 0.46, 0.55), Color(0.85, 0.66, 0.36)], [Vector3(3.2, 1.8, 1.115), Color(0.45, 0.55, 0.36), Color(0.82, 0.8, 0.66)], [Vector3(-5.9, 1.75, 1.115), Color(0.66, 0.4, 0.28), Color(0.25, 0.28, 0.4)]]:
-		kit.box(Vector3(0.76, 0.56, 0.025), art[0] + Vector3(0, y, 0), WOOD.darkened(0.25), false)
+		kit.bevel(Vector3(0.8, 0.6, 0.04), art[0] + Vector3(0, y, -0.012), Color(WOOD.darkened(0.25), Kit.LOOK_GRAIN), 0.012)
 		kit.box(Vector3(0.66, 0.46, 0.03), art[0] + Vector3(0, y, 0.002), art[1], false)
 		kit.box(Vector3(0.66, 0.16, 0.032), art[0] + Vector3(0, y - 0.15, 0.003), art[1].darkened(0.35), false)
 		kit.box(Vector3(0.14, 0.14, 0.034), art[0] + Vector3(0.14, y + 0.08, 0.004), art[2], false)
 	# Đèn trần, phần sáng thật do _add_home_plaza đặt.
 	for x: float in [-4.0, 3.6]:
-		kit.box(Vector3(0.025, 0.5, 0.025), Vector3(x, y + 2.8, 3.7), DARK, false)
-		kit.box(Vector3(0.44, 0.16, 0.44), Vector3(x, y + 2.5, 3.7), Color(0.98, 0.9, 0.7), false)
-		kit.box(Vector3(0.5, 0.03, 0.5), Vector3(x, y + 2.59, 3.7), WOOD, false)
+		Furniture.pendant(kit, Vector3(x, y + 2.52, 3.7), Color(0.86, 0.72, 0.46))
 
 
 ## Hai vế thang ngược chiều, chiếu nghỉ ở giữa. Va chạm là mặt dốc trơn, bậc thang chỉ để nhìn.
@@ -984,7 +863,7 @@ func _build_shops() -> void:
 	bank.wall(Vector2(0, -6.3), Vector2(0, -1.6), 5.0, steel)
 	bank.box(Vector3(1.5, 2.3, 0.25), Vector3(-5.8, 1.15, -1.35), steel.darkened(0.25), true)
 	for x: float in [-5.0, 0.0, 5.0]:
-		bank.box(Vector3(3.6, 1.1, 0.6), Vector3(x, 0.55, 1.2), WOOD.darkened(0.1))
+		_long_counter(bank, Vector3(3.6, 1.1, 0.6), Vector3(x, 0.55, 1.2), WOOD.darkened(0.1))
 		bank.box(Vector3(3.6, 0.8, 0.05), Vector3(x, 1.6, 1.2), GLASS, false)
 	_save_building(bank, "bank", [
 		["safe", -7.6, -5.8, 0, "bank"], ["safe", -6.2, -5.8, 0, "bank"], ["safe", -4.8, -5.8, 0, "bank"], ["safe", -2.0, -5.8, 0, "bank"],
@@ -995,7 +874,7 @@ func _build_shops() -> void:
 	for i in 8:
 		gunshop.box(Vector3(0.05, 1.4, 0.05), Vector3(0.55 + i * 0.45, 1.6, 4.4), METAL.darkened(0.3))
 	gunshop.box(Vector3(9.0, 0.8, 0.15), Vector3(0, 3.0, 4.6), Color(0.5, 0.13, 0.1), false)
-	gunshop.box(Vector3(5.0, 1.0, 0.7), Vector3(1.6, 0.5, -0.2), WOOD.darkened(0.25))
+	_long_counter(gunshop, Vector3(5.0, 1.0, 0.7), Vector3(1.6, 0.5, -0.2), WOOD.darkened(0.25))
 	_save_building(gunshop, "gunshop", [
 		["gun_rack", -3.4, -4.0, 0, "guns"], ["gun_rack", -1.2, -4.0, 0, "guns"], ["gun_rack", 1.0, -4.0, 0, "guns"],
 		["gun_rack", 5.0, -1.8, -90, "guns"], ["locker", -5.0, 0.6, 90, "guns"], ["military_crate", 4.4, 2.8, -90, "guns"],
@@ -1005,7 +884,7 @@ func _build_shops() -> void:
 	grocery.box(Vector3(9.0, 0.8, 0.15), Vector3(0, 3.0, 4.6), Color(0.2, 0.4, 0.22), false)
 	for i in 5:
 		grocery.box(Vector3(1.0, 0.06, 1.2), Vector3(-2.0 + i * 2.0 - 2.0, 2.52, 5.0), Color(0.85, 0.82, 0.75) if i % 2 else Color(0.7, 0.2, 0.17), false, Vector3(14, 0, 0))
-	grocery.box(Vector3(2.0, 0.95, 0.7), Vector3(2.8, 0.475, 2.4), WOOD.lightened(0.1))
+	_long_counter(grocery, Vector3(2.0, 0.95, 0.7), Vector3(2.8, 0.475, 2.4), WOOD.lightened(0.1))
 	_save_building(grocery, "grocery", [
 		["shelf", -1.6, -0.6, 90, "food"], ["shelf", 0.8, -0.6, 90, "food"], ["shelf", -4.9, -1.6, 90, "food"],
 		["fridge", 2.6, -4.0, 0, "food"], ["fridge", 3.5, -4.0, 0, "food"], ["box", 4.6, -0.6, 10, "home"],

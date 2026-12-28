@@ -342,11 +342,7 @@ func _items() -> void:
 			[Vector3(0.05, 0.1, 0.08), Vector3(0.08, 0.05, -0.11)]],
 		STEEL: [[Vector3(0.02, 0.05, 0.05), Vector3(0.07, 0.05, 0)]],
 	})
-	_save("buildings/bed_mesh", {
-		WOOD: [[Vector3(0.95, 0.22, 2.0), Vector3(0, 0.16, 0)], [Vector3(0.95, 0.7, 0.06), Vector3(0, 0.35, -1.0)]],
-		Color(0.7, 0.68, 0.6): [[Vector3(0.9, 0.12, 1.9), Vector3(0, 0.33, 0.02)], [Vector3(0.6, 0.08, 0.35), Vector3(0, 0.42, -0.72)]],
-		Color(0.35, 0.42, 0.5): [[Vector3(0.93, 0.05, 1.2), Vector3(0, 0.4, 0.35)]],
-	})
+	# Giường (buildings/bed_mesh) do tools/build_models.gd dựng.
 
 
 ## Áo có hai ống tay, dùng chung cho mọi loại áo mặc ngoài.

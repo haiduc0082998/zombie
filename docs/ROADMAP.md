@@ -81,7 +81,8 @@ Làm lần lượt. Xong và chơi thử ổn một giai đoạn mới sang giai
 - [x] Viêm, nhiễm trùng, cảm lạnh, viêm phổi; cồn sát trùng, kháng sinh, thuốc cảm, thuốc giảm đau
 - [ ] Người làm game chơi thử bệnh tật, chỉnh nhịp nặng lên và độ hiếm của thuốc
 - [x] Nhà có gạch lộ, tôn gỉ, ván, ngói, khung cửa, kính vỡ, ban công, mái dốc; xe hỏng và jeep dựng lại bằng khối vát, bánh tròn
-- [ ] Nâng cấp hình đồ đạc và xe của boss (T-90, BTR, trực thăng)
+- [x] Đồ đạc trong nhà dựng lại: tủ, bếp, tủ lạnh, kệ hàng, giường, ghế dài, bàn ghế, quầy, ghế nhà thờ, ghế chờ; vân gỗ, vải, thép sơn
+- [ ] Nâng cấp hình xe của boss (T-90, BTR, trực thăng)
 - [ ] Người làm game chơi thử trăng máu, chỉnh nhịp ba đêm, cỡ bầy và tỉ lệ đột biến
 - [ ] Người làm game chơi thử, chỉnh độ dài ngày đêm, độ tối và cỡ bầy
 - [x] Trời lạnh và thân nhiệt: đồ mặc giữ ấm, trú trong nhà, đống lửa đốt gỗ

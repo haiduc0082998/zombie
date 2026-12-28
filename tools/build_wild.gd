@@ -444,8 +444,8 @@ func _build_cabin() -> void:
 	var kit: Kit = _builder._shell(size, logs, [[2.4, Builder.DOOR], [5.6, Builder.WINDOW]], [[3.9, Builder.WINDOW]], [[3.4, Builder.WINDOW]], [], false, BreakableWalls.Kind.PARTITION)
 	_add_gable(kit, size, 2.0, Color(0.25, 0.27, 0.22), logs)
 	kit.box(Vector3(0.9, 5.4, 0.9), Vector3(4.4, 2.7, -1.0), STONE)
-	kit.box(Vector3(1.4, 0.45, 2.0), Vector3(-3.0, 0.225, -2.2), Color(0.35, 0.22, 0.2))
-	kit.box(Vector3(1.2, 0.72, 0.8), Vector3(1.2, 0.36, 0.4), Builder.WOOD.lightened(0.1))
+	_builder._fixture(kit, Vector3(1.4, 0.45, 2.0), Vector3(-3.0, 0.225, -2.2), Builder.Furniture.old_bed.bind(Color(0.35, 0.22, 0.2)), 180.0)
+	_builder._fixture(kit, Vector3(1.2, 0.72, 0.8), Vector3(1.2, 0.36, 0.4), Builder.Furniture.plain_table.bind(Vector3(1.2, 0.72, 0.8), Builder.WOOD.lightened(0.1)))
 	_builder._save_building(kit, "cabin", [
 		["gun_rack", 1.6, -3.05, 0, "hunter"], ["wardrobe", -0.9, -3.05, 0, "home"], ["counter", 3.45, 1.4, -90, "food"], ["box", -3.2, 0.9, 5, "hunter"],
 	], [[-1.5, 3.4, 0]])
@@ -463,8 +463,8 @@ func _build_farmhouse() -> void:
 	kit.box(Vector3(8.0, 0.12, 2.2), Vector3(0, 2.75, 5.5), Color(0.38, 0.2, 0.16), false, Vector3(8, 0, 0))
 	for x: float in [-3.8, 3.8]:
 		kit.box(Vector3(0.16, 2.6, 0.16), Vector3(x, 1.3, 6.4), paint.lightened(0.1))
-	kit.box(Vector3(1.4, 0.74, 0.9), Vector3(-3.0, 0.37, 0.6), Builder.WOOD)
-	kit.box(Vector3(1.5, 0.45, 2.0), Vector3(4.9, 0.225, -3.2), Color(0.36, 0.42, 0.52))
+	_builder._fixture(kit, Vector3(1.4, 0.74, 0.9), Vector3(-3.0, 0.37, 0.6), Builder.Furniture.plain_table.bind(Vector3(1.4, 0.74, 0.9), Builder.WOOD))
+	_builder._fixture(kit, Vector3(1.5, 0.45, 2.0), Vector3(4.9, 0.225, -3.2), Builder.Furniture.old_bed.bind(Color(0.36, 0.42, 0.52)), 180.0)
 	_builder._save_building(kit, "farmhouse", [
 		["counter", -2.6, -3.95, 0, "food"], ["fridge", -5.3, -3.9, 0, "food"], ["box", -5.2, 2.6, 5, "farm"],
 		["wardrobe", 2.6, -4.0, 0, "home"], ["wardrobe", 5.55, 1.6, -90, "home"], ["desk", 3.4, 3.9, 180, "farm"],

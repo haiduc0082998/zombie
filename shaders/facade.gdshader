@@ -1,6 +1,7 @@
 shader_type spatial;
-// Bề mặt nhà cửa: gạch lộ sau vữa bong, tôn sóng, ván gỗ, ngói, kính. Vẽ bằng công thức nên không cần ảnh.
-// Alpha của màu đỉnh nói chất liệu (xem Kit.LOOK_*): 1 trơn, 0.8 vữa gạch, 0.6 tôn, 0.4 ván, 0.2 ngói, 0 kính.
+// Bề mặt nhà cửa và đồ đạc: gạch lộ sau vữa bong, tôn sóng, ván gỗ, ngói, kính. Vẽ bằng công thức nên không cần ảnh.
+// Alpha của màu đỉnh nói chất liệu (xem Kit.LOOK_*): 1 trơn, 0.9 vân gỗ, 0.8 vữa gạch, 0.7 thép sơn, 0.6 tôn,
+// 0.5 vải, 0.4 ván, 0.2 ngói, 0 kính.
 render_mode cull_back;
 
 varying vec3 spot;
@@ -34,13 +35,20 @@ void fragment() {
 	vec3 color = COLOR.rgb;
 	float rough = 0.95;
 	float metal = 0.0;
-	if (look < 0.9) {
+	if (look < 0.95) {
 		vec3 side = abs(face);
 		vec2 uv = side.x > side.z ? spot.zy : spot.xy;
 		bool is_flat = side.y > 0.9;
 		// Chi tiết nhỏ mờ dần theo khoảng cách và góc nhìn xiên để không lấp lánh.
 		float near = (1.0 - smoothstep(9.0, 32.0, -VERTEX.z)) * smoothstep(0.04, 0.22, abs(dot(NORMAL, VIEW)));
-		if (look > 0.7) {
+		if (look > 0.85) {
+			// Vân gỗ chạy dọc mặt đứng và dọc bề dài mặt bàn.
+			vec2 grain = is_flat ? spot.zx : uv;
+			float bend = noise(grain * vec2(3.0, 1.1)) * 0.5;
+			float line = noise(vec2((grain.x + bend * 0.12) * 46.0, grain.y * 2.2));
+			color *= 1.0 + near * (0.26 * (line - 0.5) + 0.18 * (bend - 0.25));
+			rough = 0.72;
+		} else if (look > 0.75) {
 			if (!is_flat) {
 				vec2 grid = uv / vec2(0.26, 0.09);
 				float shift = 0.5 * mod(floor(grid.y), 2.0);
@@ -61,13 +69,27 @@ void fragment() {
 				color *= mix(0.72, 1.0, smoothstep(0.0, 0.8, spot.y));
 				color = mix(color, brick, bare);
 			}
-		} else if (look > 0.5) {
+		} else if (look > 0.65) {
+			// Thép sơn: loang nhẹ, trầy ở vài chỗ.
+			vec2 flat_uv = is_flat ? spot.xz : uv;
+			float worn = smoothstep(0.76, 0.84, noise(flat_uv * 9.0) * 0.6 + noise(flat_uv * vec2(70.0, 26.0)) * 0.4);
+			color *= 0.93 + 0.14 * noise(flat_uv * 4.0);
+			color = mix(color, color * 0.72, worn * near);
+			rough = 0.42;
+			metal = 0.35;
+		} else if (look > 0.55) {
 			float wave = sin(uv.x * TAU / 0.24);
 			color *= 1.0 + 0.2 * wave * near;
 			float rust = smoothstep(0.6, 0.78, noise(uv * vec2(1.6, 0.5)) * 0.7 + noise(uv * 5.0) * 0.3);
 			color = mix(color, vec3(0.16, 0.06, 0.025), rust * 0.75);
 			rough = 0.6;
 			metal = 0.25 * (1.0 - rust);
+		} else if (look > 0.45) {
+			// Vải: sợi dệt mảnh, sờn không đều.
+			vec2 thread = (is_flat ? spot.xz : uv) * 420.0;
+			float close = near * (1.0 - smoothstep(1.2, 4.0, -VERTEX.z));
+			color *= 0.9 + 0.2 * noise((is_flat ? spot.xz : uv) * 6.0) + 0.09 * close * sin(thread.x) * sin(thread.y);
+			rough = 1.0;
 		} else if (look > 0.3) {
 			float board = floor(uv.y / 0.19);
 			float seam = step(fract(uv.y / 0.19), 0.09) * near;

@@ -868,11 +868,10 @@ func _build_large_buildings() -> void:
 			[[12.9, [3.0, 0.0, 2.8]], [4.0, window], [21.0, window]], [[5.0, window]], [[5.0, window]])
 	kit.wall(Vector2(-12.8, -3.0), Vector2(12.8, -3.0), 6.0, Color(0.62, 0.65, 0.68), [[12.8, 3.6, 0.0, 3.0], [4.0, 1.3, 0.0, 2.2], [21.6, 1.3, 0.0, 2.2]])
 	for x: float in [-9.0, -5.2, 5.2, 9.0]:
-		kit.box(Vector3(2.6, 1.1, 0.7), Vector3(x, 0.55, -0.6), Color(0.2, 0.36, 0.55))
+		_builder._long_counter(kit, Vector3(2.6, 1.1, 0.7), Vector3(x, 0.55, -0.6), Color(0.2, 0.36, 0.55))
 	for row in 2:
 		for x: float in [-9.0, -5.0, 5.0, 9.0]:
-			kit.box(Vector3(2.8, 0.42, 0.6), Vector3(x, 0.21, 2.8 + row * 2.4), Builder.DARK)
-			kit.box(Vector3(2.8, 0.5, 0.1), Vector3(x, 0.65, 2.5 + row * 2.4), Builder.DARK, false)
+			_builder._fixture(kit, Vector3(2.8, 0.42, 0.6), Vector3(x, 0.21, 2.8 + row * 2.4), Builder.Furniture.seat_row.bind(2.8, Color(0.24, 0.27, 0.34)))
 	kit.box(Vector3(6.0, 1.4, 0.2), Vector3(0, 4.0, -2.8), Builder.DARK, false)
 	_builder._save_building(kit, "terminal", [
 		["shelf", -11.0, -7.3, 0, "food"], ["fridge", -8.4, -7.4, 0, "food"], ["desk", -5.0, -7.2, 0, "home"],
@@ -901,7 +900,7 @@ func _build_large_buildings() -> void:
 	for x: float in [-3.4, 3.4]:
 		kit.wall(Vector2(x, -7.3), Vector2(x, 0), 3.6, panel, [[3.6, 1.2, 0.0, 2.2]])
 	for x: float in [-7.4, 7.4]:
-		kit.box(Vector3(3.0, 0.9, 1.0), Vector3(x, 0.45, -3.6), WHITE.darkened(0.12))
+		_builder._long_counter(kit, Vector3(3.0, 0.9, 1.0), Vector3(x, 0.45, -3.6), WHITE.darkened(0.12))
 		for i in 4:
 			kit.frustum(0.1, 0.07, 0.3, Vector3(x - 1.0 + i * 0.6, 0.9, -3.6), [Color(0.3, 0.6, 0.4), Color(0.6, 0.3, 0.3), Color(0.3, 0.45, 0.7), Color(0.7, 0.6, 0.25)][i], false, 6)
 	# Bể kính nuôi mẫu.
@@ -909,7 +908,7 @@ func _build_large_buildings() -> void:
 		kit.frustum(0.6, 0.6, 2.2, Vector3(x, 0.3, -5.4), Color(0.3, 0.55, 0.45), true, 10)
 		for y: float in [0.0, 2.5]:
 			kit.frustum(0.75, 0.75, 0.3, Vector3(x, y, -5.4), STEEL.darkened(0.3), false, 10)
-	kit.box(Vector3(3.4, 1.0, 0.7), Vector3(0, 0.5, 3.2), WHITE.darkened(0.2))
+	_builder._long_counter(kit, Vector3(3.4, 1.0, 0.7), Vector3(0, 0.5, 3.2), WHITE.darkened(0.2))
 	_builder._save_building(kit, "lab", [
 		["medical_cabinet", -9.0, -7.0, 0, "medical"], ["medical_cabinet", -6.0, -7.0, 0, "medical"], ["medical_cabinet", 6.0, -7.0, 0, "medical"],
 		["desk", 9.6, -6.8, 0, "school"], ["safe", 10.2, -2.0, -90, "bank"], ["desk", -9.8, 4.8, 90, "school"], ["locker", 10.2, 4.8, -90, "police"],
@@ -921,10 +920,14 @@ func _build_small_buildings() -> void:
 	var window: Array = Builder.WINDOW
 	var kit: Kit = _builder._shell(Vector3(20, 3, 8), OLIVE.lightened(0.12), [[9.9, Builder.WIDE_DOOR], [4.0, window], [16.0, window]], [[4.0, window], [16.0, window]], [], [])
 	for x: float in [-8.0, -5.4, 3.6, 6.2]:
-		kit.box(Vector3(1.0, 0.45, 2.0), Vector3(x, 0.225, -2.6), Color(0.4, 0.42, 0.36))
-		kit.box(Vector3(1.0, 0.1, 2.0), Vector3(x, 1.4, -2.6), Color(0.4, 0.42, 0.36), false)
-		for z: float in [-3.5, -1.65]:
-			kit.box(Vector3(0.08, 1.8, 0.08), Vector3(x + 0.48, 0.9, z), STEEL, false)
+		# Giường tầng: hai giường chồng nhau, bốn cột nối.
+		var bunk := Vector3(1.0, 0.45, 2.0)
+		_builder._fixture(kit, bunk, Vector3(x, 0.225, -2.6), Builder.Furniture.cot.bind(bunk, Color(0.4, 0.42, 0.36)))
+		var upper := Kit.new()
+		Builder.Furniture.cot(upper, bunk, Color(0.4, 0.42, 0.36))
+		kit.put(upper, Transform3D(Basis.IDENTITY, Vector3(x, 1.0, -2.6)))
+		for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+			kit.beam(Vector3(x + corner.x * 0.47, 0.4, -2.6 + corner.y * 0.97), Vector3(x + corner.x * 0.47, 1.1, -2.6 + corner.y * 0.97), 0.04, STEEL)
 	_builder._save_building(kit, "barracks", [
 		["locker", -2.2, -3.6, 0, "home"], ["locker", 0.0, -3.6, 0, "police"], ["military_crate", 8.6, 1.6, -90, "military"],
 		["wardrobe", -9.5, 1.6, 90, "home"], ["desk", 5.4, 3.3, 180, "home"],
@@ -950,18 +953,17 @@ func _build_small_buildings() -> void:
 	kit.box(Vector3(0.14, 0.14, 1.0), Vector3(5.6, 17.8, 0), Color(0.8, 0.68, 0.3), false)
 	for i in 5:
 		for z: float in [-2.4, 2.4]:
-			kit.box(Vector3(0.5, 0.45, 2.8), Vector3(-3.0 + i * 1.9, 0.225, z), Builder.WOOD)
-			kit.box(Vector3(0.1, 0.9, 2.8), Vector3(-2.75 + i * 1.9, 0.45, z), Builder.WOOD.darkened(0.1), false)
-	kit.box(Vector3(1.0, 1.0, 2.4), Vector3(-5.4, 0.5, 0), WHITE)
+			_builder._fixture(kit, Vector3(0.5, 0.45, 2.8), Vector3(-3.0 + i * 1.9, 0.225, z), Builder.Furniture.bench.bind(Vector3(2.8, 0.45, 0.5), 0.9, Builder.WOOD), -90.0)
+	_builder._fixture(kit, Vector3(1.0, 1.0, 2.4), Vector3(-5.4, 0.5, 0), Builder.Furniture.long_counter.bind(Vector3(2.4, 1.0, 1.0), Color(WHITE, Kit.LOOK_GRAIN), WHITE.darkened(0.15)), 90.0)
 	_builder._save_building(kit, "church", [["wardrobe", -7.55, 3.2, 90, "home"], ["box", -7.0, -3.4, 5, "food"], ["safe", -7.3, 0.0, 90, "bank"]])
 
 	var boards := Color(0.4, 0.34, 0.26)
 	size = Vector3(7, 2.6, 6)
 	kit = _builder._shell(size, boards, [[2.2, Builder.DOOR], [5.0, window]], [[3.4, window]], [], [[2.9, window]], false, BreakableWalls.Kind.PARTITION)
 	_add_gable(kit, size, 1.6, Color(0.44, 0.38, 0.24), boards)
-	kit.box(Vector3(1.2, 0.35, 1.9), Vector3(2.6, 0.175, -1.8), Color(0.4, 0.36, 0.3))
+	_builder._fixture(kit, Vector3(1.2, 0.35, 1.9), Vector3(2.6, 0.175, -1.8), Builder.Furniture.cot.bind(Vector3(1.2, 0.35, 1.9), Color(0.4, 0.36, 0.3)))
 	_builder._save_building(kit, "hut", [["box", -2.7, 0.6, 8, "hunter"], ["counter", -1.8, -2.5, 0, "food"]], [[-1.2, 2.9, 0]])
 
 	kit = _builder._shell(Vector3(9, 2.7, 4.4), Color(0.62, 0.6, 0.52), [[2.4, Builder.DOOR], [6.4, window]], [[4.4, window]], [], [], true, BreakableWalls.Kind.SHEET)
-	kit.box(Vector3(1.0, 0.45, 2.0), Vector3(3.6, 0.225, -0.9), Color(0.36, 0.42, 0.52))
+	_builder._fixture(kit, Vector3(1.0, 0.45, 2.0), Vector3(3.6, 0.225, -0.9), Builder.Furniture.cot.bind(Vector3(1.0, 0.45, 2.0), Color(0.36, 0.42, 0.52)))
 	_builder._save_building(kit, "site_office", [["desk", -0.4, -1.65, 0, "garage"], ["locker", -3.4, -1.75, 0, "guns"], ["fridge", 1.6, -1.7, 0, "food"]], [[-2.0, 2.1, 0]])

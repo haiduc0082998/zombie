@@ -1,5 +1,5 @@
 extends "res://tools/build_city.gd"
-## Dựng lại hình của mọi nhà và xe hỏng mà không đụng tới bản đồ: ô phố, cây cối, navmesh giữ nguyên.
+## Dựng lại hình của mọi nhà, xe hỏng và đồ đạc mà không đụng tới bản đồ: ô phố, cây cối, navmesh giữ nguyên.
 ##   godot --headless --path . --script res://tools/build_models.gd
 ## Chỉ ghi mesh, trừ nhà nhỏ có mái ngói (thêm va chạm của mái) thì ghi cả scene.
 ## Đổi vị trí tường, cửa hay va chạm khác thì phải chạy build_city.gd.
@@ -8,19 +8,19 @@ const ROOFED: Array[String] = ["house_0", "house_1", "house_2"]
 ## Đánh dấu ô nhìn từ xa đã có mái, để chạy lại không chồng thêm.
 const ROOF_MARK := &"has_roofs"
 
-var _is_kept := true
-
 
 func _run() -> void:
 	_material = load("res://assets/city/vertex_color.tres")
 	_make_facade()
 	_build_containers()
+	_build_furniture()
 	_build_wrecks()
 	_build_buildings()
 	load("res://tools/build_wild.gd").new(self).build_assets()
 	load("res://tools/build_outskirts.gd").new(self).build_assets()
 	_roof_far_houses()
 	_build_jeep()
+	_build_bed()
 	quit()
 
 
@@ -35,14 +35,14 @@ func _build_jeep() -> void:
 		assert(error == OK, "Không ghi được " + path)
 
 
-func _save_container(kit: Kit, id: String, display_name: String) -> void:
-	_is_kept = id in VEHICLES
-	super(kit, id, display_name)
-	_is_kept = true
-
-
-func _save_resource(resource: Resource, resource_name: String) -> Resource:
-	return super(resource, resource_name) if _is_kept else resource
+## Giường người chơi tự đóng: giường gỗ hẹp, đầu giường ở -Z.
+func _build_bed() -> void:
+	var drawn := Kit.new()
+	Furniture.old_bed(drawn, Color(0.35, 0.42, 0.5))
+	var kit := Kit.new()
+	kit.put(drawn, Transform3D(Basis(Vector3.UP, PI) * Basis.from_scale(Vector3(0.68, 1, 1)), Vector3.ZERO))
+	var error := ResourceSaver.save(kit.commit(_facade), "res://assets/buildings/bed_mesh.tres")
+	assert(error == OK, "Không ghi được giường")
 
 
 func _save_scene(scene_root: Node, path: String) -> void:

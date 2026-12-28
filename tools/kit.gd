@@ -12,8 +12,11 @@ var leaves: Array[Array] = []
 var frame: RefCounted
 var _wall_mesher := BoxMesher.new()
 ## Chất liệu ghi vào alpha của màu, shaders/facade.gdshader đọc.
+const LOOK_GRAIN := 0.9
 const LOOK_BRICK := 0.8
+const LOOK_METAL := 0.7
 const LOOK_SHEET := 0.6
+const LOOK_FABRIC := 0.5
 const LOOK_PLANK := 0.4
 const LOOK_TILE := 0.2
 const LOOK_GLASS := 0.0
@@ -37,6 +40,41 @@ func box(size: Vector3, at: Vector3, color: Color, solid := true, angles := Vect
 
 func hull(rings: Array, color: Color) -> void:
 	add_hull(rings, color)
+
+
+## Hộp vát mép trên và dưới; vát từ 3 cm trở lên thì bo luôn bốn cạnh đứng (nệm, gối).
+func bevel(size: Vector3, at: Vector3, color: Color, inset: float, angles := Vector3.ZERO) -> void:
+	var basis := Basis.from_euler(angles * PI / 180.0)
+	var half := size / 2.0
+	var cut := minf(inset, minf(half.x, minf(half.y, half.z)) * 0.9)
+	var rings := []
+	for level: Vector2 in [Vector2(-half.y, cut), Vector2(cut - half.y, 0.0), Vector2(half.y - cut, 0.0), Vector2(half.y, cut)]:
+		var x := half.x - level.y
+		var z := half.z - level.y
+		var outline := [Vector2(-x, -z), Vector2(x, -z), Vector2(x, z), Vector2(-x, z)]
+		if inset >= 0.03:
+			outline = [Vector2(cut - x, -z), Vector2(x - cut, -z), Vector2(x, cut - z), Vector2(x, z - cut), Vector2(x - cut, z), Vector2(cut - x, z), Vector2(-x, z - cut), Vector2(-x, cut - z)]
+		rings.append(outline.map(func(point: Vector2) -> Vector3: return at + basis * Vector3(point.x, level.x, point.y)))
+	add_hull(rings, color)
+
+
+## Chép hình của `part` vào đây sau khi dời và xoay. Không kèm va chạm.
+func put(part: RefCounted, by: Transform3D) -> void:
+	var turn := by.basis.inverse().transposed()
+	for i in part.vertices.size():
+		vertices.append(by * part.vertices[i])
+		normals.append((turn * part.normals[i]).normalized())
+		colors.append(part.colors[i])
+
+
+## Như leaf() nhưng hình do `build` vẽ vào một Kit riêng, theo tọa độ lúc đóng.
+func flap(build: Callable, pivot: Vector3, turn: Vector3, slide := Vector3.ZERO) -> void:
+	var drawn: RefCounted = get_script().new()
+	build.call(drawn)
+	put(drawn, Transform3D.IDENTITY)
+	var part: RefCounted = get_script().new()
+	part.put(drawn, Transform3D(Basis.IDENTITY, -pivot))
+	leaves.append([part, pivot, turn, slide])
 
 
 ## Thanh vuông nối hai điểm.
