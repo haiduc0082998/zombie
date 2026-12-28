@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/item_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/water_filter_mesh.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"water_filter"
+display_name = "Lõi lọc"
+description = "Vải và than củi: lọc một chai nước. Bớt đục, bớt hóa chất, chỉ bớt một phần vi khuẩn."
+max_stack = 5
+mesh = ExtResource("2")

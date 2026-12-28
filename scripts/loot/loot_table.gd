@@ -22,4 +22,5 @@ func fill(inventory: Inventory) -> void:
 		var item := entry.item.make_instance()
 		if item is WeaponData:
 			item.set_found_rounds(random.randi_range(0, item.magazine_size))
+		item.wear_as_found(random, ItemAging.hours_now())
 		inventory.add(item, random.randi_range(entry.min_count, entry.max_count))

@@ -9,6 +9,8 @@ const SIZE := 52.0
 const COLOR_EMPTY := Color(0.13, 0.12, 0.09, 0.92)
 const COLOR_HOVER := Color(0.27, 0.24, 0.17, 0.95)
 const COLOR_BORDER := Color(0.33, 0.3, 0.22, 1.0)
+## Màu tên món theo ItemData.state_level().
+const COLOR_STATES: Array[Color] = [Color.WHITE, Color(1.0, 0.82, 0.35), Color(1.0, 0.42, 0.35)]
 const COLOR_HELD := Color(0.95, 0.75, 0.3, 1.0)
 
 ## Chữ mờ hiện khi ô trống.
@@ -52,7 +54,7 @@ func show_item(item: ItemData, count: int, icons: ItemIcons, is_held := false) -
 	_has_item = item != null
 	_icon.texture = icons.icon_for(item) if item else null
 	_title.text = item.display_name if item else placeholder
-	_title.modulate.a = 1.0 if item else 0.45
+	_title.modulate = COLOR_STATES[item.state_level()] if item else Color(1, 1, 1, 0.45)
 	_style.border_color = COLOR_HELD if is_held else COLOR_BORDER
 	var gun := item as WeaponData
 	if gun and not gun.is_melee:

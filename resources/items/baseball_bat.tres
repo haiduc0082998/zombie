@@ -25,3 +25,4 @@ aim_fov = 75.0
 noise_radius = 0.0
 grip_position = Vector3(0, -0.01, 0.1)
 support_position = Vector3(0, -0.01, -0.02)
+can_rust = false

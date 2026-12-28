@@ -24,6 +24,8 @@ const MAX_POISON_SECONDS := 20.0
 const ASLEEP_EFFORT := 0.6
 const ASLEEP_HEALING := 2.0
 const REPORT_INTERVAL := 0.5
+## Uống nước đầy hóa chất thì trúng độc chừng này giây.
+const CHEMICAL_POISON_SECONDS := 25.0
 ## Còn dưới mức này thì cơ thể mới nhận thêm muối, đạm, vitamin khi đã no.
 const NUTRIENT_WANTED := 60.0
 ## Hai câu báo cách nhau ít nhất chừng này giây; khỏi rồi mắc lại quá nhanh thì không báo lại.
@@ -156,7 +158,7 @@ func advance(delta: float) -> void:
 		return
 	var effort := ASLEEP_EFFORT if is_asleep else sprint_drain_multiplier if is_sprinting else 1.0
 	nutrition.advance(delta, effort)
-	hydration.advance(delta, effort, is_sprinting, temperature.sweat())
+	hydration.advance(delta, effort, is_sprinting, temperature.sweat() + illness.fluid_loss())
 	_advance_stamina(delta)
 	temperature.advance(delta, chill, hotness, insulation, is_near_fire, is_sprinting)
 	if not is_asleep:
@@ -326,7 +328,8 @@ func consume(item: ItemData) -> bool:
 	if stamina >= recovered_stamina:
 		is_exhausted = false
 	energy_left = maxf(energy_left, item.energy_seconds)
-	nutrition.take(item.hunger_restore, item.protein_restore, item.vitamin_restore)
+	var share := item.nutrient_factor()
+	nutrition.take(item.hunger_restore * share, item.protein_restore * share, item.vitamin_restore * share)
 	hydration.take(item.thirst_restore, item.salt_restore)
 	temperature.drink(item.thirst_restore)
 	if helps_illness:
@@ -335,6 +338,9 @@ func consume(item: ItemData) -> bool:
 		bleed_left = 0.0
 	if helps_poison:
 		poison_left = 0.0
+	illness.swallow(item.microbe_dose())
+	if item.chemical_dose() > 0.0:
+		add_poison(item.chemical_dose() * CHEMICAL_POISON_SECONDS)
 	_set_health(health + item.health_restore)
 	_refresh_report()
 	changed.emit()

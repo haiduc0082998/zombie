@@ -102,7 +102,7 @@ Làm lần lượt. Xong và chơi thử ổn một giai đoạn mới sang giai
 - [ ] Tách bàn ghế gắn liền ở các nhà khác thành đồ rời như căn hộ của người chơi
 - [ ] Người làm game chơi thử căn cứ, chỉnh độ khó của boss và đặc công
 
-## 7. Sinh tồn khoa học (đang làm: xong 7.1)
+## 7. Sinh tồn khoa học (đang làm: xong 7.1, 7.2)
 Cơ thể, tài nguyên và môi trường tác động qua lại: quan sát, thử nghiệm, hiểu quy luật, quyết định, chịu hậu quả. Zombie không còn là mối nguy duy nhất.
 
 Nguyên tắc: mỗi hệ thống một module nhỏ, tính bằng `advance(delta)` như `Illness` để test không cần cảnh; mở rộng `SurvivalStats`, `Illness`, `WorldClock`, `Community` chứ không viết lại; bản lưu cũ vẫn tải được; làm và test xong từng bước mới sang bước sau.
@@ -119,17 +119,17 @@ Mỗi mảng một module trong `scripts/survival/`, `SurvivalStats` cho chúng 
 - [ ] Chơi thử vài ngày liền để chỉnh tốc độ buồn ngủ, nóng và thiếu chất
 
 ### 7.2 Hóa học tài nguyên
-Đã có: mỗi món là một `ItemData` chung chỉ số. Chưa có: chất lượng riêng cho từng món trong túi, nguồn nước lấy được.
-- [ ] Chất lượng đi theo từng món khi cất, chia chồng, đổi, lưu và tải
-- [ ] Nước: độ đục, vi khuẩn, hóa chất; lấy ở hồ, sông, hứng mưa; lắng, lọc, đun, khử trùng mỗi cách chỉ xử lý một phần
-- [ ] Thực phẩm: tươi, ôi, hỏng; chậm lại khi lạnh, khô hoặc đóng hộp
-- [ ] Kim loại: gỉ khi ẩm, lau dầu thì chậm lại; ảnh hưởng độ bền
-- [ ] Hóa chất: tính chất và phản ứng ở mức luật chơi, có cảnh báo nguy hiểm
+- [x] Chất lượng đi theo từng món khi cất, chia chồng, đổi, lưu và tải
+- [x] Nước: độ đục, vi khuẩn, hóa chất; lấy ở hồ, giếng, đầm, đài phun, hứng mưa; lắng, lọc, đun, khử trùng mỗi cách chỉ xử lý một phần
+- [x] Thực phẩm: tươi, ôi, hỏng; chậm lại khi lạnh, khô hoặc đóng hộp
+- [x] Kim loại: gỉ khi ẩm, lau dầu thì chậm lại; dao cùn đi, súng kẹt đạn
+- [x] Hóa chất: tính chất và phản ứng ở mức luật chơi, có cảnh báo nguy hiểm
+- [ ] Chơi thử để chỉnh tốc độ ôi, gỉ và lượng lõi lọc, viên khử trùng lục được
 
 ### 7.3 Y học
 Đã có: viêm, nhiễm trùng, cảm lạnh, viêm phổi và bốn loại thuốc (`Illness`).
 - [ ] Tách nguyên nhân với triệu chứng: sốt, ho, đau bụng có thể do nhiều bệnh
-- [ ] Bệnh đường ruột từ nước bẩn và đồ ăn hỏng
+- [x] Bệnh đường ruột từ nước bẩn và đồ ăn hỏng
 - [ ] Thuốc đúng bệnh mới có tác dụng, có giới hạn liều; nghỉ, ấm, ăn đủ thì nhanh khỏi
 - [ ] Khám: đo nhiệt độ, xem vết thương, hỏi đã ăn uống gì, rồi người chơi tự kết luận
 - [ ] Thành viên cộng đồng cũng mắc bệnh

@@ -119,17 +119,17 @@ static func read_latest() -> Dictionary:
 
 # --- Vật phẩm ---
 
-## Đồ thường chỉ cần id; súng nhớ thêm số đạn và phụ kiện.
+## Đồ thường chỉ cần id; đồ ăn, nước và kim loại nhớ thêm tình trạng, súng nhớ số đạn và phụ kiện.
 static func pack_item(item: ItemData) -> Variant:
 	if item == null:
 		return null
 	var gun := item as WeaponData
 	if gun == null or gun.is_melee:
-		return String(item.id)
+		return {"id": String(item.id), "state": item.pack_state()} if item.has_state() else String(item.id)
 	var parts := {}
 	for slot in gun.attachments:
 		parts[int(slot)] = String(gun.attachments[slot].id)
-	return {"id": String(gun.id), "rounds": gun.rounds_loaded, "endless": gun.infinite_ammo, "parts": parts}
+	return {"id": String(gun.id), "rounds": gun.rounds_loaded, "endless": gun.infinite_ammo, "parts": parts, "state": gun.pack_state()}
 
 
 ## null nếu món này không còn trong game.
@@ -141,6 +141,9 @@ static func unpack_item(packed: Variant) -> ItemData:
 		return null
 	var item: ItemData = (load(ITEM_PATH % id) as ItemData).make_instance()
 	if packed is Dictionary:
+		# Bản lưu cũ không có tình trạng.
+		item.unpack_state(packed.get("state", {}))
+	if packed is Dictionary and packed.has("parts"):
 		var gun := item as WeaponData
 		for slot: int in packed["parts"]:
 			var part := unpack_item(packed["parts"][slot]) as AttachmentData

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/item_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/empty_bottle_mesh.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"empty_bottle"
+display_name = "Chai rỗng"
+description = "Nhìn vào hồ, giếng, đài phun hay thùng hứng mưa rồi nhấn E để múc nước."
+max_stack = 5
+mesh = ExtResource("2")

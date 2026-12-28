@@ -6,6 +6,9 @@ signal changed
 
 @export var capacity := 12
 
+## Đồ trong này đã được tính tuổi tới giờ nào, xem ItemAging; âm = chưa tính lần nào.
+var aged_to := -1.0
+
 var _items: Array[ItemData] = []
 var _counts: Array[int] = []
 
@@ -22,9 +25,12 @@ func add(item: ItemData, amount := 1) -> int:
 	for slot in range(capacity):
 		if left <= 0:
 			break
-		if _items[slot] != item:
+		if _items[slot] == null or not _items[slot].can_stack(item):
 			continue
 		var moved := mini(left, item.max_stack - _counts[slot])
+		if moved <= 0:
+			continue
+		_items[slot].blend(item, _counts[slot], moved)
 		_counts[slot] += moved
 		left -= moved
 	# Đặt phần còn lại vào ô trống.
@@ -33,7 +39,7 @@ func add(item: ItemData, amount := 1) -> int:
 			break
 		if _items[slot] != null:
 			continue
-		_items[slot] = item
+		_items[slot] = item.split()
 		_counts[slot] = mini(left, item.max_stack)
 		left -= _counts[slot]
 	if left != amount:
@@ -43,11 +49,14 @@ func add(item: ItemData, amount := 1) -> int:
 
 ## Đặt vào đúng một ô (trống hoặc cùng loại). Trả về số lượng không chứa hết.
 func put_at(slot: int, item: ItemData, amount: int) -> int:
-	if _items[slot] != null and _items[slot] != item:
+	if _items[slot] != null and not _items[slot].can_stack(item):
 		return amount
 	var moved := mini(amount, item.max_stack - _counts[slot])
 	if moved > 0:
-		_items[slot] = item
+		if _items[slot]:
+			_items[slot].blend(item, _counts[slot], moved)
+		else:
+			_items[slot] = item.split()
 		_counts[slot] += moved
 		changed.emit()
 	return amount - moved
@@ -58,7 +67,7 @@ func has_room(item: ItemData, amount: int) -> bool:
 	for slot in capacity:
 		if _items[slot] == null:
 			room += item.max_stack
-		elif _items[slot] == item:
+		elif _items[slot].can_stack(item):
 			room += item.max_stack - _counts[slot]
 	return room >= amount
 
@@ -76,7 +85,7 @@ func remove_at(slot: int, amount := 1) -> void:
 func take(item: ItemData, amount: int) -> int:
 	var taken := 0
 	for slot in capacity:
-		if _items[slot] == item and taken < amount:
+		if taken < amount and _items[slot] and _items[slot].is_kind(item):
 			var moved := mini(amount - taken, _counts[slot])
 			taken += moved
 			remove_at(slot, moved)
@@ -93,6 +102,20 @@ func move_to(slot: int, other: Inventory, amount: int) -> bool:
 	if moved > 0:
 		remove_at(slot, moved)
 	return moved > 0
+
+
+## Cho đồ cũ đi tới giờ `now`; `weather` xem ItemAging.climate().
+func age_to(now: float, weather: Vector2) -> void:
+	var hours := now - aged_to if aged_to >= 0.0 else 0.0
+	aged_to = now
+	if hours <= 0.0:
+		return
+	var has_changed := false
+	for item in _items:
+		if item and item.age(hours, weather.x, weather.y):
+			has_changed = true
+	if has_changed:
+		changed.emit()
 
 
 ## Đổi số ô. Đồ ở phần bị cắt được dồn vào ô trống phía trước;
@@ -154,6 +177,6 @@ func unpack(packed: Array) -> void:
 func total_of(item: ItemData) -> int:
 	var total := 0
 	for slot in range(capacity):
-		if _items[slot] == item:
+		if _items[slot] and _items[slot].is_kind(item):
 			total += _counts[slot]
 	return total

@@ -11,6 +11,8 @@ var grid := Inventory.new()
 var held: ItemData
 var held_count := 0
 
+var _reaction := Chemistry.Reaction.NONE
+var _reaction_left := 0.0
 var _player: Player
 var _icons: ItemIcons
 var _grid_view := InventoryGrid.new()
@@ -150,7 +152,7 @@ func press(from: Inventory, slot: int, button: MouseButton) -> void:
 			var taken := count if button == MOUSE_BUTTON_LEFT else ceili(count / 2.0)
 			from.remove_at(slot, taken)
 			_hold(item, taken)
-	elif item == null or item == held:
+	elif item == null or item.can_stack(held):
 		var placed := held_count if button == MOUSE_BUTTON_LEFT else 1
 		_hold(held, held_count - placed + from.put_at(slot, held, placed))
 	elif button == MOUSE_BUTTON_LEFT:
@@ -174,7 +176,7 @@ func take_result(all := false) -> void:
 			_player.inventory.add(item, count)
 		elif held == null:
 			_hold(item, count)
-		elif held == item and held_count + count <= item.max_stack:
+		elif held.can_stack(item) and held_count + count <= item.max_stack:
 			_hold(held, held_count + count)
 		else:
 			break
@@ -222,9 +224,56 @@ func _can_afford(index: int) -> bool:
 	return true
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if visible and _reaction != Chemistry.Reaction.NONE:
+		_reaction_left -= delta
+		_warn()
+		if _reaction_left <= 0.0:
+			_react()
 	if held:
 		_cursor.global_position = get_global_mouse_position() - _cursor.size / 2.0
+
+
+## Chất kỵ nhau đang nằm chung trên lưới, xem Chemistry.
+func reaction() -> Chemistry.Reaction:
+	return _reaction
+
+
+func _check_reaction() -> void:
+	var items: Array[ItemData] = []
+	for slot in grid.capacity:
+		if grid.item_at(slot):
+			items.append(grid.item_at(slot))
+	var found := Chemistry.reaction_of(items)
+	if found == _reaction:
+		return
+	_reaction = found
+	_reaction_left = Chemistry.REACTION_SECONDS
+	_hint.remove_theme_color_override("font_color")
+	_hint.text = HINT
+	if found != Chemistry.Reaction.NONE:
+		_hint.add_theme_color_override("font_color", Color(1.0, 0.35, 0.3))
+		Sfx.play(self, "wrong")
+		_warn()
+
+
+func _warn() -> void:
+	_hint.text = "%s! Còn %d giây" % [Chemistry.WARNINGS[_reaction], ceili(maxf(_reaction_left, 0.0))]
+
+
+# Các chất tham gia phản ứng mất hết, đồ khác trả về túi.
+func _react() -> void:
+	var happened := _reaction
+	for slot in grid.capacity:
+		if grid.item_at(slot) and grid.item_at(slot).hazards:
+			grid.remove_at(slot, grid.count_at(slot))
+	_player.close_menus()
+	var is_gas := happened == Chemistry.Reaction.TOXIC_GAS
+	var data: ThrowableData = load("res://resources/items/%s.tres" % ("grenade_gas" if is_gas else "molotov")).duplicate()
+	data.radius = 2.5
+	data.seconds = 8.0
+	HazardZone.create(_player.get_parent(), _player.global_position, HazardZone.Kind.GAS if is_gas else HazardZone.Kind.FIRE, data, _player)
+	_player.notified.emit("Khí độc bốc lên, chạy ra chỗ thoáng!" if happened == Chemistry.Reaction.TOXIC_GAS else "Hỗn hợp bốc cháy, lùi ra!")
 
 
 func _hold(item: ItemData, count: int) -> void:
@@ -237,6 +286,7 @@ func _hold(item: ItemData, count: int) -> void:
 
 
 func _refresh() -> void:
+	_check_reaction()
 	if not visible or _player == null:
 		return
 	var index := current()
@@ -246,7 +296,8 @@ func _refresh() -> void:
 
 
 func _describe(item: ItemData) -> void:
-	_hint.text = "%s: %s" % [item.display_name, item.description] if item else HINT
+	if _reaction == Chemistry.Reaction.NONE:
+		_hint.text = item.full_text() if item else HINT
 
 
 func _describe_recipe(index: int) -> void:

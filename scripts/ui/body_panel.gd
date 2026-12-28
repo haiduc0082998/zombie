@@ -85,7 +85,7 @@ func refresh() -> void:
 		_fills[i].bg_color = BAD if values[i] < BAD_LEVEL else FAIR if values[i] < FAIR_LEVEL else GOOD
 	var lines: PackedStringArray = []
 	for ill in _stats.illness.names():
-		lines.append("•  %s: cần thuốc, xem mô tả từng loại trong túi" % ill)
+		lines.append("•  %s: %s" % [ill, Illness.ADVICE[ill]])
 	for id in _stats.conditions:
 		lines.append("•  %s: %s" % [BodyReport.title(id), BodyReport.advice(id)])
 	_advice.text = "\n".join(lines) if lines else "Cơ thể đang ổn."

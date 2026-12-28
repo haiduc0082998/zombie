@@ -78,6 +78,27 @@ Giữa trưa, nhất là ở sa mạc, mặc đồ dày hoặc chạy nhiều th
 
 Ngủ thì thời gian trôi nhanh, vẫn đói khát, vết thương lành nhanh hơn. Đang có địch gần đó, đang chảy máu, đang run hoặc đêm trăng máu thì không ngủ được; bầy đêm lúc 22 giờ sẽ làm bạn giật mình dậy.
 
+### Nước, đồ ăn, vũ khí và hóa chất
+
+Mỗi món có tình trạng riêng, xem khi rê chuột vào nó trong túi; tên vàng là tạm được, tên đỏ là xấu.
+
+**Nước.** Uống hết nước đóng chai thì giữ lại vỏ. Cầm chai rỗng tới hồ, giếng, đầm, đài phun, máng nước rồi nhấn E, hoặc dựng thùng hứng mưa (B, 4 gỗ và 2 sắt vụn) ngoài trời. Nhấn vào chai nước trong túi để xử lý; mỗi cách chỉ được một phần:
+
+| Cách | Bớt đục | Bớt vi khuẩn | Bớt hóa chất | Cần |
+|---|---|---|---|---|
+| Để yên vài giờ | Một ít | Không | Không | |
+| Lọc | Nhiều | Một phần | Phần lớn | Lõi lọc (chế từ băng gạc và gỗ, được 2) |
+| Đun | Không | Hết | Không, còn đặc thêm | Đứng cạnh đống lửa đang cháy |
+| Viên khử trùng | Không | Gần hết nếu nước trong, một nửa nếu đục | Không | Viên khử trùng |
+
+Vi khuẩn không nhìn thấy được, nên nước trong chưa chắc đã sạch. Nước quanh xác tàu ở đầm có dầu: phải lọc.
+
+**Đồ ăn.** Bánh mì, nước cam mau hỏng; bim bim, bánh quy, bò khô, sô cô la để được lâu; đồ hộp, mì ly và nước ngọt không hỏng. Trời nóng hay dính mưa thì hỏng nhanh, lạnh thì chậm. Ăn đồ ôi hoặc hỏng thì đau bụng.
+
+**Vũ khí.** Kim loại gỉ dần, dính mưa thì rất nhanh. Dao rìu gỉ đánh yếu đi, súng gỉ quá 25% thì hay kẹt (nhấn R để gỡ). Dầu lau súng bớt gỉ và chống gỉ hai ngày; axit tẩy hết gỉ nhưng sau đó phải tra dầu.
+
+**Hóa chất.** Xem nhãn ⚠. Đừng để chung trên bàn chế tạo chất oxy hóa với axit hay chất dễ cháy: có 5 giây để gỡ ra.
+
 ### Bệnh và thuốc
 
 | Bệnh | Vì sao | Ảnh hưởng | Chữa |
@@ -86,6 +107,7 @@ Ngủ thì thời gian trôi nhanh, vẫn đói khát, vết thương lành nhan
 | Nhiễm trùng, nhiễm trùng máu | Để viêm lâu | Đi chậm, mau mệt; nặng thì mất máu dần | Kháng sinh |
 | Cảm lạnh | Run vì lạnh gần một phút | Mau mệt, ho làm zombie gần đó nghe thấy | Thuốc cảm, hoặc giữ ấm cho tự khỏi |
 | Viêm phổi | Đang cảm mà vẫn để lạnh | Chậm, mệt, mất máu dần | Kháng sinh |
+| Đau bụng, nhiễm khuẩn ruột | Uống nước bẩn, ăn đồ ôi hỏng; một lúc sau mới đau | Mất nước và muối nhanh, mau mệt; nặng thì máu không tự hồi | Uống nước sạch và gói bù khoáng, chờ tự khỏi; kháng sinh |
 
 Bị cắn thì băng ngay là không sao; bôi cồn lúc đang chảy máu cũng chặn được viêm. Thuốc giảm đau giúp đi lại bình thường và hết ho trong 2 phút nhưng không chữa bệnh. Thuốc có trong tủ thuốc, nhà dân, trường học, khu quân sự và trạm buôn.
 
@@ -149,6 +171,7 @@ godot --headless --fixed-fps 60 --path . --script res://tests/building_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/zombie_types_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/illness_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/body_test.gd
+godot --headless --fixed-fps 60 --path . --script res://tests/resource_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/mutant_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/look_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/blood_moon_test.gd

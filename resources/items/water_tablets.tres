@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/item_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/water_tablets_mesh.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"water_tablets"
+display_name = "Viên khử trùng nước"
+description = "Một viên diệt khuẩn cho một chai nước trong. Nước đục thì kém tác dụng."
+max_stack = 6
+mesh = ExtResource("2")
+hazards = 2

@@ -10,4 +10,4 @@ display_name = "Can xăng"
 description = "Đổ vào máy phát điện."
 max_stack = 3
 mesh = ExtResource("2")
-
+hazards = 1

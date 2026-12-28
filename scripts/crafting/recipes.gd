@@ -12,6 +12,7 @@ const KEYS: Dictionary[String, StringName] = {
 const LIST: Array[Array] = [
 	[&"mask", 1, ["SBS", " S "]],
 	[&"bandage", 2, ["K"]],
+	[&"water_filter", 2, ["B", "W", "B"]],
 	[&"medkit", 1, [" B ", "BSB", " B "]],
 	[&"knife", 1, ["S", "W"]],
 	[&"machete", 1, ["S", "S", "W"]],

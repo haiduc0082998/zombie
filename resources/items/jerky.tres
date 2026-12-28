@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="ItemData" format=3]
+[gd_resource type="Resource" script_class="FoodData" format=3]
 
-[ext_resource type="Script" path="res://scripts/inventory/item_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/inventory/food_data.gd" id="1"]
 [ext_resource type="ArrayMesh" path="res://assets/items/jerky_mesh.tres" id="2"]
 
 [resource]
@@ -14,3 +14,4 @@ hunger_restore = 32.0
 thirst_restore = -8.0
 salt_restore = 18.0
 protein_restore = 34.0
+shelf_hours = 360.0

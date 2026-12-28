@@ -43,7 +43,8 @@ static func take_food(inventory: Inventory) -> ItemData:
 		return null
 	for slot in inventory.capacity:
 		var item := inventory.item_at(slot)
-		if item and item.hunger_restore > 0.0:
+		# Không ai ăn đồ đã hỏng.
+		if item and item.hunger_restore > 0.0 and item.state_level() < 2:
 			if not item.is_infinite:
 				inventory.remove_at(slot)
 			return item
@@ -53,6 +54,6 @@ static func take_food(inventory: Inventory) -> ItemData:
 static func food_count(inventory: Inventory) -> int:
 	var total := 0
 	for slot in inventory.capacity:
-		if inventory.item_at(slot) and inventory.item_at(slot).hunger_restore > 0.0:
+		if inventory.item_at(slot) and inventory.item_at(slot).hunger_restore > 0.0 and inventory.item_at(slot).state_level() < 2:
 			total += inventory.count_at(slot)
 	return total

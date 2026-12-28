@@ -40,6 +40,13 @@ enum Kind {
 @export var salt_restore := 0.0
 @export var protein_restore := 0.0
 @export var vitamin_restore := 0.0
+## Còn lại sau khi dùng, ví dụ vỏ chai.
+@export var leftover: ItemData
+## Lau vũ khí bằng kim loại: bớt gỉ chừng này, và chống gỉ trong chừng này giờ.
+@export var rust_removal := 0.0
+@export var oil_hours := 0.0
+## Xem Chemistry.
+@export_flags("Dễ cháy", "Oxy hóa", "Axit") var hazards := 0
 ## Dùng bao nhiêu lần cũng không hết.
 @export var is_infinite := false
 
@@ -58,3 +65,88 @@ func nutrition_text() -> String:
 ## đồ có trạng thái riêng (như súng còn bao nhiêu đạn) thì ghi đè để tạo bản sao.
 func make_instance() -> ItemData:
 	return self
+
+
+# --- Trạng thái riêng của từng món (độ tươi, nước bẩn, gỉ). Lớp con ghi đè; đồ thường không có gì ---
+
+func has_state() -> bool:
+	return false
+
+
+## Cùng một loại, không kể trạng thái. Súng và đồ có số riêng thì mỗi khẩu là một món khác nhau.
+func is_kind(other: ItemData) -> bool:
+	return self == other or (other != null and has_state() and max_stack > 1 and id == other.id)
+
+
+## Nằm chung một ô được.
+func can_stack(other: ItemData) -> bool:
+	return self == other
+
+
+## Bản để đặt vào một ô mới; đồ có trạng thái thì mỗi ô giữ một bản sao.
+func split() -> ItemData:
+	return self
+
+
+## Trộn thêm `other_count` món vào chồng này: trạng thái thành trung bình của cả hai.
+func blend(_other: ItemData, _own_count: int, _other_count: int) -> void:
+	pass
+
+
+## Để đó `hours` giờ; `heat`, `damp` xem ItemAging.climate(). Trả về true nếu có gì đổi.
+func age(_hours: float, _heat: float, _damp: float) -> bool:
+	return false
+
+
+## Lục được trong tủ thì đã cũ sẵn.
+func wear_as_found(_random: RandomNumberGenerator, _hours_passed: float) -> void:
+	pass
+
+
+## 0 = tốt, 1 = tạm, 2 = xấu.
+func state_level() -> int:
+	return 0
+
+
+func state_text() -> String:
+	return ""
+
+
+## Mô tả đầy đủ cho bảng túi đồ: công dụng, tình trạng, thành phần, cảnh báo.
+func full_text() -> String:
+	var parts: PackedStringArray = ["%s: %s" % [display_name, description]]
+	if state_text():
+		parts.append("Tình trạng: %s" % state_text())
+	if nutrition_text():
+		parts.append("[%s]" % nutrition_text())
+	var warning := Chemistry.label_of(self)
+	if warning:
+		parts.append("⚠ %s" % warning)
+	return "   ".join(parts)
+
+
+## Đồ hỏng thì còn bấy nhiêu chất.
+func nutrient_factor() -> float:
+	return 1.0
+
+
+## Lượng vi khuẩn và hóa chất nuốt vào, 0 tới 1.
+func microbe_dose() -> float:
+	return 0.0
+
+
+func chemical_dose() -> float:
+	return 0.0
+
+
+## Nhân vào giá bán.
+func value_factor() -> float:
+	return 1.0
+
+
+func pack_state() -> Dictionary:
+	return {}
+
+
+func unpack_state(_state: Dictionary) -> void:
+	pass

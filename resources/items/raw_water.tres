@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="WaterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/water_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/raw_water_mesh.tres" id="2"]
+[ext_resource type="Resource" path="res://resources/items/empty_bottle.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"raw_water"
+display_name = "Nước tự lấy"
+description = "Nhấn vào để xem, lọc, đun, khử trùng hoặc uống liều."
+max_stack = 3
+mesh = ExtResource("2")
+thirst_restore = 35.0
+leftover = ExtResource("3")

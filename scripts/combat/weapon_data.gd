@@ -65,7 +65,19 @@ extends ItemData
 @export var grip_mount := Vector3(0.0, -0.025, -0.24)
 @export var magazine_mount := Vector3(0.0, -0.15, -0.08)
 
+@export_group("Độ bền")
+## Kim loại thì gỉ; gỗ thì không.
+@export var can_rust := true
+
 @export_storage var rounds_loaded := 0
+## 0 = sáng loáng, 100 = gỉ hết.
+@export_storage var rust := 0.0
+## Lớp dầu còn chống gỉ chừng này giờ.
+@export_storage var oil_left := 0.0
+## Vừa tẩy bằng axit: sạch gỉ nhưng trơ kim loại, mau gỉ lại cho tới khi tra dầu.
+@export_storage var is_bare := false
+@export_storage var is_jammed := false
+@export_storage var _grit := 0.0
 @export_storage var attachments: Dictionary[AttachmentData.Slot, AttachmentData] = {}
 ## Hình của súng khi chưa gắn gì; null nếu chưa từng gắn.
 @export_storage var _bare_mesh: Mesh
@@ -80,6 +92,88 @@ func make_instance() -> ItemData:
 	if is_disposable:
 		copy.rounds_loaded = magazine_size
 	return copy
+
+
+const RUSTY := 25.0
+const VERY_RUSTY := 60.0
+## Mỗi giờ: ở chỗ khô, và thêm khi dính mưa.
+const DRY_RUST := 0.12
+const WET_RUST := 2.4
+const OIL_PROTECTION := 0.12
+const BARE_FACTOR := 2.5
+## Dao rìu gỉ hết thì còn chừng này sát thương.
+const BLUNT_POWER := 0.6
+## Súng gỉ hết thì cứ khoảng 15 phát kẹt một lần.
+const JAM_PER_SHOT := 0.065
+
+
+func has_state() -> bool:
+	return can_rust
+
+
+func age(hours: float, _heat: float, damp: float) -> bool:
+	if not can_rust:
+		return false
+	var oiled := minf(oil_left, hours)
+	oil_left -= oiled
+	var rate := (DRY_RUST + WET_RUST * damp) * (BARE_FACTOR if is_bare else 1.0)
+	rust = minf(rust + rate * (oiled * OIL_PROTECTION + hours - oiled), 100.0)
+	return true
+
+
+func wear_as_found(random: RandomNumberGenerator, _hours_passed: float) -> void:
+	if can_rust:
+		rust = random.randf_range(0.0, 45.0)
+
+
+## Lau bằng dầu hoặc thuốc tẩy gỉ.
+func maintain(item: ItemData) -> void:
+	rust = maxf(rust - item.rust_removal, 0.0)
+	oil_left = item.oil_hours
+	is_bare = item.oil_hours <= 0.0
+	is_jammed = false
+
+
+## Sát thương sau khi tính gỉ; chỉ vũ khí cận chiến bị cùn.
+func power() -> float:
+	return damage * (lerpf(1.0, BLUNT_POWER, rust / 100.0) if is_melee else 1.0)
+
+
+## Gọi sau mỗi phát bắn. Gỉ càng nặng thì càng mau kẹt; không may rủi nên thấy súng gỉ là biết trước.
+func count_shot() -> void:
+	_grit += maxf(rust - RUSTY, 0.0) / (100.0 - RUSTY) * JAM_PER_SHOT
+	if _grit >= 1.0:
+		_grit = 0.0
+		is_jammed = true
+
+
+func state_level() -> int:
+	return 0 if rust < RUSTY else 1 if rust < VERY_RUSTY else 2
+
+
+func state_text() -> String:
+	if not can_rust:
+		return ""
+	var text := "Gỉ %d%%" % roundi(rust) if rust >= 1.0 else "Không gỉ"
+	if rust >= RUSTY:
+		text += ", đánh yếu đi" if is_melee else ", dễ kẹt đạn"
+	return text + (", còn dầu %d giờ" % ceili(oil_left) if oil_left > 0.0 else ", trơ kim loại, cần tra dầu" if is_bare else "")
+
+
+func value_factor() -> float:
+	return lerpf(1.0, 0.5, rust / 100.0)
+
+
+func pack_state() -> Dictionary:
+	return {"rust": rust, "oil": oil_left, "bare": is_bare, "jammed": is_jammed, "grit": _grit}
+
+
+func unpack_state(state: Dictionary) -> void:
+	rust = state.get("rust", 0.0)
+	oil_left = state.get("oil", 0.0)
+	is_bare = state.get("bare", false)
+	is_jammed = state.get("jammed", false)
+	_grit = state.get("grit", 0.0)
 
 
 ## Đặt số đạn có sẵn khi súng được tìm thấy; ống phóng dùng một lần thì luôn còn nguyên quả.

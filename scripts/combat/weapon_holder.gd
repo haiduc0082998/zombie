@@ -14,6 +14,7 @@ signal discarded(weapon: WeaponData)
 
 ## Tay run hết cỡ thì đạn lệch thêm chừng này độ.
 const TREMOR_DEGREES := 1.4
+const UNJAM_SECONDS := 1.0
 const HIP_POSITION := Vector3(0.17, -0.15, -0.38)
 const AIM_DISTANCE := 0.32
 const RELOAD_OFFSET := Vector3(0.0, -0.14, 0.0)
@@ -255,6 +256,11 @@ func try_fire() -> bool:
 		_start_swing()
 		Sfx.play(self, "swing", 0.0, 0.1)
 		return true
+	if equipped.is_jammed:
+		Sfx.play(self, "dry_fire")
+		notified.emit("Kẹt đạn vì gỉ! Nhấn R để gỡ, tra dầu cho khỏi kẹt nữa")
+		_cooldown = 0.3
+		return false
 	if not equipped.infinite_ammo and equipped.rounds_loaded <= 0:
 		Sfx.play(self, "dry_fire")
 		notified.emit("Băng đạn trống, nhấn R để nạp" if reserve_rounds() > 0 else "Hết đạn")
@@ -274,6 +280,7 @@ func try_fire() -> bool:
 	else:
 		for i in equipped.pellets:
 			_shoot_ray()
+	equipped.count_shot()
 	fired.emit(equipped.recoil())
 	changed.emit()
 	if equipped.is_disposable:
@@ -307,6 +314,12 @@ func _release_gas(at: Vector3, victim: Damageable) -> void:
 
 func start_reload() -> void:
 	if equipped == null or is_reloading or equipped.is_melee:
+		return
+	if equipped.is_jammed:
+		equipped.is_jammed = false
+		_cooldown = UNJAM_SECONDS
+		Sfx.play(self, "reload")
+		changed.emit()
 		return
 	if equipped.infinite_ammo:
 		notified.emit("Súng này không bao giờ hết đạn")
@@ -357,7 +370,7 @@ func _shoot_ray() -> void:
 		Sfx.play_at(self, "hit_hard", hit.position)
 	var damageable := Damageable.find_on(hit.collider)
 	if damageable:
-		damageable.apply_damage_at(hit.position, equipped.damage, _shooter, equipped.wall_damage, equipped.breaks_brick)
+		damageable.apply_damage_at(hit.position, equipped.power(), _shooter, equipped.wall_damage, equipped.breaks_brick)
 		if equipped.gas_damage > 0.0 and is_gas_ready() and hit.collider is CharacterBody3D:
 			_release_gas(hit.position, damageable)
 		if damageable.shows_hit_marker:

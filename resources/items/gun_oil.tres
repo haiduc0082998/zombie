@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/item_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/gun_oil_mesh.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"gun_oil"
+display_name = "Dầu lau súng"
+description = "Lau vũ khí đang cầm: bớt gỉ và chống gỉ trong hai ngày."
+max_stack = 3
+mesh = ExtResource("2")
+rust_removal = 20.0
+oil_hours = 48.0
+hazards = 1

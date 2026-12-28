@@ -20,6 +20,7 @@
 [ext_resource type="Script" path="res://scripts/ui/crafting_panel.gd" id="crafting"]
 
 [ext_resource type="Script" path="res://scripts/ui/body_panel.gd" id="body"]
+[ext_resource type="Script" path="res://scripts/ui/water_panel.gd" id="water"]
 
 [sub_resource type="StyleBoxFlat" id="violet"]
 bg_color = Color(0.62, 0.52, 0.85, 1)
@@ -470,6 +471,17 @@ anchor_bottom = 0.5
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("crafting")
+
+[node name="WaterPanel" type="PanelContainer" parent="."]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("water")
 
 [node name="BodyPanel" type="PanelContainer" parent="."]
 visible = false

@@ -103,7 +103,8 @@ func _fill(list: VBoxContainer, items: Inventory, is_buying: bool) -> void:
 		var button := Button.new()
 		button.name = "Slot%d" % slot
 		button.text = "%s%s (còn %d)   %d điểm" % [item.display_name, " x%d" % count if count > 1 else "", items.count_at(slot), price]
-		button.tooltip_text = item.description
+		button.tooltip_text = item.full_text()
+		button.modulate = ItemSlot.COLOR_STATES[item.state_level()]
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.clip_text = true
 		button.focus_mode = Control.FOCUS_NONE

@@ -5,6 +5,8 @@ extends StaticBody3D
 const GROUP := "campfires"
 const WOOD: ItemData = preload("res://resources/items/wood.tres")
 const CHECK_INTERVAL := 0.25
+## Đun sôi một chai nước tốn chừng này giây lửa.
+const BOIL_SECONDS := 12.0
 
 @export var warm_radius := 4.5
 ## Mỗi khúc gỗ cháy được bao nhiêu giây.
@@ -67,10 +69,15 @@ func is_burning() -> bool:
 
 
 static func is_warm_at(node: Node3D) -> bool:
+	return near(node) != null
+
+
+## Đống lửa đang cháy ở gần; null nếu không có.
+static func near(node: Node3D) -> Campfire:
 	for fire: Campfire in node.get_tree().get_nodes_in_group(GROUP):
 		if fire.is_burning() and fire.global_position.distance_to(node.global_position) <= fire.warm_radius:
-			return true
-	return false
+			return fire
+	return null
 
 
 func _on_interacted(by: Node3D) -> void:

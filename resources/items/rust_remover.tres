@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/item_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/rust_remover_mesh.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"rust_remover"
+display_name = "Axit tẩy gỉ"
+description = "Tẩy sạch gỉ cho vũ khí đang cầm. Kim loại trơ ra sẽ mau gỉ lại, nên tra dầu ngay sau đó."
+max_stack = 3
+mesh = ExtResource("2")
+rust_removal = 100.0
+hazards = 4

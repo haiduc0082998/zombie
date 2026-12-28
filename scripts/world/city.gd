@@ -92,6 +92,10 @@ func _start_clock(save: SaveGame) -> void:
 	var base := MilitaryBase.new()
 	base.setup(layout)
 	add_child(base)
+	var aging := ItemAging.new()
+	aging.setup(clock)
+	add_child(aging)
+	WaterSource.place_all(self, layout)
 	clock.hour_passed.connect(save.on_hour_passed)
 
 

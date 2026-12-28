@@ -28,6 +28,10 @@ func _initialize() -> void:
 	if OS.get_cmdline_user_args().has("medicine"):
 		quit()
 		return
+	_chemistry()
+	if OS.get_cmdline_user_args().has("chemistry"):
+		quit()
+		return
 	_items()
 	_gear_items()
 	_extra_weapons()
@@ -87,6 +91,74 @@ func _medicine() -> void:
 	vitamins.loft([[0.014, 0.0302, 0.0302], [0.06, 0.0302, 0.0302]], orange, 12)
 	vitamins.loft([[0.084, 0.025, 0.025], [0.106, 0.025, 0.025], [0.109, 0.022, 0.022]], green, 12)
 	_save_merged("items/vitamins_mesh", vitamins)
+
+
+## Chai nước, lõi lọc, viên khử trùng, dầu, axit và thùng hứng mưa. Chỉ dựng riêng nhóm này: `-- chemistry`.
+func _chemistry() -> void:
+	var white := Color(0.92, 0.92, 0.9)
+	var plastic := Color(0.72, 0.84, 0.9)
+	var blue := Color(0.2, 0.42, 0.75)
+	for is_full: bool in [false, true]:
+		var bottle := MeshMerger.new()
+		var body := plastic if not is_full else Color(0.55, 0.52, 0.34)
+		bottle.loft([[0.0, 0.028, 0.028], [0.006, 0.034, 0.034], [0.06, 0.034, 0.034], [0.066, 0.031, 0.031], [0.072, 0.034, 0.034],
+				[0.14, 0.034, 0.034], [0.18, 0.014, 0.014], [0.195, 0.013, 0.013]], body, 12)
+		if is_full:
+			bottle.loft([[0.132, 0.0345, 0.0345], [0.141, 0.0345, 0.0345], [0.181, 0.0145, 0.0145], [0.194, 0.0135, 0.0135]], plastic, 12)
+		bottle.loft([[0.192, 0.017, 0.017], [0.212, 0.0165, 0.0165]], blue, 12)
+		_save_merged("items/raw_water_mesh" if is_full else "items/empty_bottle_mesh", bottle)
+
+	var filter := MeshMerger.new()
+	filter.loft([[0.0, 0.03, 0.03], [0.004, 0.035, 0.035], [0.03, 0.035, 0.035]], white.darkened(0.12), 12)
+	filter.loft([[0.03, 0.032, 0.032], [0.085, 0.032, 0.032]], Color(0.13, 0.13, 0.14), 12)
+	filter.loft([[0.085, 0.035, 0.035], [0.112, 0.035, 0.035], [0.118, 0.012, 0.012], [0.135, 0.011, 0.011]], white.darkened(0.12), 12)
+	_save_merged("items/water_filter_mesh", filter)
+
+	# Vỉ bốn viên tròn, dải xanh in cảnh báo.
+	var tablets := MeshMerger.new()
+	tablets.box(Vector3(0.075, 0.003, 0.1), Vector3(0, 0.002, 0), SILVER)
+	tablets.box(Vector3(0.075, 0.0032, 0.018), Vector3(0, 0.0025, 0.041), blue)
+	for i in 4:
+		tablets.loft([[0.0, 0.013, 0.013], [0.006, 0.0125, 0.0125], [0.0085, 0.009, 0.009]], white, 10,
+				Transform3D(Basis.IDENTITY, Vector3(-0.018 + 0.036 * (i % 2), 0.0035, -0.03 + 0.036 * (i / 2))))
+	_save_merged("items/water_tablets_mesh", tablets)
+
+	var oil := MeshMerger.new()
+	oil.loft([[0.0, 0.034, 0.02], [0.005, 0.037, 0.023], [0.1, 0.037, 0.023], [0.112, 0.02, 0.016]], Color(0.75, 0.6, 0.12), 12)
+	oil.loft([[0.03, 0.0376, 0.0236], [0.075, 0.0376, 0.0236]], BLACK, 12)
+	oil.loft([[0.112, 0.012, 0.012], [0.122, 0.011, 0.011], [0.16, 0.0035, 0.0035]], Color(0.75, 0.15, 0.12), 10)
+	_save_merged("items/gun_oil_mesh", oil)
+
+	var acid := MeshMerger.new()
+	acid.loft([[0.0, 0.045, 0.03], [0.006, 0.05, 0.034], [0.12, 0.05, 0.034], [0.145, 0.018, 0.018], [0.155, 0.017, 0.017]], white, 12)
+	acid.loft([[0.035, 0.0508, 0.0348], [0.095, 0.0508, 0.0348]], Color(0.9, 0.45, 0.1), 12)
+	_turned_box(acid, Vector3(0.03, 0.03, 0.003), Vector3(0, 0.065, 0.0345), BLACK, Vector3(0, 0, 45))
+	acid.loft([[0.153, 0.021, 0.021], [0.176, 0.02, 0.02]], Color(0.75, 0.15, 0.12), 12)
+	_save_merged("items/rust_remover_mesh", acid)
+
+	# Thùng gỗ đai sắt, miệng hở để thấy mực nước.
+	var barrel := MeshMerger.new()
+	var staves := 14
+	for i in staves:
+		var turn := Basis(Vector3.UP, i * TAU / staves)
+		var tone := PLANK.darkened(0.12 * (i % 3))
+		barrel.loft([[0.0, 0.119, 0.02], [0.45, 0.123, 0.02], [0.92, 0.119, 0.02]], tone, 4,
+				Transform3D(turn, turn * Vector3(0, 0.02, 0.36)))
+	for height: float in [0.14, 0.76]:
+		for i in 20:
+			var turn := Basis(Vector3.UP, i * TAU / 20.0)
+			_turned_box(barrel, Vector3(0.126, 0.05, 0.012), turn * Vector3(0, 0, 0.388) + Vector3(0, height, 0), STEEL, Vector3(0, i * 18.0, 0))
+	barrel.loft([[0.03, 0.35, 0.35], [0.06, 0.35, 0.35]], PLANK.darkened(0.4), 14)
+	_save_merged("buildings/rain_barrel_mesh", barrel)
+	var surface := MeshMerger.new()
+	surface.loft([[-0.004, 0.345, 0.345], [0.0, 0.345, 0.345]], Color(0.24, 0.4, 0.47), 14)
+	_save_merged("buildings/rain_barrel_water_mesh", surface)
+
+
+func _turned_box(merger: MeshMerger, size: Vector3, at: Vector3, color: Color, degrees: Vector3) -> void:
+	var shape := BoxMesh.new()
+	shape.size = size
+	merger.add(shape, Transform3D(Basis.from_euler(degrees * PI / 180.0), at), color)
 
 
 func _cross(merger: MeshMerger, at: Vector3, size: float, color: Color) -> void:

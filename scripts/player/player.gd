@@ -241,16 +241,52 @@ func use_slot(slot: int) -> void:
 		_equip_from_bag(slot)
 	elif item is AttachmentData:
 		_attach_from_bag(slot)
+	elif item is WaterData:
+		open_water(slot)
+	elif item.rust_removal > 0.0 or item.oil_hours > 0.0:
+		_maintain_weapon(slot)
 	elif not stats.is_consumable(item):
 		notified.emit("Thứ này không dùng trực tiếp được")
-	elif stats.consume(item):
-		Sfx.play(self, "eat")
-		if not item.is_infinite:
-			inventory.remove_at(slot)
-		if item.energy_seconds > 0.0:
-			notified.emit("Tăng lực trong %d giây" % roundi(item.energy_seconds))
-	else:
+	elif not eat_from(slot):
 		notified.emit("Bạn chưa cần dùng thứ này")
+
+
+## Ăn, uống hoặc dùng thuốc một món trong ô. Trả về false nếu lúc này không cần.
+func eat_from(slot: int) -> bool:
+	var item := inventory.item_at(slot)
+	if item == null or not stats.consume(item):
+		return false
+	Sfx.play(self, "eat")
+	if not item.is_infinite:
+		inventory.remove_at(slot)
+	if item.leftover:
+		give(item.leftover, 1)
+	if item.energy_seconds > 0.0:
+		notified.emit("Tăng lực trong %d giây" % roundi(item.energy_seconds))
+	return true
+
+
+# Lau khẩu đang cầm; không cầm gì thì lau món gỉ nhất trên người.
+func _maintain_weapon(slot: int) -> void:
+	var item := inventory.item_at(slot)
+	var target := weapon.equipped if weapon.equipped and weapon.equipped.can_rust else null
+	if target == null:
+		for gear_slot: Equipment.Slot in Equipment.SLOT_KINDS:
+			var other := equipment.item_in(gear_slot) as WeaponData
+			if other and other.can_rust and (target == null or other.rust > target.rust):
+				target = other
+	if target == null:
+		notified.emit("Không có vũ khí kim loại nào trên người")
+		return
+	if (item.oil_hours <= 0.0 and target.rust < 1.0) or (item.oil_hours > 0.0 and target.rust < 1.0 and target.oil_left > item.oil_hours * 0.5):
+		notified.emit("%s chưa cần lau" % target.display_name)
+		return
+	target.maintain(item)
+	inventory.remove_at(slot)
+	Sfx.play(self, "equip")
+	weapon.changed.emit()
+	equipment.changed.emit()
+	notified.emit("%s: %s" % [target.display_name, target.state_text().to_lower()])
 
 
 # --- Ném, trúng đòn, dịch chuyển ---
@@ -419,6 +455,7 @@ func unpack(state: Dictionary) -> void:
 
 ## `on_close` được gọi một lần khi người chơi đóng bảng đồ.
 func open_storage(storage: Inventory, storage_name := "Kho", on_close := Callable()) -> void:
+	ItemAging.catch_up(storage)
 	_set_inventory_open(true, storage, storage_name)
 	_on_menu_closed = on_close
 
@@ -602,6 +639,12 @@ func open_map() -> void:
 		notified.emit("Chỗ này không có bản đồ")
 
 
+func open_water(slot: int) -> void:
+	_close_menus()
+	_hud.water_panel.open(self, slot)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
 func open_body() -> void:
 	_close_menus()
 	_hud.body_panel.open(stats)
@@ -612,6 +655,10 @@ func open_community() -> void:
 	_close_menus()
 	_hud.community_panel.open()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func close_menus() -> void:
+	_close_menus()
 
 
 func _close_menus() -> void:

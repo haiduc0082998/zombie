@@ -11,3 +11,4 @@ description = "Bôi lên vết thương đang chảy máu hoặc mới viêm. Kh
 max_stack = 3
 mesh = ExtResource("2")
 is_antiseptic = true
+hazards = 1

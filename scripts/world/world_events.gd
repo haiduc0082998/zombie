@@ -27,6 +27,8 @@ const TIPS: Array[String] = [
 	"Ai còn sống thì tìm giường, tìm người. Đừng ở một mình khi trời tối.",
 	"Trưa nắng thì tìm bóng râm. Mặc áo dày chạy giữa sa mạc là gục vì nóng.",
 	"Uống nước lã mãi cũng mệt: ăn thêm đồ mặn để bù muối.",
+	"Nước trong chưa chắc sạch. Lọc cho hết đục rồi đun, đừng tin vào mắt.",
+	"Mưa làm súng dao mau gỉ. Tra dầu vào, gỉ nặng là kẹt đạn đúng lúc cần.",
 	"Ngủ một giấc bằng cả nồi cà phê. Đóng cửa, dọn sạch quanh nhà rồi hãy nằm.",
 	"Ống giảm thanh giúp bạn không gọi cả khu phố tới.",
 ]

@@ -20,6 +20,7 @@ var _notice_tween: Tween
 @onready var trade_panel: TradePanel = $TradePanel
 @onready var map_panel: MapPanel = $MapPanel
 @onready var crafting_panel: CraftingPanel = $CraftingPanel
+@onready var water_panel: WaterPanel = $WaterPanel
 @onready var body_panel: BodyPanel = $BodyPanel
 @onready var war_view: WarView = $WarView
 @onready var hazard_view: HazardView = $HazardView
@@ -71,7 +72,7 @@ func bind(player: Player) -> void:
 func is_menu_open() -> bool:
 	return inventory_panel.visible or build_menu.visible or community_panel.visible or keypad.visible \
 			or trade_panel.visible or map_panel.visible or crafting_panel.visible or game_menu.visible \
-			or body_panel.visible
+			or body_panel.visible or water_panel.visible
 
 
 func close_menus() -> void:
@@ -82,6 +83,7 @@ func close_menus() -> void:
 	trade_panel.hide()
 	map_panel.hide()
 	body_panel.hide()
+	water_panel.hide()
 	if crafting_panel.visible:
 		crafting_panel.close()
 	if game_menu.visible:
@@ -130,6 +132,8 @@ func _refresh_weapon() -> void:
 	($WeaponIcon as TextureRect).texture = inventory_panel.icon_for(gun) if gun else null
 	if gun == null:
 		_ammo.text = ""
+	elif gun.is_jammed:
+		_ammo.text = "KẸT ĐẠN  [R] gỡ"
 	elif gun.gas_damage > 0.0:
 		_ammo.text = "%s  %s" % [gun.display_name, "[đầy khí]" if _weapon.is_gas_ready() else "[đang nạp]"]
 	elif gun.is_melee:
