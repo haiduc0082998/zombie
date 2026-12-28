@@ -30,6 +30,9 @@ const KICK_RECOVERY := 0.35
 const KICK_DISTANCE := 0.98
 const KICK_STEP_SPEED := 4.0
 const THROW_COOLDOWN := 0.7
+const THERMOMETER := &"thermometer"
+const RISKY_MSEC := 6000
+const OVERDOSE_WARNING := "Trong người còn nhiều %s, dùng thêm là quá liều. Nhấn lần nữa nếu vẫn muốn"
 
 @export var walk_speed := 3.5
 @export var sprint_speed := 5.5
@@ -62,6 +65,9 @@ var vehicle: Jeep
 ## Loại lựu đạn sẽ ném khi nhấn G.
 var throwable: ThrowableData
 var _throw_left := 0.0
+## Món thuốc vừa bị cảnh báo quá liều.
+var _risky_item: ItemData
+var _risky_until := 0
 ## Dấu tự đặt trên bản đồ, xem MapMarks.
 var marks: Array[Dictionary] = []
 
@@ -95,9 +101,12 @@ func _ready() -> void:
 	_hud.inventory_panel.drop_equipped_requested.connect(drop_equipped)
 	_hud.inventory_panel.detach_requested.connect(detach)
 	_hud.keypad.solved.connect(_close_menus)
+	_hud.body_panel.exam_requested.connect(open_exam)
+	_hud.community_panel.exam_requested.connect(open_exam)
 	stats.died.connect(_on_died)
 	stats.hurt.connect(Sfx.play.bind(self, "hurt", 0.0, 0.08))
-	stats.illness.worsened.connect(notified.emit)
+	stats.illness.worsened.connect(func(message: String) -> void: notified.emit(message + " (J: khám)"))
+	stats.illness.recovered.connect(notified.emit)
 	stats.noticed.connect(notified.emit)
 	stats.illness.coughed.connect(_on_coughed)
 	grapple.changed.connect(_on_grapple_changed)
@@ -243,12 +252,25 @@ func use_slot(slot: int) -> void:
 		_attach_from_bag(slot)
 	elif item is WaterData:
 		open_water(slot)
+	elif item.id == THERMOMETER:
+		open_exam()
 	elif item.rust_removal > 0.0 or item.oil_hours > 0.0:
 		_maintain_weapon(slot)
 	elif not stats.is_consumable(item):
 		notified.emit("Thứ này không dùng trực tiếp được")
-	elif not eat_from(slot):
+	elif is_dose_accepted(item, stats.illness) and not eat_from(slot):
 		notified.emit("Bạn chưa cần dùng thứ này")
+
+
+## Sắp quá liều thì cảnh báo và trả về false; nhấn lần nữa trong ít giây là tự chịu.
+func is_dose_accepted(item: ItemData, illness: Illness) -> bool:
+	if not illness.is_over_limit(item) or (_risky_item == item and Time.get_ticks_msec() < _risky_until):
+		_risky_item = null
+		return true
+	_risky_item = item
+	_risky_until = Time.get_ticks_msec() + RISKY_MSEC
+	notified.emit(OVERDOSE_WARNING % item.display_name.to_lower())
+	return false
 
 
 ## Ăn, uống hoặc dùng thuốc một món trong ô. Trả về false nếu lúc này không cần.
@@ -395,6 +417,7 @@ func camera_pitch() -> float:
 func _on_coughed() -> void:
 	Sfx.play(self, "cough", -4.0, 0.08)
 	get_tree().call_group("zombies", "hear_noise", global_position, COUGH_NOISE)
+	Contagion.spread(self, stats.illness, "bạn")
 
 
 func _on_weapon_discarded(gun: WeaponData) -> void:
@@ -648,6 +671,13 @@ func open_water(slot: int) -> void:
 func open_body() -> void:
 	_close_menus()
 	_hud.body_panel.open(stats)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+## Bảng khám; không có `patient` thì khám chính mình.
+func open_exam(patient: Survivor = null) -> void:
+	_close_menus()
+	_hud.exam_panel.open(self, patient)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 

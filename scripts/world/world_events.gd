@@ -30,6 +30,8 @@ const TIPS: Array[String] = [
 	"Nước trong chưa chắc sạch. Lọc cho hết đục rồi đun, đừng tin vào mắt.",
 	"Mưa làm súng dao mau gỉ. Tra dầu vào, gỉ nặng là kẹt đạn đúng lúc cần.",
 	"Ngủ một giấc bằng cả nồi cà phê. Đóng cửa, dọn sạch quanh nhà rồi hãy nằm.",
+	"Sốt có thể do vết thương, phổi hoặc bụng. Khám kỹ rồi hãy uống thuốc.",
+	"Ai ho thì cho nằm riêng, xa giường người khác vài bước.",
 	"Ống giảm thanh giúp bạn không gọi cả khu phố tới.",
 ]
 

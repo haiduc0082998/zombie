@@ -105,10 +105,10 @@ func _test_gut() -> void:
 	stats.thirst = 30.0
 	stats.consume(_water(WaterSource.Kind.LAKE))
 	stats.advance(10.0)
-	_check("uống nước bẩn chưa đau ngay", stats.illness.names().is_empty())
+	_check("uống nước bẩn chưa đau ngay", stats.illness.symptoms().is_empty())
 	for second in 60:
 		stats.advance(1.0)
-	_check("một lúc sau thì đau bụng, có nói vì sao", "Đau bụng" in stats.illness.names() and told.size() == 1 and "không sạch" in told[0])
+	_check("một lúc sau thì đau bụng, có nói vì sao", &"stomach" in stats.illness.symptoms() and told.size() == 1 and "vừa ăn uống gì" in told[0])
 	var healthy := SurvivalStats.new()
 	healthy.thirst = stats.thirst
 	healthy.hydration.salt = stats.hydration.salt
@@ -116,7 +116,10 @@ func _test_gut() -> void:
 	healthy.advance(20.0)
 	_check("đau bụng thì mất nước và muối nhanh", stats.thirst < healthy.thirst - 1.5 and stats.hydration.salt < healthy.hydration.salt - 1.0)
 	stats.illness.gut = 70.0
-	_check("kháng sinh chữa được", "Nhiễm khuẩn ruột" in stats.illness.names() and stats.consume(_item("antibiotics")) and stats.illness.names().is_empty())
+	var is_taken := &"cramps" in stats.illness.symptoms() and stats.consume(_item("antibiotics"))
+	for second in 150:
+		stats.advance(1.0)
+	_check("kháng sinh chữa được, từ từ", is_taken and stats.illness.symptoms().is_empty())
 	stats.illness.gut = 30.0
 	stats.hunger = 90.0
 	stats.thirst = 90.0
@@ -127,7 +130,6 @@ func _test_gut() -> void:
 	stats.thirst = 30.0
 	stats.consume(_water(WaterSource.Kind.OILY))
 	_check("uống nước đầy hóa chất thì trúng độc", stats.poison_left > 5.0)
-	_check("bệnh nào cũng có lời khuyên", Illness.ADVICE.size() == 7)
 	stats.illness.state = [1.0, 2.0, 3.0, false]
 	_check("bản lưu cũ chưa có bệnh ruột vẫn tải được", stats.illness.gut == 0.0 and stats.illness.cold == 2.0)
 	stats.free()

@@ -102,7 +102,7 @@ Làm lần lượt. Xong và chơi thử ổn một giai đoạn mới sang giai
 - [ ] Tách bàn ghế gắn liền ở các nhà khác thành đồ rời như căn hộ của người chơi
 - [ ] Người làm game chơi thử căn cứ, chỉnh độ khó của boss và đặc công
 
-## 7. Sinh tồn khoa học (đang làm: xong 7.1, 7.2)
+## 7. Sinh tồn khoa học (đang làm: xong 7.1, 7.2, 7.3)
 Cơ thể, tài nguyên và môi trường tác động qua lại: quan sát, thử nghiệm, hiểu quy luật, quyết định, chịu hậu quả. Zombie không còn là mối nguy duy nhất.
 
 Nguyên tắc: mỗi hệ thống một module nhỏ, tính bằng `advance(delta)` như `Illness` để test không cần cảnh; mở rộng `SurvivalStats`, `Illness`, `WorldClock`, `Community` chứ không viết lại; bản lưu cũ vẫn tải được; làm và test xong từng bước mới sang bước sau.
@@ -127,12 +127,13 @@ Mỗi mảng một module trong `scripts/survival/`, `SurvivalStats` cho chúng 
 - [ ] Chơi thử để chỉnh tốc độ ôi, gỉ và lượng lõi lọc, viên khử trùng lục được
 
 ### 7.3 Y học
-Đã có: viêm, nhiễm trùng, cảm lạnh, viêm phổi và bốn loại thuốc (`Illness`).
-- [ ] Tách nguyên nhân với triệu chứng: sốt, ho, đau bụng có thể do nhiều bệnh
+Luật bệnh ở `Illness`, sổ tay ở `Diagnosis`, khám ở `Examination`, lây ở `Contagion`; test: `medicine_test`, `illness_test`.
+- [x] Tách nguyên nhân với triệu chứng: sốt, ho, đau bụng có thể do nhiều bệnh; thêm hít khói và kích ứng dạ dày
 - [x] Bệnh đường ruột từ nước bẩn và đồ ăn hỏng
-- [ ] Thuốc đúng bệnh mới có tác dụng, có giới hạn liều; nghỉ, ấm, ăn đủ thì nhanh khỏi
-- [ ] Khám: đo nhiệt độ, xem vết thương, hỏi đã ăn uống gì, rồi người chơi tự kết luận
-- [ ] Thành viên cộng đồng cũng mắc bệnh
+- [x] Thuốc đúng bệnh mới có tác dụng, có giới hạn liều; nghỉ, ấm, ăn đủ thì nhanh khỏi
+- [x] Khám: đo nhiệt độ (nhiệt kế), xem vết thương, nhớ lại đã ăn uống gì, rồi người chơi tự kết luận; khỏi mới biết đúng sai
+- [x] Thành viên cộng đồng cũng mắc bệnh, lây nhau, ốm nặng thì nghỉ việc; khám và cho thuốc từ bảng cộng đồng
+- [ ] Chơi thử để chỉnh tốc độ khỏi bệnh, độ hiếm của kháng sinh và mức lây trong căn cứ
 
 ### 7.4 Phòng thí nghiệm
 - [ ] Bàn thí nghiệm, lấy mẫu nước, đất, thực phẩm

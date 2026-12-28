@@ -26,10 +26,10 @@ enum Kind {
 @export var cures_poison := false
 ## Chữa vết thương mới viêm, hoặc sát trùng vết đang chảy máu cho khỏi viêm.
 @export var is_antiseptic := false
-## Chữa nhiễm trùng ở mọi mức và viêm phổi.
+## Diệt vi khuẩn ở vết thương, phổi, ruột trong một thời gian, xem Illness.treat().
 @export var is_antibiotic := false
 @export var cures_cold := false
-## Giảm đau trong chừng này giây: bệnh không làm chậm, không ho, nhưng không khỏi.
+## Giảm đau trong chừng này giây: bệnh không làm chậm, không ho, bớt sốt, nhưng không khỏi.
 @export var relief_seconds := 0.0
 ## Có thể âm: đồ khô làm khát thêm.
 @export var thirst_restore := 0.0

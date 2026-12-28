@@ -1,6 +1,9 @@
 class_name BodyPanel
 extends PanelContainer
-## Bảng Cơ thể (J): mọi chỉ số, đang bị gì, vì sao và nên làm gì. Lời giải thích lấy từ BodyReport.
+## Bảng Cơ thể (J): mọi chỉ số, đang bị gì, vì sao và nên làm gì. Lời giải thích lấy từ BodyReport và Diagnosis.
+## Bệnh thì chỉ nêu triệu chứng; muốn biết bệnh gì phải khám, xem ExamPanel.
+
+signal exam_requested
 
 const REFRESH_INTERVAL := 0.25
 const GOOD := Color(0.45, 0.72, 0.4)
@@ -21,6 +24,7 @@ const ROWS: Array[Array] = [
 	["Đề kháng", "theo giấc ngủ, đạm, vitamin, no và nước"],
 ]
 
+var exam_button := Button.new()
 var _stats: SurvivalStats
 var _bars: Array[ProgressBar] = []
 var _fills: Array[StyleBoxFlat] = []
@@ -57,6 +61,15 @@ func _init() -> void:
 	_advice.custom_minimum_size = Vector2(620, 0)
 	_advice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rows.add_child(_advice)
+	exam_button.text = "Khám"
+	exam_button.custom_minimum_size.y = 36
+	exam_button.focus_mode = FOCUS_NONE
+	var face := StyleBoxFlat.new()
+	face.bg_color = Color(0.2, 0.24, 0.27)
+	face.set_corner_radius_all(5)
+	exam_button.add_theme_stylebox_override("normal", face)
+	exam_button.pressed.connect(exam_requested.emit)
+	rows.add_child(exam_button)
 	var close := _label("J hoặc Esc: đóng", 13)
 	close.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	rows.add_child(close)
@@ -84,8 +97,8 @@ func refresh() -> void:
 		_bars[i].value = values[i]
 		_fills[i].bg_color = BAD if values[i] < BAD_LEVEL else FAIR if values[i] < FAIR_LEVEL else GOOD
 	var lines: PackedStringArray = []
-	for ill in _stats.illness.names():
-		lines.append("•  %s: %s" % [ill, Illness.ADVICE[ill]])
+	for id in _stats.illness.symptoms():
+		lines.append("•  %s: %s" % [Diagnosis.symptom_name(id), Diagnosis.hint(id)])
 	for id in _stats.conditions:
 		lines.append("•  %s: %s" % [BodyReport.title(id), BodyReport.advice(id)])
 	_advice.text = "\n".join(lines) if lines else "Cơ thể đang ổn."

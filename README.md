@@ -19,7 +19,7 @@ Mở `project.godot` bằng Godot 4.8 rồi nhấn F5.
 | R | Nạp đạn |
 | 1 2 3 4 | Rút / cất súng chính 1, súng chính 2, súng lục, dao |
 | B | Bảng xây dựng. Khi đang đặt: chuột trái đặt, R xoay, chuột phải thôi |
-| J | Bảng Cơ thể: chỉ số, đang bị gì, vì sao và nên làm gì |
+| J | Bảng Cơ thể: chỉ số, đang bị gì, vì sao và nên làm gì; có nút Khám |
 | N | Bảng cộng đồng: xem và giao việc cho thành viên |
 | T | Bật / tắt đèn pin |
 | M | Mở / đóng bản đồ lớn. Chọn loại dấu rồi nhấn chuột trái để đặt, chuột phải để xóa, lăn để phóng to, kéo để xem chỗ khác. Dấu căn cứ và điểm đến chỉ hướng trên la bàn và bản đồ nhỏ |
@@ -101,15 +101,25 @@ Vi khuẩn không nhìn thấy được, nên nước trong chưa chắc đã s�
 
 ### Bệnh và thuốc
 
-| Bệnh | Vì sao | Ảnh hưởng | Chữa |
-|---|---|---|---|
-| Viêm vết thương | Bị cắn mà để máu tự khô; đôi khi do bị cào | Máu không tự hồi, chừng 3 phút thì nhiễm trùng | Cồn sát trùng, hộp cứu thương, kháng sinh |
-| Nhiễm trùng, nhiễm trùng máu | Để viêm lâu | Đi chậm, mau mệt; nặng thì mất máu dần | Kháng sinh |
-| Cảm lạnh | Run vì lạnh gần một phút | Mau mệt, ho làm zombie gần đó nghe thấy | Thuốc cảm, hoặc giữ ấm cho tự khỏi |
-| Viêm phổi | Đang cảm mà vẫn để lạnh | Chậm, mệt, mất máu dần | Kháng sinh |
-| Đau bụng, nhiễm khuẩn ruột | Uống nước bẩn, ăn đồ ôi hỏng; một lúc sau mới đau | Mất nước và muối nhanh, mau mệt; nặng thì máu không tự hồi | Uống nước sạch và gói bù khoáng, chờ tự khỏi; kháng sinh |
+Màn hình chỉ báo **triệu chứng** (sốt, ho, đau bụng...), mà một triệu chứng có thể do nhiều bệnh. Nhấn J rồi chọn **Khám**: xem nhiệt độ, vết thương, hơi thở, bụng và nhớ lại vừa trải qua chuyện gì, rồi tự kết luận và chọn thuốc. Khỏi rồi mới biết đoán đúng hay sai.
 
-Bị cắn thì băng ngay là không sao; bôi cồn lúc đang chảy máu cũng chặn được viêm. Thuốc giảm đau giúp đi lại bình thường và hết ho trong 2 phút nhưng không chữa bệnh. Thuốc có trong tủ thuốc, nhà dân, trường học, khu quân sự và trạm buôn.
+| Bệnh | Vì sao | Dấu hiệu | Chữa |
+|---|---|---|---|
+| Nhiễm khuẩn vết thương | Bị cắn mà để máu tự khô; đôi khi do bị cào | Vết thương đỏ, chừng 3 phút sau thì sưng mủ và sốt; nặng thì mất máu dần | Mới đỏ: cồn sát trùng, hộp cứu thương. Đã sưng: kháng sinh |
+| Cảm lạnh | Run vì lạnh gần một phút, hoặc ở gần người đang ho | Ho, sổ mũi, thở êm; ho làm zombie gần đó nghe thấy | Giữ ấm, nghỉ, thuốc cảm |
+| Viêm phổi | Đang cảm mà vẫn để lạnh | Ho, khó thở, sốt cao, mất máu dần | Kháng sinh, giữ ấm |
+| Nhiễm khuẩn đường ruột | Uống nước bẩn, ăn đồ ôi hỏng; một lúc sau mới đau | Đau bụng, nặng thì đau quặn và sốt; mất nước và muối nhanh | Nước sạch, gói bù khoáng; nặng thì kháng sinh |
+| Kích ứng dạ dày | Nước có hóa chất, dùng thuốc sai hoặc quá liều | Buồn nôn, không sốt | Ngừng thuốc, nghỉ |
+| Hít phải khói | Đứng trong khói độc | Ho khan, rát họng, không sốt | Ra chỗ thoáng, nghỉ |
+
+- **Thuốc tác dụng từ từ.** Kháng sinh có tác dụng 3 phút, thuốc cảm 2 phút. Bệnh nặng cần hai liều; hết thuốc mà chưa khỏi thì bệnh nặng lại.
+- **Quá liều.** Trong người còn hơn một liều mà dùng thêm thì trúng độc. Game cảnh báo trước, nhấn lần nữa mới dùng.
+- **Nghỉ, ấm, ăn uống đủ** thì mau khỏi; ngủ là khỏi nhanh nhất.
+- Thuốc giảm đau giúp đi lại bình thường và hết ho trong 2 phút, nhưng che bớt sốt nên khám dễ nhầm.
+- Có **nhiệt kế** trong túi thì đo được số độ, không có thì chỉ sờ trán.
+- Bị cắn thì băng ngay là không sao; bôi cồn lúc đang chảy máu cũng chặn được viêm.
+
+**Cư dân cũng ốm**: bị zombie đánh, ăn đồ ôi, nằm ngoài lạnh, lây từ người ho đứng gần (3 m). Người ốm làm chậm, ốm nặng thì nằm nghỉ, bỏ mặc có thể chết. Nhấn N rồi chọn **Khám** để xem và cho uống thuốc trong túi bạn. Thuốc có trong tủ thuốc, nhà dân, trường học, khu quân sự và trạm buôn; nhiệt kế ở tủ thuốc.
 
 ### Trăng máu
 
@@ -172,6 +182,7 @@ godot --headless --fixed-fps 60 --path . --script res://tests/zombie_types_test.
 godot --headless --fixed-fps 60 --path . --script res://tests/illness_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/body_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/resource_test.gd
+godot --headless --fixed-fps 60 --path . --script res://tests/medicine_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/mutant_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/look_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/blood_moon_test.gd

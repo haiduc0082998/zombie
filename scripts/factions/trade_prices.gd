@@ -6,7 +6,7 @@ const FIXED: Dictionary[StringName, int] = {
 	&"wood": 2, &"scrap": 3, &"water_bottle": 8, &"canned_food": 10, &"crackers": 6,
 	&"bandage": 12, &"medkit": 40, &"gas_can": 15,
 	&"antiseptic": 14, &"antibiotics": 38, &"cold_medicine": 14, &"painkillers": 12,
-	&"rehydration_salts": 10, &"vitamins": 14,
+	&"rehydration_salts": 10, &"vitamins": 14, &"thermometer": 16,
 	&"empty_bottle": 1, &"raw_water": 2, &"water_filter": 9, &"water_tablets": 12, &"gun_oil": 14, &"rust_remover": 11,
 	&"bread": 8, &"chips": 5, &"chocolate": 7, &"jerky": 10, &"instant_noodles": 8,
 	&"soda": 9, &"energy_drink": 16, &"coffee": 10, &"juice": 8,

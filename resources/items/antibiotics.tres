@@ -7,7 +7,7 @@
 script = ExtResource("1")
 id = &"antibiotics"
 display_name = "Kháng sinh"
-description = "Chữa viêm, nhiễm trùng, nhiễm trùng máu và viêm phổi. Không có tác dụng với cảm lạnh."
+description = "Diệt vi khuẩn ở vết thương, phổi và ruột trong 3 phút, bệnh nặng thì cần hai liều. Không có tác dụng với cảm lạnh; dùng sai thì hại dạ dày."
 max_stack = 3
 mesh = ExtResource("2")
 is_antibiotic = true

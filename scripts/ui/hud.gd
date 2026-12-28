@@ -22,6 +22,7 @@ var _notice_tween: Tween
 @onready var crafting_panel: CraftingPanel = $CraftingPanel
 @onready var water_panel: WaterPanel = $WaterPanel
 @onready var body_panel: BodyPanel = $BodyPanel
+@onready var exam_panel: ExamPanel = $ExamPanel
 @onready var war_view: WarView = $WarView
 @onready var hazard_view: HazardView = $HazardView
 @onready var game_menu: GameMenu = $GameMenu
@@ -72,7 +73,7 @@ func bind(player: Player) -> void:
 func is_menu_open() -> bool:
 	return inventory_panel.visible or build_menu.visible or community_panel.visible or keypad.visible \
 			or trade_panel.visible or map_panel.visible or crafting_panel.visible or game_menu.visible \
-			or body_panel.visible or water_panel.visible
+			or body_panel.visible or water_panel.visible or exam_panel.visible
 
 
 func close_menus() -> void:
@@ -84,6 +85,7 @@ func close_menus() -> void:
 	map_panel.hide()
 	body_panel.hide()
 	water_panel.hide()
+	exam_panel.hide()
 	if crafting_panel.visible:
 		crafting_panel.close()
 	if game_menu.visible:
@@ -106,7 +108,11 @@ func _refresh_stats() -> void:
 	var is_hot := _stats.temperature.is_hot()
 	_warmth_bar.modulate = Color(0.55, 0.75, 1.0) if _stats.is_shivering() else Color(1.0, 0.5, 0.3) if is_hot else Color.WHITE
 	($Stats/WarmthLabel as Label).text = "Lạnh cóng" if _stats.warmth <= 0.0 else "Quá nóng" if is_hot else "Thân nhiệt"
-	var ills := _stats.illness.names()
+	var ills: PackedStringArray = []
+	for id in _stats.illness.symptoms():
+		ills.append(Diagnosis.symptom_name(id))
+	if _stats.illness.conclusion:
+		ills.append("(bạn đoán: %s)" % Diagnosis.cause_name(_stats.illness.conclusion).to_lower())
 	if _stats.is_bleeding():
 		ills.append("Đang chảy máu")
 	if _stats.is_poisoned():

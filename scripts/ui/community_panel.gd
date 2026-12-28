@@ -2,6 +2,9 @@ class_name CommunityPanel
 extends PanelContainer
 ## Danh sách thành viên: tình trạng và công việc. Bấm nút để đổi việc.
 
+## Muốn khám một người.
+signal exam_requested(member: Survivor)
+
 const REFRESH_INTERVAL := 0.5
 
 var _refresh_left := 0.0
@@ -37,10 +40,15 @@ func _refresh() -> void:
 	for i in members.size():
 		var member := members[i]
 		var row := _members.get_child(i)
-		(row.get_child(0) as Label).text = "%s (giỏi: %s)\nMáu: %d   No: %d   Tinh thần: %d%s" % [
+		(row.get_child(0) as Label).text = "%s (giỏi: %s)\nMáu: %d   No: %d   Tinh thần: %d%s%s" % [
 				member.display_name, Survivor.JOB_NAMES[member.skill].to_lower(), ceili(member.health),
-				member.hunger, member.morale, _bond_text(member, members)]
-		(row.get_child(1) as Button).text = Survivor.JOB_NAMES[member.job]
+				member.hunger, member.morale, _illness_text(member), _bond_text(member, members)]
+		(row.get_child(1) as Button).text = Survivor.JOB_NAMES[member.job] + (" (ốm)" if member.is_bedridden() else "")
+
+
+func _illness_text(member: Survivor) -> String:
+	var symptoms := member.symptoms_text()
+	return "\nTriệu chứng: " + symptoms if symptoms else ""
 
 
 func _bond_text(member: Survivor, members: Array[Survivor]) -> String:
@@ -71,7 +79,19 @@ func _make_row(index: int) -> HBoxContainer:
 	button.focus_mode = Control.FOCUS_NONE
 	button.pressed.connect(_next_job.bind(index))
 	row.add_child(button)
+	var exam := Button.new()
+	exam.text = "Khám"
+	exam.custom_minimum_size = Vector2(80, 40)
+	exam.focus_mode = Control.FOCUS_NONE
+	exam.pressed.connect(_examine.bind(index))
+	row.add_child(exam)
 	return row
+
+
+func _examine(index: int) -> void:
+	var members := Community.members(get_tree())
+	if index < members.size():
+		exam_requested.emit(members[index])
 
 
 func _next_job(index: int) -> void:

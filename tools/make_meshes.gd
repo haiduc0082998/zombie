@@ -114,6 +114,16 @@ func _chemistry() -> void:
 	filter.loft([[0.085, 0.035, 0.035], [0.112, 0.035, 0.035], [0.118, 0.012, 0.012], [0.135, 0.011, 0.011]], white.darkened(0.12), 12)
 	_save_merged("items/water_filter_mesh", filter)
 
+	# Nhiệt kế điện tử nằm phẳng: thân trắng, màn hình, đầu đo kim loại.
+	var thermometer := MeshMerger.new()
+	thermometer.box(Vector3(0.024, 0.011, 0.075), Vector3(0, 0.0055, 0.03), white)
+	thermometer.box(Vector3(0.016, 0.0014, 0.028), Vector3(0, 0.0112, 0.026), Color(0.45, 0.55, 0.45))
+	thermometer.box(Vector3(0.011, 0.0024, 0.01), Vector3(0, 0.0114, 0.055), blue)
+	var lying := Basis(Vector3.RIGHT, -PI / 2.0)
+	thermometer.loft([[0.0, 0.0075, 0.005], [0.03, 0.0042, 0.0042], [0.048, 0.004, 0.004]], blue, 10, Transform3D(lying, Vector3(0, 0.0055, -0.0075)))
+	thermometer.loft([[0.0, 0.0042, 0.0042], [0.011, 0.0036, 0.0036], [0.014, 0.0015, 0.0015]], SILVER, 10, Transform3D(lying, Vector3(0, 0.0055, -0.0555)))
+	_save_merged("items/thermometer_mesh", thermometer)
+
 	# Vỉ bốn viên tròn, dải xanh in cảnh báo.
 	var tablets := MeshMerger.new()
 	tablets.box(Vector3(0.075, 0.003, 0.1), Vector3(0, 0.002, 0), SILVER)

@@ -7,7 +7,7 @@
 script = ExtResource("1")
 id = &"painkillers"
 display_name = "Thuốc giảm đau"
-description = "Trong 2 phút bệnh không làm bạn chậm và không ho. Bệnh vẫn nặng dần. Hồi 10 máu."
+description = "Trong 2 phút đi lại bình thường, bớt đau, bớt sốt và không ho. Bệnh vẫn nặng dần mà khó nhận ra hơn. Hồi 10 máu."
 max_stack = 5
 mesh = ExtResource("2")
 health_restore = 10.0

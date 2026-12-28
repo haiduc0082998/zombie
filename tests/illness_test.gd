@@ -52,7 +52,11 @@ func _test_infection() -> void:
 	var before := stats.health
 	stats.advance(5.0)
 	_check("nhiễm trùng máu thì mất máu, báo đủ ba lần", stats.health < before and messages.size() == 3)
-	_check("kháng sinh chữa hết", stats.consume(_item("antibiotics")) and not stats.illness.is_inflamed() and stats.speed_multiplier() == 1.0)
+	_check("kháng sinh không hết ngay", stats.consume(_item("antibiotics")) and stats.illness.is_septic())
+	_check("nặng thì uống hai liều vẫn trong giới hạn", stats.consume(_item("antibiotics")) and not stats.is_poisoned())
+	seconds = _seconds_until(stats, func() -> bool: return not stats.illness.is_inflamed())
+	_check("nhiễm trùng máu: hai liều chữa hết sau %d giây" % seconds, seconds > 100 and seconds <= 260 and stats.speed_multiplier() == 1.0)
+	stats.advance(100.0)
 	_check("khỏe thì không phí thuốc", not stats.consume(_item("antibiotics")) and not stats.consume(_item("cold_medicine")))
 	stats.illness.infect()
 	stats.health = 100.0
@@ -74,8 +78,16 @@ func _test_cold() -> void:
 		stats.advance(0.5)
 	_check("cảm thì ho", coughs[0] > 0)
 	stats.illness.cold = 50.0
-	_check("kháng sinh không chữa cảm", not stats.consume(_item("antibiotics")))
-	_check("thuốc cảm chữa cảm", stats.consume(_item("cold_medicine")) and not stats.illness.is_sick())
+	stats.consume(_item("antibiotics"))
+	stats.illness.cold = 50.0
+	stats.advance(1.0)
+	_check("kháng sinh không chữa cảm, còn hại dạ dày", stats.illness.cold > 49.0 and stats.illness.is_upset())
+	stats.illness.antibiotic_left = 0.0
+	stats.illness.upset = 0.0
+	stats.illness.cold = 50.0
+	stats.consume(_item("cold_medicine"))
+	seconds = _seconds_until(stats, func() -> bool: return not stats.illness.is_sick())
+	_check("thuốc cảm làm mau khỏi (%d giây)" % seconds, seconds < 45)
 	stats.illness.cold = 40.0
 	_seconds_until(stats, func() -> bool: return stats.illness.cold <= 0.0)
 	_check("ấm lại thì cảm tự khỏi", stats.illness.cold <= 0.0)
@@ -83,7 +95,12 @@ func _test_cold() -> void:
 	stats.health = 80.0
 	stats.advance(20.0)
 	_check("viêm phổi không tự khỏi và mất máu", stats.illness.has_pneumonia() and stats.health < 80.0)
-	_check("viêm phổi phải dùng kháng sinh", not stats.consume(_item("cold_medicine")) and stats.consume(_item("antibiotics")) and not stats.illness.is_sick())
+	stats.consume(_item("cold_medicine"))
+	stats.advance(30.0)
+	_check("thuốc cảm không chữa được viêm phổi", stats.illness.has_pneumonia())
+	stats.consume(_item("antibiotics"))
+	stats.advance(60.0)
+	_check("kháng sinh thì đỡ", not stats.illness.has_pneumonia())
 	stats.free()
 
 
@@ -114,7 +131,8 @@ func _test_player() -> void:
 	stats.illness.cold = 35.0
 	await _frames(3)
 	var label: Label = _player.get_node("HUD/Bleeding")
-	_check("HUD ghi tên bệnh: %s" % label.text, label.visible and "Nhiễm trùng" in label.text and "Cảm lạnh" in label.text)
+	_check("HUD chỉ ghi triệu chứng: %s" % label.text, label.visible and "Sốt" in label.text and "Ho" in label.text and "Vết thương đau" in label.text
+			and not "Cảm" in label.text and not "Nhiễm" in label.text)
 	var saved := _player.pack()
 	stats.illness.state = [0.0, 0.0, 0.0, false]
 	await _frames(3)
@@ -123,7 +141,7 @@ func _test_player() -> void:
 	_check("lưu và tải giữ nguyên bệnh", stats.illness.infection >= 50.0 and stats.illness.cold > 30.0)
 	_player.inventory.add(_item("antibiotics"), 1)
 	_player.use_slot(0)
-	_check("dùng thuốc trong túi thì khỏi và hết thuốc", not stats.illness.is_inflamed() and _player.inventory.total_of(_item("antibiotics")) == 0)
+	_check("dùng thuốc trong túi thì có tác dụng và hết thuốc", stats.illness.antibiotic_left > 170.0 and _player.inventory.total_of(_item("antibiotics")) == 0)
 	var zombie: Zombie = load("res://scenes/zombies/zombie.tscn").instantiate()
 	# Ngoài tầm nhìn, chỉ có thể nghe.
 	zombie.position = _player.position + Vector3(0, 0, 5)

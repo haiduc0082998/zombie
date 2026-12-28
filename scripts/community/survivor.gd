@@ -23,6 +23,9 @@ const ALERT_COOLDOWN := 10.0
 ## Tình cảm từ mức này trở lên là bạn thân, từ âm mức này trở xuống là ghét.
 const CLOSE_BOND := 40.0
 const RESCUE_BOND := 15.0
+const SCRATCH_RISK := 0.12
+const CLOTHES := 0.3
+const SHIVERING := 35.0
 
 @export var display_name := "Người lạ"
 ## Việc làm giỏi, năng suất gấp đôi.
@@ -48,6 +51,9 @@ var hunger := 80.0
 var morale := 60.0
 var health := 0.0
 var is_dead := false
+## Cùng luật bệnh với người chơi, xem Illness.
+var illness := Illness.new()
+var temperature := BodyHeat.new()
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _work_left := 0.0
@@ -59,6 +65,9 @@ var _flee_left := 0.0
 var _alert_left := 0.0
 ## Con zombie gần đây nhất đuổi mình; ai hạ nó thì được quý.
 var _last_threat: Zombie
+var _chill := 0.0
+var _is_near_fire := false
+var _was_shivering := false
 ## Tình cảm (-100 tới 100) dành cho người khác, theo instance id.
 var _bonds: Dictionary[int, float] = {}
 
@@ -74,6 +83,9 @@ func _ready() -> void:
 	_work_left = work_seconds
 	_interactable.prompt = "Nói chuyện với " + display_name
 	_interactable.interacted.connect(_on_interacted)
+	illness.worsened.connect(func(message: String) -> void: _notify("%s: %s (N: khám)" % [display_name, message.to_lower()]))
+	illness.recovered.connect(func(message: String) -> void: _notify("%s: %s" % [display_name, message.to_lower()]))
+	illness.coughed.connect(_on_coughed)
 	CharacterLook.apply($Model, [scene_file_path], Color(0.8, 0.62, 0.48), shirt_color, Color(0.2, 0.22, 0.27))
 
 
@@ -88,7 +100,8 @@ func load_state(_state: Variant) -> void:
 
 func pack() -> Dictionary:
 	return {"name": display_name, "skill": skill, "personality": personality, "shirt": shirt_color, "job": job,
-			"hunger": hunger, "morale": morale, "health": health, "work": _work_left, "transform": global_transform}
+			"hunger": hunger, "morale": morale, "health": health, "work": _work_left,
+			"illness": illness.state, "warmth": temperature.warmth, "transform": global_transform}
 
 
 ## Đặt các thuộc tính cần có trước khi vào cây cảnh.
@@ -105,6 +118,8 @@ func unpack(state: Dictionary) -> void:
 	hunger = state["hunger"]
 	morale = state["morale"]
 	health = state["health"]
+	illness.state = state.get("illness", [])
+	temperature.warmth = state.get("warmth", BodyHeat.MAX_VALUE)
 	set_job(state["job"])
 	_work_left = state["work"]
 	bed = Community.free_bed(get_tree())
@@ -116,7 +131,7 @@ func is_member() -> bool:
 
 ## 0.5 khi chán nản, tới 1.25 khi tinh thần cao.
 func productivity() -> float:
-	return remap(morale, 0.0, 100.0, 0.5, 1.25)
+	return remap(morale, 0.0, 100.0, 0.5, 1.25) * illness.stamina_multiplier()
 
 
 func set_job(new_job: Job) -> void:
@@ -130,6 +145,8 @@ func _physics_process(delta: float) -> void:
 		return
 	if is_member():
 		_live(delta)
+		if is_dead:
+			return
 		_think_left -= delta
 		if _think_left <= 0.0:
 			_think_left = THINK_INTERVAL
@@ -174,7 +191,10 @@ func _live(delta: float) -> void:
 	hunger = maxf(hunger - hunger_per_second * delta, 0.0)
 	_flee_left -= delta
 	_alert_left -= delta
-	if hunger > 0.0 and not is_fleeing():
+	_advance_illness(delta)
+	if is_dead:
+		return
+	if hunger > 0.0 and not is_fleeing() and not illness.blocks_healing():
 		health = minf(health + heal_per_second * delta, max_health)
 	if not is_instance_valid(bed) or bed.is_queued_for_deletion():
 		bed = Community.free_bed(get_tree())
@@ -187,27 +207,33 @@ func _live(delta: float) -> void:
 		change = 0.15
 	change += _average_bond() / 100.0 * 0.05
 	morale = clampf(morale + change * delta, 0.0, 100.0)
-	if job in [Job.WOOD, Job.SCRAP, Job.FOOD] and _is_home() and not is_fleeing():
+	if job in [Job.WOOD, Job.SCRAP, Job.FOOD] and _is_home() and not is_fleeing() and not is_bedridden():
 		_work_left -= delta * productivity()
 
 
 ## Người chơi ngủ qua chừng này giây: vẫn đói, vẫn làm việc, vẫn tự lấy đồ ăn trong kho.
 func pass_time(seconds: float) -> void:
 	if is_member() and not is_dead:
+		_feel_weather()
 		_live(seconds)
-		_think()
+		if not is_dead:
+			_think()
 
 
 func _think() -> void:
 	_update_bonds()
+	_feel_weather()
 	_react_to_threat()
 	var anchor: Node3D = bed if is_instance_valid(bed) else self
 	if hunger < 50.0:
 		var meal := Community.take_food(Community.nearest_storage(anchor))
 		if meal:
 			hunger = minf(hunger + meal.hunger_restore, 100.0)
+			_take_in(meal)
 	if morale <= 0.0:
 		_leave()
+	elif is_bedridden():
+		pass
 	elif job == Job.GUARD:
 		_guard()
 	elif _work_left <= 0.0:
@@ -269,6 +295,65 @@ func _notify(text: String) -> void:
 		player.notified.emit(text)
 
 
+# --- Ốm đau ---
+
+## Ốm nặng thì nằm nghỉ, không làm việc được.
+func is_bedridden() -> bool:
+	return illness.is_severe()
+
+
+func symptoms_text() -> String:
+	return ", ".join(illness.symptoms().map(Diagnosis.symptom_name)).to_lower()
+
+
+func is_shivering() -> bool:
+	return temperature.warmth < SHIVERING
+
+
+## Người chơi cho dùng thuốc. Trả về false nếu lúc này không có tác dụng gì (để không phí).
+func take_medicine(item: ItemData) -> bool:
+	var helps_health := item.health_restore > 0.0 and health < max_health - 1.0
+	if is_dead or not (helps_health or illness.can_treat(item, false)):
+		return false
+	illness.treat(item, false)
+	health = minf(health + item.health_restore, max_health)
+	_take_in(item)
+	return true
+
+
+func _take_in(item: ItemData) -> void:
+	var state := item.state_text()
+	illness.note("Đã dùng %s%s" % [item.display_name.to_lower(), " (%s)" % state.to_lower() if state else ""])
+	illness.swallow(item.microbe_dose())
+
+
+func _feel_weather() -> void:
+	var clock: WorldClock = get_tree().get_first_node_in_group(WorldClock.GROUP)
+	_chill = clock.chill(WorldClock.has_roof(self)) if clock else 0.0
+	_is_near_fire = Campfire.is_warm_at(self)
+
+
+func _advance_illness(delta: float) -> void:
+	temperature.advance(delta, _chill, 0.0, CLOTHES, _is_near_fire, false)
+	if is_shivering() and not _was_shivering:
+		_notify("%s đang run vì lạnh. Giường cần mái che hoặc đống lửa" % display_name)
+	_was_shivering = is_shivering()
+	var is_resting := job == Job.REST or is_bedridden()
+	illness.advance(delta, is_shivering(), 1.4 if hunger < 20.0 else 1.0, Illness.care_level(hunger > 50.0, not is_shivering(), is_resting))
+	var harm := illness.damage_per_second() * delta
+	if harm > 0.0:
+		health = maxf(health - harm, 0.0)
+		if health <= 0.0:
+			_die("%s đã chết vì bệnh")
+
+
+func _on_coughed() -> void:
+	if not is_member():
+		return
+	Sfx.play_at(self, "cough", global_position, -6.0)
+	Contagion.spread(self, illness, display_name)
+
+
 # --- Bị tấn công ---
 
 func is_fleeing() -> bool:
@@ -278,6 +363,7 @@ func is_fleeing() -> bool:
 func take_damage(amount: float) -> void:
 	if is_dead:
 		return
+	illness.on_scratched(SCRATCH_RISK)
 	health = maxf(health - amount, 0.0)
 	if health <= 0.0:
 		_die()
@@ -288,9 +374,9 @@ func take_damage(amount: float) -> void:
 	_react_to_threat()
 
 
-func _die() -> void:
+func _die(message := "%s đã chết") -> void:
 	is_dead = true
-	_notify("%s đã chết" % display_name)
+	_notify(message % display_name)
 	_part_from_others(10.0, 0.4)
 	remove_from_group(GROUP)
 	set_deferred("collision_layer", 0)

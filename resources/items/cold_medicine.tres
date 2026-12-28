@@ -7,7 +7,7 @@
 script = ExtResource("1")
 id = &"cold_medicine"
 display_name = "Thuốc cảm"
-description = "Chữa cảm lạnh và hết ho. Không chữa được viêm phổi."
+description = "Cảm lạnh mau khỏi hơn trong 2 phút. Không chữa được viêm phổi."
 max_stack = 3
 mesh = ExtResource("2")
 cures_cold = true

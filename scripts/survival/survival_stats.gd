@@ -26,6 +26,8 @@ const ASLEEP_HEALING := 2.0
 const REPORT_INTERVAL := 0.5
 ## Uống nước đầy hóa chất thì trúng độc chừng này giây.
 const CHEMICAL_POISON_SECONDS := 25.0
+const CHEMICAL_UPSET := 80.0
+const OVERDOSE_POISON_SECONDS := 10.0
 ## Còn dưới mức này thì cơ thể mới nhận thêm muối, đạm, vitamin khi đã no.
 const NUTRIENT_WANTED := 60.0
 ## Hai câu báo cách nhau ít nhất chừng này giây; khỏi rồi mắc lại quá nhanh thì không báo lại.
@@ -130,7 +132,7 @@ var is_near_fire := false
 ## Còn tăng lực trong chừng này giây (nước tăng lực, nước có ga).
 var energy_left := 0.0
 
-## Viêm, nhiễm trùng, cảm lạnh, viêm phổi.
+## Bệnh, triệu chứng và thuốc.
 var illness := Illness.new()
 var illness_state: Array:
 	get:
@@ -164,7 +166,7 @@ func advance(delta: float) -> void:
 	if not is_asleep:
 		rest.advance(delta)
 	immunity.advance(delta, Immunity.target(rest.value, nutrition.protein, nutrition.vitamins, hunger, thirst))
-	illness.advance(delta, is_shivering(), immunity.risk())
+	illness.advance(delta, is_shivering(), immunity.risk(), care())
 
 	var health_rate := 0.0
 	if hunger <= 0.0:
@@ -226,6 +228,11 @@ func _advance_report(delta: float) -> void:
 
 func _refresh_report() -> void:
 	conditions = BodyReport.active(self)
+
+
+## Nghỉ, ấm, ăn uống đủ thì bệnh mau khỏi, xem Illness.care_level().
+func care() -> float:
+	return Illness.care_level(hunger > regen_threshold and thirst > regen_threshold, not is_shivering() and not temperature.is_hot(), is_asleep)
 
 
 func start_bleeding() -> void:
@@ -332,8 +339,10 @@ func consume(item: ItemData) -> bool:
 	nutrition.take(item.hunger_restore * share, item.protein_restore * share, item.vitamin_restore * share)
 	hydration.take(item.thirst_restore, item.salt_restore)
 	temperature.drink(item.thirst_restore)
-	if helps_illness:
-		illness.treat(item, is_bleeding())
+	# Uống thuốc giảm đau cho lại sức thì cũng tính là một liều.
+	if (helps_illness or Illness.is_drug(item)) and illness.treat(item, is_bleeding()):
+		add_poison(OVERDOSE_POISON_SECONDS)
+	illness.note(_intake_text(item))
 	if helps_bleeding:
 		bleed_left = 0.0
 	if helps_poison:
@@ -341,10 +350,17 @@ func consume(item: ItemData) -> bool:
 	illness.swallow(item.microbe_dose())
 	if item.chemical_dose() > 0.0:
 		add_poison(item.chemical_dose() * CHEMICAL_POISON_SECONDS)
+		illness.irritate(item.chemical_dose() * CHEMICAL_UPSET)
 	_set_health(health + item.health_restore)
 	_refresh_report()
 	changed.emit()
 	return true
+
+
+# Để lúc khám còn nhớ lại được đã ăn uống gì.
+func _intake_text(item: ItemData) -> String:
+	var state := item.state_text()
+	return "Đã dùng %s%s" % [item.display_name.to_lower(), " (%s)" % state.to_lower() if state else ""]
 
 
 func speed_multiplier() -> float:

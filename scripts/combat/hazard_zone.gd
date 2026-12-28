@@ -11,6 +11,8 @@ const PLAYER_GAS_DAMAGE := 2.0
 const PLAYER_FIRE_DAMAGE := 9.0
 const PLAYER_TICK := 0.75
 const NOISE := 12.0
+## Hít chừng ba giây thì bắt đầu ho, xem Illness.airway.
+const SMOKE_PER_SECOND := 10.0
 
 var kind := Kind.GAS
 var data: ThrowableData
@@ -99,5 +101,6 @@ static func choke_player(player: Player) -> bool:
 	if player.has_gas_mask():
 		return false
 	player.stats.stamina = maxf(player.stats.stamina - 25.0 * TICK, 0.0)
+	player.stats.illness.inhale(SMOKE_PER_SECOND * TICK)
 	player.choke()
 	return true

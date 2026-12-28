@@ -185,6 +185,7 @@ func _spawn(person: String, personality: Survivor.Personality, at: Vector3) -> S
 	survivor.display_name = person
 	survivor.personality = personality
 	survivor.position = at
+	survivor.illness.is_scratch_safe = true
 	_room.add_child(survivor)
 	await _frames(5)
 	return survivor
