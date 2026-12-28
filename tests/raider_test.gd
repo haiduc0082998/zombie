@@ -40,7 +40,11 @@ func _test_shooting() -> void:
 	# Trốn sau nhà.
 	_player.velocity = Vector3.ZERO
 	_player.position = Vector3(0, 0.05, 18)
-	await _frames(20)
+	# Có thể hắn đang nấp thay đạn, xong mới đi tìm.
+	for i in 300:
+		await physics_frame
+		if raider.state == Raider.State.SEARCH:
+			break
 	_check("mất dấu thì đi tìm", raider.state == Raider.State.SEARCH)
 	raider.free()
 

@@ -1,7 +1,8 @@
 class_name EnemyHelicopter
 extends WarMachine
 ## Trực thăng địch: bay vòng quanh người chơi, xả súng máy và rốc két, hết giờ thì bỏ đi. Vào nhà là tránh được.
-## Bản boss (is_boss) do zombie lái, canh căn cứ quân sự và không bao giờ bỏ đi.
+## Nó chỉ biết chỗ thấy người chơi lần cuối; trúng đạn nặng thì tăng tốc đổi hướng bay.
+## Bản boss (is_boss) do zombie lái, canh căn cứ quân sự, không bao giờ bỏ đi và biết bổ nhào xả rốc két.
 
 const HEIGHT := 20.0
 const CLEARANCE := 9.0
@@ -11,6 +12,17 @@ const LEAVE_DISTANCE := 230.0
 const BURST_SHOTS := 12
 const SHOT_INTERVAL := 0.09
 const FALL_SPEED := 13.0
+## Mất dấu lâu thì lượn sang chỗ khác tìm, đoán lệch chừng này mét.
+const HUNT_SECONDS := 10.0
+const HUNT_ERROR := 18.0
+const FORGET_SECONDS := 18.0
+const EVADE_DAMAGE := 60.0
+const EVADE_SECONDS := 2.5
+const EVADE_SPEED := 1.5
+## Boss: lâu lâu bay thẳng qua đầu người chơi thay vì lượn vòng.
+const DIVE_SECONDS := 5.0
+const DIVE_REST := 13.0
+const DIVE_OVERSHOOT := 32.0
 
 ## Bỏ đi sau chừng này giây (chỉ với trực thăng thường).
 var stay_seconds := 70.0
@@ -18,7 +30,11 @@ var stay_seconds := 70.0
 var home := Vector3.ZERO
 var leash := 110.0
 
-var _angle := randf() * TAU
+var _side := 1.0 if randf() < 0.5 else -1.0
+var _evade_left := 0.0
+var _dive_left := 0.0
+var _dive_rest := DIVE_REST
+var _dive_goal := Vector3.ZERO
 var _velocity := Vector3.ZERO
 var _shots_left := 0
 var _burst_left := 5.0
@@ -78,6 +94,8 @@ func _act(delta: float) -> void:
 	if _is_falling:
 		return
 	stay_seconds -= delta
+	_evade_left -= delta
+	_hunt()
 	var center := _center()
 	if not is_boss:
 		is_awake = _sees
@@ -86,9 +104,8 @@ func _act(delta: float) -> void:
 			return
 	else:
 		_update_leash()
-	_angle = fmod(_angle + delta * SPEED * 0.6 / ORBIT_RADIUS, TAU)
-	var goal := center + Vector3(cos(_angle), 0.0, sin(_angle)) * ORBIT_RADIUS
-	_fly_to(goal, delta, _player.global_position if is_awake else goal)
+	var goal := _dive_goal if _is_diving(delta) else _orbit_goal(center)
+	_fly_to(goal, delta, (_player.global_position if _sees else last_seen) if is_awake else goal)
 	if _sees and is_awake:
 		_attack(delta)
 	else:
@@ -96,13 +113,55 @@ func _act(delta: float) -> void:
 
 
 func _center() -> Vector3:
-	return home if is_boss and not is_awake else _player.global_position
+	return home if is_boss and not is_awake else last_seen
+
+
+## Điểm kế tiếp trên vòng lượn, tính từ hướng đang đứng nên đổi chiều được ngay.
+func _orbit_goal(center: Vector3) -> Vector3:
+	var out := global_position - center
+	var angle := atan2(out.z, out.x) + _side * 0.6
+	return center + Vector3(cos(angle), 0.0, sin(angle)) * ORBIT_RADIUS
+
+
+# Trực thăng thường được gọi tới nên biết khu vực; mất dấu lâu thì đoán lại, lệch vài chục mét.
+func _hunt() -> void:
+	if is_boss or _lost_seconds < HUNT_SECONDS:
+		return
+	var is_first := last_seen == Vector3.ZERO
+	last_seen = _player.global_position
+	if not is_first:
+		last_seen += Vector3(randf_range(-HUNT_ERROR, HUNT_ERROR), 0.0, randf_range(-HUNT_ERROR, HUNT_ERROR))
+	_lost_seconds = 0.0
+
+
+func _is_diving(delta: float) -> bool:
+	if not is_boss:
+		return false
+	_dive_left -= delta
+	_dive_rest -= delta
+	if _dive_left <= 0.0 and _dive_rest <= 0.0 and _sees and is_awake:
+		var to := _player.global_position - global_position
+		to.y = 0.0
+		_dive_goal = _player.global_position + to.normalized() * DIVE_OVERSHOOT
+		_dive_left = DIVE_SECONDS
+		_dive_rest = DIVE_REST
+		_burst_left = 0.0
+		_rocket_left = minf(_rocket_left, 1.0)
+	return _dive_left > 0.0 and Vector2(global_position.x - _dive_goal.x, global_position.z - _dive_goal.z).length() > 4.0
+
+
+func _on_damaged(amount: float, by: Node3D) -> void:
+	super(amount, by)
+	if amount >= EVADE_DAMAGE and _evade_left <= 0.0:
+		_evade_left = EVADE_SECONDS
+		_side = -_side
+		_dive_left = 0.0
 
 
 func _update_leash() -> void:
 	if _sees:
 		is_awake = true
-	if is_awake and _player.global_position.distance_to(home) > leash:
+	if is_awake and (_lost_seconds > FORGET_SECONDS or _player.global_position.distance_to(home) > leash):
 		is_awake = false
 
 
@@ -121,7 +180,7 @@ func _fly_to(goal: Vector3, delta: float, look: Vector3) -> void:
 		_look_left = 0.2
 		_floor_height = maxf(_height_at(global_position), _height_at(global_position + _velocity * 1.4))
 	goal.y = maxf(HEIGHT, _floor_height + CLEARANCE)
-	var wanted := (goal - global_position).limit_length(SPEED)
+	var wanted := (goal - global_position).limit_length(SPEED * (EVADE_SPEED if _evade_left > 0.0 else 1.0))
 	_velocity = _velocity.lerp(wanted, 1.0 - exp(-1.4 * delta))
 	global_position += _velocity * delta
 	var to := look - global_position
@@ -161,7 +220,7 @@ func _attack(delta: float) -> void:
 
 # Nhắm vào chỗ người chơi đang đứng, nên chạy ngang là tránh được.
 func _launch_rocket() -> void:
-	var from := eye() + global_basis.x * (1.4 if _rockets % 2 else -1.4)
+	var from := global_transform * Vector3(1.7 if _rockets % 2 else -1.7, 1.05, -0.3)
 	var goal := _player.global_position + Vector3(randf_range(-2.5, 2.5), 0.2, randf_range(-2.5, 2.5))
 	Sfx.play_at(self, "rocket_launch", from, 4.0, 0.08, 160.0)
 	var rocket := Rocket.launch(get_parent(), from, goal - from, self)

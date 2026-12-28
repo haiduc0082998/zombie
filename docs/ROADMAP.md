@@ -82,7 +82,9 @@ Làm lần lượt. Xong và chơi thử ổn một giai đoạn mới sang giai
 - [ ] Người làm game chơi thử bệnh tật, chỉnh nhịp nặng lên và độ hiếm của thuốc
 - [x] Nhà có gạch lộ, tôn gỉ, ván, ngói, khung cửa, kính vỡ, ban công, mái dốc; xe hỏng và jeep dựng lại bằng khối vát, bánh tròn
 - [x] Đồ đạc trong nhà dựng lại: tủ, bếp, tủ lạnh, kệ hàng, giường, ghế dài, bàn ghế, quầy, ghế nhà thờ, ghế chờ; vân gỗ, vải, thép sơn
-- [ ] Nâng cấp hình xe của boss (T-90, BTR, trực thăng)
+- [x] Hình xe của boss (T-90, BTR, trực thăng) dựng lại: xích, giáp phản ứng nổ, lưới thép, buồng lái, thùng rốc két
+- [x] AI làm lại: zombie báo bầy, vây nhiều phía, chặn đầu, lùng quanh chỗ mất dấu; kẻ cướp nấp, vòng sườn, băng bó, bắn áp chế, ném lựu đạn; boss báo tin cho nhau, chọn chỗ bắn, rút lui thả khói, BTR húc, trực thăng né và bổ nhào
+- [ ] Người làm game chơi thử AI mới, chỉnh độ khó của bầy zombie và nhóm kẻ cướp
 - [ ] Người làm game chơi thử trăng máu, chỉnh nhịp ba đêm, cỡ bầy và tỉ lệ đột biến
 - [ ] Người làm game chơi thử, chỉnh độ dài ngày đêm, độ tối và cỡ bầy
 - [x] Trời lạnh và thân nhiệt: đồ mặc giữ ấm, trú trong nhà, đống lửa đốt gỗ
@@ -100,12 +102,56 @@ Làm lần lượt. Xong và chơi thử ổn một giai đoạn mới sang giai
 - [ ] Tách bàn ghế gắn liền ở các nhà khác thành đồ rời như căn hộ của người chơi
 - [ ] Người làm game chơi thử căn cứ, chỉnh độ khó của boss và đặc công
 
-## 7. Nội dung hoàn chỉnh
-- [ ] Hệ thống Sinh – Hóa
+## 7. Sinh tồn khoa học (đề xuất, chưa bắt đầu)
+Cơ thể, tài nguyên và môi trường tác động qua lại: quan sát, thử nghiệm, hiểu quy luật, quyết định, chịu hậu quả. Zombie không còn là mối nguy duy nhất.
+
+Nguyên tắc: mỗi hệ thống một module nhỏ, tính bằng `advance(delta)` như `Illness` để test không cần cảnh; mở rộng `SurvivalStats`, `Illness`, `WorldClock`, `Community` chứ không viết lại; bản lưu cũ vẫn tải được; làm và test xong từng bước mới sang bước sau.
+
+### 7.1 Sinh lý học
+Đã có: đói, khát, thể lực, thân nhiệt, áo ấm, lửa (`SurvivalStats`). Chưa có: điện giải, dinh dưỡng, giấc ngủ, miễn dịch, trời nóng.
+- [ ] Tách khát, thân nhiệt, đói khỏi `SurvivalStats` thành module riêng, giữ nguyên cách chơi hiện tại
+- [ ] Nước và điện giải: ra mồ hôi khi chạy hoặc nóng; chỉ uống nước lã thì thiếu muối
+- [ ] Thân nhiệt hai phía: lạnh và nóng, mặc ấm giữa trưa sa mạc thì quá nhiệt
+- [ ] Dinh dưỡng: năng lượng, đạm, vitamin; ăn mãi một món thì thiếu chất
+- [ ] Mệt mỏi và giấc ngủ: ngủ trên giường để hồi, thiếu ngủ thì tay run, thể lực thấp
+- [ ] Miễn dịch: tính từ các chỉ số trên, quyết định dễ mắc bệnh và nhanh khỏi
+
+### 7.2 Hóa học tài nguyên
+Đã có: mỗi món là một `ItemData` chung chỉ số. Chưa có: chất lượng riêng cho từng món trong túi, nguồn nước lấy được.
+- [ ] Chất lượng đi theo từng món khi cất, chia chồng, đổi, lưu và tải
+- [ ] Nước: độ đục, vi khuẩn, hóa chất; lấy ở hồ, sông, hứng mưa; lắng, lọc, đun, khử trùng mỗi cách chỉ xử lý một phần
+- [ ] Thực phẩm: tươi, ôi, hỏng; chậm lại khi lạnh, khô hoặc đóng hộp
+- [ ] Kim loại: gỉ khi ẩm, lau dầu thì chậm lại; ảnh hưởng độ bền
+- [ ] Hóa chất: tính chất và phản ứng ở mức luật chơi, có cảnh báo nguy hiểm
+
+### 7.3 Y học
+Đã có: viêm, nhiễm trùng, cảm lạnh, viêm phổi và bốn loại thuốc (`Illness`).
+- [ ] Tách nguyên nhân với triệu chứng: sốt, ho, đau bụng có thể do nhiều bệnh
+- [ ] Bệnh đường ruột từ nước bẩn và đồ ăn hỏng
+- [ ] Thuốc đúng bệnh mới có tác dụng, có giới hạn liều; nghỉ, ấm, ăn đủ thì nhanh khỏi
+- [ ] Khám: đo nhiệt độ, xem vết thương, hỏi đã ăn uống gì, rồi người chơi tự kết luận
+- [ ] Thành viên cộng đồng cũng mắc bệnh
+
+### 7.4 Phòng thí nghiệm
+- [ ] Bàn thí nghiệm, lấy mẫu nước, đất, thực phẩm
+- [ ] Xem và đo mẫu, so sánh trước và sau khi xử lý
+- [ ] Sổ tay ghi điều đã quan sát, không ghi sẵn đáp án
+
+### 7.5 Môi trường và chuỗi nhân quả
+- [ ] Mưa, nắng nóng, bão cát đổi chất lượng và lượng nước
+- [ ] Sức khỏe cư dân ảnh hưởng việc làm ở căn cứ; rác và xác gần căn cứ làm bẩn nguồn nước
+- [ ] Test chuỗi nhiều ngày: cùng số bản đồ và cùng việc làm thì ra cùng kết quả
+- [ ] Cân bằng, đo hiệu năng trên máy 8 GB RAM
+
+### Xong giai đoạn khi
+- [ ] Từng hệ thống có test riêng, có test tích hợp, kết quả tái hiện được
+- [ ] Mọi thay đổi chỉ số đều cho người chơi biết lý do; hiểu được cơ chế mà không cần đọc tài liệu ngoài
+
+## 8. Nội dung hoàn chỉnh
 - [ ] Ending
 - [x] Lưu và tải game: F5, F9, tự lưu mỗi sáng, bảng tạm dừng
 - [ ] Cân bằng gameplay
 
-## 8. Multiplayer và phát hành
+## 9. Multiplayer và phát hành
 - [ ] Co-op, đồng bộ NPC và thế giới, kiểm thử mạng
 - [ ] Tối ưu, đóng gói Windows, chuẩn bị Steam

@@ -16,6 +16,7 @@ func _run() -> void:
 	await _test_people()
 	_test_leaves()
 	_test_vehicles()
+	_test_war_machines()
 	_test_furniture()
 	await _test_buildings()
 
@@ -135,6 +136,30 @@ func _test_vehicles() -> void:
 		if opening.frame == null or opening.frame.surface_get_array_len(0) >= closed.surface_get_array_len(0):
 			stuck.append(id)
 	_check("mở nắp xe thì nắp cũ không nằm lại, lỗi: %s" % [stuck], stuck.is_empty())
+
+
+## Thân xe boss phải khớp hộp va chạm, nòng dài đúng tới chỗ đạn bay ra, cả chiếc không quá nặng.
+func _test_war_machines() -> void:
+	var tank := ArmoredBoss.new(ArmoredBoss.Model.T90)
+	var carrier := ArmoredBoss.new(ArmoredBoss.Model.BTR)
+	var helicopter := EnemyHelicopter.new()
+	var wrong: Array[String] = []
+	for entry: Array in [[tank, "t90_hull", ["t90_turret", "t90_gun"]], [carrier, "btr_hull", ["btr_turret", "btr_gun"]], [helicopter, "heli_body", ["heli_rotor", "heli_tail_rotor"]]]:
+		var machine: WarMachine = entry[0]
+		var triangles := 0
+		for id: String in [entry[1]] + entry[2]:
+			triangles += (load("res://assets/war/%s.tres" % id) as ArrayMesh).surface_get_array_len(0) / 3
+		var bounds := (load("res://assets/war/%s.tres" % entry[1]) as ArrayMesh).get_aabb()
+		if triangles < 3500 or triangles > 14000:
+			wrong.append("%s %d tam giác" % [entry[1], triangles])
+		if bounds.position.y < -0.05 or machine != helicopter and (bounds.size.x - machine.hull_size.x > 0.6 or bounds.size.z - machine.hull_size.z > 0.9):
+			wrong.append("%s %s" % [entry[1], bounds])
+		machine.free()
+	for entry: Array in [["t90_gun", 4.7], ["btr_gun", 2.3]]:
+		var reach := -(load("res://assets/war/%s.tres" % entry[0]) as ArrayMesh).get_aabb().position.z
+		if absf(reach - entry[1]) > 0.1:
+			wrong.append("%s dài %.2f" % [entry[0], reach])
+	_check("xe boss nhiều chi tiết, khớp va chạm và miệng nòng, lỗi: %s" % [wrong], wrong.is_empty())
 
 
 ## Hình không được lòi xa khối va chạm (mở cửa ra vẫn đụng đúng chỗ thấy), cũng không được quá nặng.

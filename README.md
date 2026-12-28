@@ -57,6 +57,8 @@ Tường phá được từng mảng: vách trong nhà dùng dao (rất lâu), r
 
 Trong thành phố còn có: kẻ cướp (đeo khăn đỏ) giữ tiệm súng, ngân hàng và một trại riêng; hạ họ thì lấy được vũ khí họ cầm. Xây giường và rương kho, rồi tìm 5 người sống sót (chấm xanh dương trên bản đồ) để lập căn cứ.
 
+Kẻ địch đi săn theo nhóm. Một con zombie thấy bạn thì những con đứng gần cũng biết; cả bầy tỏa ra vây và chặn đầu, mất dấu thì lùng quanh vài giây rồi mới bỏ đi. Kẻ cướp chia nhau cầm chân và vòng sườn, nấp khi thay đạn hay bị thương; bạn nấp lâu một chỗ thì có thể bị ném lựu đạn (màn hình có báo). Ba boss báo tin cho nhau, xe tăng bắn cả vào chỗ bạn vừa khuất, và BTR húc nếu bạn đứng ngay trước mũi.
+
 Ngày dài 3 phút, đêm 2 phút. Ban đêm zombie nhìn kém hơn nhưng chạy nhanh hơn, và 22 giờ có một bầy kéo tới chỗ bạn, đông dần theo ngày. Bật đèn pin thì trời tối hay sương mù không giấu được bạn nữa. Sương mù (ở nửa sa mạc là bão cát) che mắt zombie, mưa và bão át tiếng động. Radio báo tin lúc 7 giờ; cứ hai ngày một lần, 10 giờ có thùng tiếp tế thả dù, tìm cột khói đỏ hoặc chấm đỏ trên bản đồ.
 
 ### Bệnh và thuốc
@@ -112,6 +114,7 @@ godot --headless --fixed-fps 60 --path . --script res://tests/melee_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/grapple_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/climb_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/raider_test.gd
+godot --headless --fixed-fps 60 --path . --script res://tests/ai_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/wall_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/chunk_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/weapon_test.gd

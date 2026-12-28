@@ -4,6 +4,7 @@ extends "res://tools/build_city.gd"
 ## Chỉ ghi mesh, trừ nhà nhỏ có mái ngói (thêm va chạm của mái) thì ghi cả scene.
 ## Đổi vị trí tường, cửa hay va chạm khác thì phải chạy build_city.gd.
 
+const War := preload("res://tools/war_shapes.gd")
 const ROOFED: Array[String] = ["house_0", "house_1", "house_2"]
 ## Đánh dấu ô nhìn từ xa đã có mái, để chạy lại không chồng thêm.
 const ROOF_MARK := &"has_roofs"
@@ -20,6 +21,7 @@ func _run() -> void:
 	load("res://tools/build_outskirts.gd").new(self).build_assets()
 	_roof_far_houses()
 	_build_jeep()
+	_build_war_machines()
 	_build_bed()
 	quit()
 
@@ -29,10 +31,27 @@ func _build_jeep() -> void:
 	Shapes.jeep(body)
 	var wheel := Kit.new()
 	Shapes.jeep_wheel(wheel)
-	for part: Array in [[body, "jeep_body"], [wheel, "jeep_wheel"]]:
-		var path := "res://assets/war/%s.tres" % part[1]
-		var error := ResourceSaver.save((part[0] as Kit).commit(load(MeshMerger.MATERIAL_PATH)), path)
-		assert(error == OK, "Không ghi được " + path)
+	_save_war_mesh(body, "jeep_body")
+	_save_war_mesh(wheel, "jeep_wheel")
+
+
+## Xe tăng, xe bọc thép và trực thăng địch.
+func _build_war_machines() -> void:
+	var shapes: Dictionary[String, Callable] = {
+		"t90_hull": War.t90_hull, "t90_turret": War.t90_turret, "t90_gun": War.t90_gun,
+		"btr_hull": War.btr_hull, "btr_turret": War.btr_turret, "btr_gun": War.btr_gun,
+		"heli_body": War.heli_body, "heli_rotor": War.heli_rotor, "heli_tail_rotor": War.heli_tail_rotor,
+	}
+	for id in shapes:
+		var kit := Kit.new()
+		shapes[id].call(kit)
+		_save_war_mesh(kit, id)
+
+
+func _save_war_mesh(kit: Kit, id: String) -> void:
+	var path := "res://assets/war/%s.tres" % id
+	var error := ResourceSaver.save(kit.commit(load(MeshMerger.MATERIAL_PATH)), path)
+	assert(error == OK, "Không ghi được " + path)
 
 
 ## Giường người chơi tự đóng: giường gỗ hẹp, đầu giường ở -Z.

@@ -11,6 +11,9 @@ const LAYER := 8 | 16
 const WORLD_MASK := 1
 const SENSE_INTERVAL := 0.25
 const FLASH_SECONDS := 0.05
+const SHARE_RADIUS := 130.0
+## Tin nghe lại coi như đã cũ chừng này giây, nên không bắn mò theo nó.
+const SHARED_AGE := 6.0
 const BURNT := Color(0.13, 0.12, 0.12)
 
 var display_name := "Xe địch"
@@ -26,6 +29,8 @@ var is_boss := false
 ## Đã thấy người chơi và đang đánh.
 var is_awake := false
 var is_wrecked := false
+## Chỗ thấy người chơi lần cuối, tự thấy hoặc được boss khác báo.
+var last_seen := Vector3.ZERO
 ## Đồ trong hòm kỹ thuật rơi ra khi bị hạ: [id, số lượng], xem TechCrate.
 var loot: Array[Array] = []
 ## Hộp va chạm: kích thước và tâm.
@@ -34,6 +39,7 @@ var hull_center := Vector3(0, 1, 0)
 
 var _player: Player
 var _sees := false
+var _lost_seconds := INF
 var _sense_left := 0.0
 var _flash := OmniLight3D.new()
 var _flash_left := 0.0
@@ -74,6 +80,11 @@ func _physics_process(delta: float) -> void:
 	if _sense_left <= 0.0:
 		_sense_left = SENSE_INTERVAL
 		_sees = not _player.stats.is_dead and can_see_player()
+		if _sees:
+			last_seen = _player.global_position
+			if is_boss:
+				get_tree().call_group(GROUP, "hear_sighting", self, last_seen)
+	_lost_seconds = 0.0 if _sees else _lost_seconds + delta
 	_act(delta)
 
 
@@ -100,6 +111,15 @@ func can_see_player() -> bool:
 	return from.distance_to(to) <= sight_range and _is_clear(from, to)
 
 
+## Boss khác trong căn cứ thấy người chơi thì cũng vào trận.
+func hear_sighting(from: WarMachine, at: Vector3) -> void:
+	if from == self or not is_boss or is_wrecked or _sees or global_position.distance_to(at) > SHARE_RADIUS:
+		return
+	last_seen = at
+	is_awake = true
+	_lost_seconds = minf(_lost_seconds, SHARED_AGE)
+
+
 func _is_clear(from: Vector3, to: Vector3) -> bool:
 	return get_world_3d().direct_space_state.intersect_ray(
 			PhysicsRayQueryParameters3D.create(from, to, WORLD_MASK)).is_empty()
@@ -120,6 +140,13 @@ func _fire_bullet(from: Vector3, damage: float, accuracy: float) -> void:
 		_player.receive_hit(damage)
 
 
+## Bắn mò vào một chỗ, không trúng ai.
+func _fire_blind(from: Vector3, at: Vector3) -> void:
+	_flash.global_position = from
+	_flash_left = FLASH_SECONDS
+	Effects.tracer(get_parent(), from, at + Vector3(randf_range(-1.2, 1.2), randf_range(0.2, 1.6), randf_range(-1.2, 1.2)))
+
+
 func take_hit(amount: float) -> float:
 	return amount * soft_ratio if amount < armor else amount
 
@@ -130,6 +157,8 @@ func _on_damaged(amount: float, by: Node3D) -> void:
 	health -= take_hit(amount)
 	if by is Player:
 		is_awake = true
+		last_seen = by.global_position
+		_lost_seconds = minf(_lost_seconds, SHARED_AGE)
 	if health <= 0.0:
 		health = 0.0
 		is_wrecked = true

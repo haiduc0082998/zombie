@@ -1,14 +1,11 @@
 extends "res://tools/make_meshes.gd"
 ## Đồ ăn vặt, súng mới, bệ phóng, lựu đạn và xe cộ. Tách riêng để chạy lại mà không ghi lại các mô hình cũ:
 ##   godot --headless --path . --script res://tools/make_war_meshes.gd
-## Xe jeep nằm ở tools/build_models.gd.
-## Xe và máy bay quay mũi về -Z, gốc ở mặt đất giữa thân.
+## Xe jeep, xe tăng, BTR và trực thăng nằm ở tools/build_models.gd.
 
 const TAN := Color(0.58, 0.5, 0.36)
 const GLASS := Color(0.2, 0.3, 0.36, 0.5)
-const RUBBER := Color(0.09, 0.09, 0.1)
 const ARMY := Color(0.29, 0.34, 0.21)
-const ARMY_DARK := Color(0.2, 0.24, 0.15)
 const RED := Color(0.72, 0.12, 0.1)
 
 
@@ -19,9 +16,6 @@ func _initialize() -> void:
 	_launchers()
 	_grenades()
 	_gas_knife()
-	_helicopter()
-	_tank()
-	_btr()
 	_tech_crate()
 	quit()
 
@@ -242,103 +236,6 @@ func _gas_knife() -> void:
 		Color(0.35, 0.85, 1.0, 0.0): [[Vector3(0.006, 0.006, 0.05), Vector3(0, 0.0165, 0.03)]],
 		RED: [[_tube(0.0185, 0.014, 10), Vector3(0, 0, 0.1), Vector3(90, 0, 0)]],
 	})
-
-
-func _wheel(radius: float, width: float, at: Vector3) -> Array:
-	return [_tube(radius, width, 14), at, Vector3(0, 0, 90)]
-
-
-func _helicopter() -> void:
-	var paint := Color(0.23, 0.27, 0.2)
-	var dark := Color(0.15, 0.17, 0.14)
-	_save("war/heli_body", {
-		paint: [
-			[Vector3(1.8, 1.5, 3.0), Vector3(0, 1.45, 0.9)], [Vector3(1.6, 0.6, 2.4), Vector3(0, 0.85, -1.8)], [Vector3(1.2, 0.45, 1.0), Vector3(0, 0.75, -3.1)], [Vector3(1.3, 0.12, 1.6), Vector3(0, 2.25, -1.4)],
-			[Vector3(1.2, 0.5, 2.6), Vector3(0, 2.4, 0.9)], [Vector3(0.6, 0.65, 2.0), Vector3(0, 1.85, 3.2)], [Vector3(0.4, 0.42, 2.8), Vector3(0, 2.0, 5.2)],
-			[Vector3(0.12, 1.4, 0.8), Vector3(0, 2.7, 6.5), Vector3(-20, 0, 0)], [Vector3(1.9, 0.08, 0.5), Vector3(0, 2.05, 5.8)], [Vector3(4.4, 0.12, 0.8), Vector3(0, 1.45, 0.8)],
-		],
-		dark: [
-			[Vector3(0.08, 1.05, 0.08), Vector3(0.74, 1.7, -2.6), Vector3(-25, 0, 0)], [Vector3(0.08, 1.05, 0.08), Vector3(-0.74, 1.7, -2.6), Vector3(-25, 0, 0)], [Vector3(0.08, 1.1, 0.08), Vector3(0.76, 1.7, -0.8)], [Vector3(0.08, 1.1, 0.08), Vector3(-0.76, 1.7, -0.8)],
-			_barrel(0.24, 1.2, Vector3(1.75, 1.2, 0.7)), _barrel(0.24, 1.2, Vector3(-1.75, 1.2, 0.7)), [_tube(0.12, 0.5, 8), Vector3(0, 2.75, 0.2)],
-			[Vector3(0.1, 0.1, 4.0), Vector3(0.95, 0.05, 0.2)], [Vector3(0.1, 0.1, 4.0), Vector3(-0.95, 0.05, 0.2)],
-			[Vector3(0.08, 0.75, 0.08), Vector3(0.85, 0.4, -0.9)], [Vector3(0.08, 0.75, 0.08), Vector3(-0.85, 0.4, -0.9)], [Vector3(0.08, 0.75, 0.08), Vector3(0.85, 0.4, 1.4)], [Vector3(0.08, 0.75, 0.08), Vector3(-0.85, 0.4, 1.4)],
-		],
-		GUNMETAL: [_barrel(0.06, 1.2, Vector3(0, 0.45, -3.4)), [Vector3(0.35, 0.3, 0.5), Vector3(0, 0.5, -2.9)], _barrel(0.17, 0.9, Vector3(0.45, 2.5, 2.0)), _barrel(0.17, 0.9, Vector3(-0.45, 2.5, 2.0))],
-		RED: [[Vector3(0.01, 0.35, 0.35), Vector3(0.905, 1.6, 1.6), Vector3(45, 0, 0)], [Vector3(0.01, 0.35, 0.35), Vector3(-0.905, 1.6, 1.6), Vector3(45, 0, 0)], [Vector3(0.14, 0.2, 0.75), Vector3(0, 3.15, 6.65), Vector3(-20, 0, 0)]],
-	})
-	_save("war/heli_rotor", {dark: [[Vector3(9.6, 0.04, 0.32), Vector3.ZERO], [Vector3(0.32, 0.04, 9.6), Vector3.ZERO], [_tube(0.2, 0.16, 10), Vector3.ZERO]]})
-	_save("war/heli_tail_rotor", {dark: [[Vector3(0.03, 1.5, 0.14), Vector3.ZERO], [Vector3(0.03, 0.14, 1.5), Vector3.ZERO]]})
-
-
-func _tank() -> void:
-	var wheels := []
-	var links := []
-	for side: float in [-1.0, 1.0]:
-		for i in 6:
-			wheels.append(_wheel(0.36, 0.3, Vector3(side * 1.42, 0.42, -2.3 + i * 0.92)))
-		links.append_array([
-			[Vector3(0.52, 0.1, 5.4), Vector3(side * 1.45, 0.05, 0)], [Vector3(0.52, 0.1, 6.0), Vector3(side * 1.45, 0.92, 0)],
-			[Vector3(0.52, 0.1, 0.95), Vector3(side * 1.45, 0.48, -3.02), Vector3(68, 0, 0)], [Vector3(0.52, 0.1, 0.95), Vector3(side * 1.45, 0.48, 3.02), Vector3(-68, 0, 0)],
-		])
-	var bricks := []
-	for i in 5:
-		for row in 2:
-			bricks.append([Vector3(0.42, 0.1, 0.4), Vector3(-0.96 + i * 0.48, 1.3 - row * 0.2, -2.75 - row * 0.4), Vector3(27, 0, 0)])
-	for side: float in [-1.0, 1.0]:
-		for i in 5:
-			bricks.append([Vector3(0.06, 0.45, 0.7), Vector3(side * 1.75, 1.08, -2.4 + i * 0.78)])
-	_save("war/t90_hull", {
-		ARMY: [[Vector3(2.4, 0.85, 6.2), Vector3(0, 0.88, 0.1)], [Vector3(3.4, 0.3, 5.9), Vector3(0, 1.3, 0.3)], [Vector3(3.3, 0.12, 1.4), Vector3(0, 1.17, -2.95), Vector3(-27, 0, 0)]],
-		ARMY_DARK: bricks + [[Vector3(2.0, 0.08, 1.4), Vector3(0, 1.48, 2.3)], [Vector3(0.5, 0.3, 1.0), Vector3(1.3, 1.6, 2.3)]],
-		GUNMETAL: wheels,
-		RUBBER: links,
-		RUST: [_wheel(0.24, 1.6, Vector3(0, 1.35, 3.45))],
-		Color(1.0, 0.9, 0.6, 0.0): [[Vector3(0.18, 0.14, 0.06), Vector3(1.0, 1.35, -3.3)], [Vector3(0.18, 0.14, 0.06), Vector3(-1.0, 1.35, -3.3)]],
-	})
-	var cheeks := []
-	for side: float in [-1.0, 1.0]:
-		for i in 2:
-			cheeks.append([Vector3(0.75, 0.42, 0.3), Vector3(side * (0.6 + i * 0.4), 0.36, -1.25 + i * 0.4), Vector3(0, side * -40, 0)])
-	_save("war/t90_turret", {
-		ARMY: [[Vector3(2.4, 0.62, 2.2), Vector3(0, 0.33, 0.1)], [Vector3(1.9, 0.5, 0.9), Vector3(0, 0.36, 1.5)], [Vector3(1.7, 0.12, 1.6), Vector3(0, 0.68, 0.2)]],
-		ARMY_DARK: cheeks + [[Vector3(0.8, 0.14, 0.12), Vector3(0.55, 0.8, 0.98)], [Vector3(0.12, 0.14, 0.7), Vector3(0.95, 0.8, 0.55)]],
-		GUNMETAL: [_barrel(0.045, 1.1, Vector3(-0.55, 0.98, -0.2)), [Vector3(0.24, 0.24, 0.45), Vector3(-0.55, 0.92, 0.3)]],
-		Color(1.0, 0.12, 0.05, 0.0): [[Vector3(0.24, 0.2, 0.06), Vector3(0.42, 0.62, -1.18)], [Vector3(0.24, 0.2, 0.06), Vector3(-0.42, 0.62, -1.18)]],
-	})
-	_save("war/t90_gun", {
-		ARMY: [_barrel(0.09, 4.3, Vector3(0, 0, -2.3), 12), _barrel(0.14, 0.7, Vector3(0, 0, -2.6), 12), _barrel(0.17, 0.5, Vector3(0, 0, -0.2), 12)],
-		GUNMETAL: [_barrel(0.1, 0.25, Vector3(0, 0, -4.55), 12), _barrel(0.03, 0.4, Vector3(0.28, 0.02, -0.4))],
-	})
-
-
-func _btr() -> void:
-	var tires := []
-	var hubs := []
-	for side: float in [-1.0, 1.0]:
-		for i in 4:
-			var at := Vector3(side * 1.25, 0.55, -2.6 + i * 1.65)
-			tires.append(_wheel(0.55, 0.36, at))
-			hubs.append(_wheel(0.24, 0.38, at))
-	_save("war/btr_hull", {
-		ARMY: [
-			[Vector3(2.1, 0.7, 7.0), Vector3(0, 0.95, 0)], [Vector3(2.8, 0.55, 6.6), Vector3(0, 1.5, 0.2)], [Vector3(2.3, 0.5, 5.6), Vector3(0, 1.95, 0.6)],
-			[Vector3(2.5, 0.12, 1.5), Vector3(0, 1.72, -2.95), Vector3(-32, 0, 0)], [Vector3(2.4, 0.12, 1.0), Vector3(0, 1.05, -3.6), Vector3(40, 0, 0)],
-		],
-		ARMY_DARK: [
-			[Vector3(0.04, 0.5, 0.8), Vector3(1.42, 1.5, 0.2)], [Vector3(0.04, 0.5, 0.8), Vector3(-1.42, 1.5, 0.2)], [Vector3(0.7, 0.06, 0.7), Vector3(0.6, 2.23, 1.8)], [Vector3(0.7, 0.06, 0.7), Vector3(-0.6, 2.23, 1.8)],
-			[Vector3(0.25, 0.25, 1.4), Vector3(1.3, 1.9, 2.4)], [Vector3(0.25, 0.25, 1.4), Vector3(-1.3, 1.9, 2.4)],
-		],
-		GLASS: [[Vector3(0.6, 0.24, 0.06), Vector3(0.55, 1.95, -2.55), Vector3(-32, 0, 0)], [Vector3(0.6, 0.24, 0.06), Vector3(-0.55, 1.95, -2.55), Vector3(-32, 0, 0)]],
-		RUBBER: tires,
-		GUNMETAL: hubs,
-		Color(1.0, 0.9, 0.6, 0.0): [[Vector3(0.18, 0.14, 0.06), Vector3(1.1, 1.45, -3.55)], [Vector3(0.18, 0.14, 0.06), Vector3(-1.1, 1.45, -3.55)]],
-	})
-	_save("war/btr_turret", {
-		ARMY: [[_tube(0.8, 0.35, 12), Vector3(0, 0.17, 0)], [Vector3(1.0, 0.4, 1.0), Vector3(0, 0.3, -0.05)]],
-		ARMY_DARK: [[Vector3(0.18, 0.18, 1.0), Vector3(0.65, 0.45, 0)], [Vector3(0.18, 0.18, 1.0), Vector3(-0.65, 0.45, 0)]],
-		Color(1.0, 0.12, 0.05, 0.0): [[Vector3(0.14, 0.1, 0.05), Vector3(0.32, 0.42, -0.57)]],
-	})
-	_save("war/btr_gun", {GUNMETAL: [_barrel(0.05, 2.0, Vector3(0, 0, -1.1), 10), _barrel(0.07, 0.22, Vector3(0, 0, -2.15), 10), _barrel(0.09, 0.5, Vector3(0, 0, -0.2), 10)]})
 
 
 ## Hòm kỹ thuật: vỏ sẫm, góc bọc thép, sọc cam và đèn báo xanh.

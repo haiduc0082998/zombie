@@ -1,6 +1,7 @@
 class_name Zombie
 extends CharacterBody3D
 ## Zombie cơ bản: đi lang thang, phát hiện người chơi và thành viên cộng đồng, đuổi theo, phá vật cản.
+## Đi săn theo bầy: báo cho con đứng gần, tỏa ra vây nhiều phía, chặn đầu con mồi đang chạy, mất dấu thì lùng quanh.
 
 enum State { WANDER, CHASE, SEARCH, DEAD }
 
@@ -29,6 +30,23 @@ const SMASH_LOOKAHEAD := 12.0
 const FAR_DISTANCE := 26.0
 const FAR_STRIDE := 3
 const GROAN_REACH := 28.0
+## Con vừa thấy mồi thì những con trong khoảng này cũng biết.
+const PACK_ALERT := 7.0
+## Những con đuổi cùng một mồi trong khoảng này chia nhau hướng vây.
+const PACK_RADIUS := 14.0
+const FLANK_WIDTH := 3.5
+## Vào gần hơn thì thôi vòng, lao thẳng vào.
+const FLANK_END := 3.0
+## Đoán trước chỗ con mồi chạy tới, tối đa chừng này giây.
+const LEAD_SECONDS := 0.8
+const CROWD_DISTANCE := 1.3
+## Lùng quanh chỗ mất dấu: bán kính, và thời gian đứng ngó ở mỗi chỗ.
+const PROBE_RADIUS := 4.0
+const PROBE_SECONDS := 1.3
+## Đi chừng này giây mà không nhích nổi STUCK_DISTANCE thì lách sang bên.
+const STUCK_SECONDS := 1.5
+const STUCK_DISTANCE := 0.35
+const SIDESTEP_SECONDS := 0.5
 ## Zombie của đêm trăng máu, xem BloodMoon.
 const BLOOD_SPEED := 1.12
 const BLOOD_DAMAGE := 1.2
@@ -121,6 +139,19 @@ var _skipped_seconds := 0.0
 ## Bù quãng đường cho các bước bị bỏ, vì move_and_slide() luôn tính theo một bước.
 var _stride := 1.0
 var _steer_direction := Vector3.ZERO
+## Vận tốc con mồi lúc còn thấy, để đoán nó chạy đi đâu.
+var _prey_velocity := Vector3.ZERO
+## Hướng vây trong bầy: -1 vòng trái, 0 đi thẳng, 1 vòng phải.
+var _lane := 0.0
+var _crowd: Array[Zombie] = []
+var _search_center := Vector3.ZERO
+var _search_left := 0.0
+var _has_arrived := false
+var _gaze := Vector3.ZERO
+var _progress_point := Vector3.ZERO
+var _progress_seconds := 0.0
+var _sidestep_left := 0.0
+var _sidestep := Vector3.ZERO
 
 @onready var _agent: NavigationAgent3D = $Agent
 @onready var _model: Node3D = $Model
@@ -232,6 +263,9 @@ func _physics_process(delta: float) -> void:
 			_steer_left = STEER_INTERVAL
 			_steer_direction = _next_direction(STEER_INTERVAL)
 		direction = _steer_direction
+		# Đứng ngó quanh lúc lùng; tầm nhìn quay theo nên có thể thấy con mồi thật.
+		if direction == Vector3.ZERO and state == State.SEARCH and _gaze != Vector3.ZERO:
+			_turn_toward(_gaze, delta * 0.5)
 	_move(direction, delta)
 	_animate(delta)
 
@@ -318,13 +352,79 @@ func _perceive() -> void:
 			and global_position.distance_squared_to(_player.global_position) > FAR_DISTANCE * FAR_DISTANCE)
 	var seen := _find_prey()
 	if seen:
+		var is_new := state != State.CHASE
 		_target = seen
 		state = State.CHASE
-		_go_to(_target.global_position)
+		_prey_velocity = _velocity_of(seen)
+		if is_new and not is_silent:
+			_alert_pack()
+		_join_pack()
+		_go_to(_chase_point())
 		_scream()
 	elif state == State.CHASE:
-		_investigate(_target.global_position if _target else _agent.target_position)
+		_investigate(_open_point(_target.global_position, _target.global_position + _prey_velocity) if _target else _agent.target_position)
+	elif state == State.SEARCH:
+		_join_pack()
 
+
+func _velocity_of(body: Node3D) -> Vector3:
+	var moving := (body as Player).vehicle.velocity if body is Player and (body as Player).vehicle else (body as CharacterBody3D).velocity
+	return Vector3(moving.x, 0.0, moving.z)
+
+
+## Con đứng gần cũng quay sang tìm, dù chính nó chưa thấy gì.
+func _alert_pack() -> void:
+	for other: Zombie in get_tree().get_nodes_in_group(GROUP):
+		if other != self and not other.is_dazed() and global_position.distance_to(other.global_position) <= PACK_ALERT:
+			other.join_horde(_target.global_position)
+
+
+## Xem quanh mình có ai: chia hướng vây với con cùng đuổi một mồi, nhớ con đứng sát để tránh giẫm lên nhau.
+func _join_pack() -> void:
+	_crowd.clear()
+	var before := 0
+	var count := 1
+	for other: Zombie in get_tree().get_nodes_in_group(GROUP):
+		if other == self:
+			continue
+		var distance := global_position.distance_to(other.global_position)
+		if distance < CROWD_DISTANCE * 1.5:
+			_crowd.append(other)
+		if state == State.CHASE and distance < PACK_RADIUS and other.state == State.CHASE and other._target == _target:
+			count += 1
+			if other.get_instance_id() < get_instance_id():
+				before += 1
+	_lane = (before * 2.0 + 1.0) / count - 1.0
+
+
+## Chỗ cần tới để bắt con mồi: chặn trước mặt nó, và tỏa sang bên khi đi cả bầy.
+func _chase_point() -> Vector3:
+	var prey_point := _target.global_position
+	var to := prey_point - global_position
+	to.y = 0.0
+	var distance := to.length()
+	if distance < FLANK_END:
+		return prey_point
+	var goal := prey_point
+	if _prey_velocity.length() > 1.0:
+		goal = _open_point(prey_point, prey_point + _prey_velocity * minf(distance / maxf(chase_speed, 0.1), LEAD_SECONDS))
+	# Con biết phá tường cứ đi thẳng, để còn đập xuyên qua.
+	if _lane != 0.0 and wall_damage <= 0.0:
+		var side := to.normalized().cross(Vector3.UP)
+		goal = _open_point(goal, goal + side * _lane * minf(distance * 0.35, FLANK_WIDTH))
+	return goal
+
+
+## Đi từ `from` về phía `to`, gặp tường thì dừng trước tường.
+func _open_point(from: Vector3, to: Vector3) -> Vector3:
+	if from.distance_squared_to(to) < 0.01:
+		return to
+	var lift := Vector3.UP
+	var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from + lift, to + lift, WORLD_MASK))
+	if hit.is_empty():
+		return to
+	var length := maxf(from.distance_to(hit.position - lift) - 0.5, 0.0)
+	return from + (to - from).normalized() * length
 
 ## Con mồi gần nhất đang nhìn thấy: người chơi, thành viên cộng đồng hoặc kẻ cướp. null nếu không có.
 func _find_prey() -> Node3D:
@@ -401,9 +501,36 @@ func _scream() -> void:
 
 func _investigate(point: Vector3) -> void:
 	state = State.SEARCH
-	_wait_left = search_seconds
+	_search_center = point
+	_search_left = search_seconds
+	_has_arrived = false
+	_wait_left = PROBE_SECONDS
+	_gaze = Vector3.ZERO
 	_go_to(point)
 
+
+## Tới nơi rồi thì ngó quanh, đi xem vài chỗ gần đó; hết giờ thì bỏ cuộc.
+func _search(delta: float, is_there: bool) -> void:
+	_has_arrived = _has_arrived or is_there
+	if not _has_arrived:
+		return
+	_search_left -= delta
+	if _search_left <= 0.0:
+		_pick_wander_point()
+		return
+	if not is_there:
+		return
+	if _gaze == Vector3.ZERO:
+		_gaze = Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU)
+	_wait_left -= delta
+	if _wait_left > 0.0:
+		return
+	_wait_left = PROBE_SECONDS
+	_gaze = Vector3.ZERO
+	var offset := Vector2.from_angle(randf() * TAU) * randf_range(1.5, PROBE_RADIUS)
+	# Nghiêng về phía con mồi chạy mất.
+	var guess := _search_center + Vector3(offset.x, 0.0, offset.y) + _prey_velocity.limit_length(2.0)
+	_go_to(_open_point(_search_center, guess))
 
 func _go_to(point: Vector3) -> void:
 	if _agent.target_position.distance_to(point) > REPATH_DISTANCE:
@@ -419,14 +546,56 @@ func _next_direction(delta: float) -> Vector3:
 	_is_smashing = through != Vector3.ZERO
 	if _is_smashing:
 		return through
-	if _agent.is_navigation_finished():
+	var is_there := _agent.is_navigation_finished()
+	if state == State.SEARCH:
+		_search(delta, is_there)
+		if is_there:
+			return Vector3.ZERO
+	elif is_there:
 		_wait_left -= delta
 		if _wait_left <= 0.0:
 			_pick_wander_point()
 		return Vector3.ZERO
 	var direction := _agent.get_next_path_position() - global_position
 	direction.y = 0.0
-	return direction.normalized()
+	direction = direction.normalized()
+	if state == State.WANDER:
+		return direction
+	return _unstick(_avoid_crowd(direction), delta)
+
+
+## Lách khỏi con đứng sát bên thay vì dồn thành một cục.
+func _avoid_crowd(direction: Vector3) -> Vector3:
+	var push := Vector3.ZERO
+	for other in _crowd:
+		if not is_instance_valid(other) or other.state == State.DEAD:
+			continue
+		var away := global_position - other.global_position
+		away.y = 0.0
+		var distance := away.length()
+		if distance > 0.01 and distance < CROWD_DISTANCE:
+			push += away / distance * (1.0 - distance / CROWD_DISTANCE)
+	if push == Vector3.ZERO:
+		return direction
+	# Chỉ lấy phần đẩy ngang: con phía trước không làm con sau lùi lại.
+	var side := direction.cross(Vector3.UP)
+	return (direction + side * clampf(push.dot(side) * 1.2, -0.8, 0.8)).normalized()
+
+
+## Kẹt một chỗ mà không phải đang đập phá gì thì bước chéo sang bên một nhịp.
+func _unstick(direction: Vector3, delta: float) -> Vector3:
+	if _sidestep_left > 0.0:
+		_sidestep_left -= delta
+		return _sidestep
+	_progress_seconds += delta
+	if _cooldown_left > 0.0 or global_position.distance_to(_progress_point) > STUCK_DISTANCE:
+		_progress_point = global_position
+		_progress_seconds = 0.0
+	elif _progress_seconds > STUCK_SECONDS:
+		_progress_seconds = 0.0
+		_sidestep_left = SIDESTEP_SECONDS
+		_sidestep = direction.rotated(Vector3.UP, 1.3 if randf() < 0.5 else -1.3)
+	return direction
 
 
 ## Hướng thẳng tới đích nếu chỉ có tường phá được chắn giữa và đi vòng quá xa; Vector3.ZERO nếu nên đi vòng.

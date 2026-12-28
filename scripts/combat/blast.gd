@@ -30,7 +30,7 @@ static func explode(world: Node3D, at: Vector3, radius: float, damage: float, by
 	query.collision_mask = BODY_MASK
 	var seen: Dictionary[Node, bool] = {}
 	for hit in space.intersect_shape(query, 96):
-		var body := hit.collider as Node3D
+		var body := hit.collider as CollisionObject3D
 		if body == null or seen.has(body) or body is BreakableWalls:
 			continue
 		seen[body] = true
