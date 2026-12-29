@@ -15,7 +15,7 @@ func _initialize() -> void:
 func _start() -> void:
 	OS.add_logger(_errors)
 	# Không đụng tới bản lưu thật của người chơi.
-	SaveGame.folder = "user://test_saves/%d" % OS.get_process_id()
+	SaveGame.folder = "user://test_saves/%d_%d" % [OS.get_process_id(), int(Time.get_unix_time_from_system())]
 	_room = load(_scene_path()).instantiate()
 	# Tọa độ trong test là tọa độ lúc dựng; layout_test tự chọn bản đồ khác.
 	if _room is City:
@@ -30,6 +30,9 @@ func _start() -> void:
 	# Zombie của phòng mẫu làm nhiễu các test khác; test zombie tự thả con của nó.
 	if _room.has_node("Zombies"):
 		_room.get_node("Zombies").free()
+	# Maya bắn hộ và dựng trại sẽ làm lệch các test khác; maya_test tự gọi cô ấy.
+	if _room.has_node("MayaStory") and not _wants_maya():
+		_room.get_node("MayaStory").retire()
 	await process_frame
 	# Cắn là ngẫu nhiên nên tắt đi; grapple_test tự bật lại.
 	_player.grapple.immune_left = INF
@@ -43,6 +46,10 @@ func _start() -> void:
 
 func _scene_path() -> String:
 	return "res://scenes/world/test_room.tscn"
+
+
+func _wants_maya() -> bool:
+	return false
 
 
 func _map_seed() -> int:

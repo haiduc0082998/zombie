@@ -59,6 +59,11 @@ func nutrient_factor() -> float:
 	return 0.5 if state_level() == 2 else 1.0
 
 
+## Vi khuẩn sinh dần từ trước khi mắt và mũi nhận ra.
+func sample() -> Dictionary:
+	return {"microbes": 100.0 - freshness, "chemicals": 0.0}
+
+
 func microbe_dose() -> float:
 	return [0.0, STALE_MICROBES, SPOILED_MICROBES][state_level()]
 

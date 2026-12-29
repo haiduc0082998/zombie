@@ -108,6 +108,8 @@ static var speed_scale := 1.0
 var state := State.WANDER
 ## Con của đêm trăng máu: mắt đỏ, hung hãn, trời sáng thì tan biến. Đặt bằng make_blood().
 var is_blood := false
+## Chỉ săn đúng người này, dù người đó không phải con mồi thường; xem MayaStory.
+var quarry: Node3D
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _health := 0.0
@@ -318,6 +320,13 @@ func join_horde(point: Vector3) -> void:
 		_investigate(point)
 
 
+## Vồ về phía một điểm, chỉ là động tác.
+func lunge_at(point: Vector3) -> void:
+	var to := point - global_position
+	rotation.y = atan2(-to.x, -to.z)
+	_play_attack()
+
+
 ## Lóa mắt hoặc sặc khói: đứng lảo đảo và quên con mồi.
 func daze(seconds: float) -> void:
 	if state == State.DEAD or _is_grabbing:
@@ -428,6 +437,8 @@ func _open_point(from: Vector3, to: Vector3) -> Vector3:
 
 ## Con mồi gần nhất đang nhìn thấy: người chơi, thành viên cộng đồng hoặc kẻ cướp. null nếu không có.
 func _find_prey() -> Node3D:
+	if is_instance_valid(quarry):
+		return quarry
 	var candidates: Array[Node3D] = []
 	if is_instance_valid(_player):
 		candidates.append(_player)
@@ -446,6 +457,8 @@ func _find_prey() -> Node3D:
 
 
 func _is_prey(body: Node3D) -> bool:
+	if body == quarry and is_instance_valid(quarry):
+		return true
 	if body is Player:
 		return not (body as Player).stats.is_dead
 	if body is Raider:

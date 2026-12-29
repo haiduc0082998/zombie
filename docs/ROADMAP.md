@@ -102,7 +102,7 @@ Làm lần lượt. Xong và chơi thử ổn một giai đoạn mới sang giai
 - [ ] Tách bàn ghế gắn liền ở các nhà khác thành đồ rời như căn hộ của người chơi
 - [ ] Người làm game chơi thử căn cứ, chỉnh độ khó của boss và đặc công
 
-## 7. Sinh tồn khoa học (đang làm: xong 7.1, 7.2, 7.3)
+## 7. Sinh tồn khoa học (đang làm: xong 7.1, 7.2, 7.3, 7.4)
 Cơ thể, tài nguyên và môi trường tác động qua lại: quan sát, thử nghiệm, hiểu quy luật, quyết định, chịu hậu quả. Zombie không còn là mối nguy duy nhất.
 
 Nguyên tắc: mỗi hệ thống một module nhỏ, tính bằng `advance(delta)` như `Illness` để test không cần cảnh; mở rộng `SurvivalStats`, `Illness`, `WorldClock`, `Community` chứ không viết lại; bản lưu cũ vẫn tải được; làm và test xong từng bước mới sang bước sau.
@@ -136,9 +136,12 @@ Luật bệnh ở `Illness`, sổ tay ở `Diagnosis`, khám ở `Examination`, 
 - [ ] Chơi thử để chỉnh tốc độ khỏi bệnh, độ hiếm của kháng sinh và mức lây trong căn cứ
 
 ### 7.4 Phòng thí nghiệm
-- [ ] Bàn thí nghiệm, lấy mẫu nước, đất, thực phẩm
-- [ ] Xem và đo mẫu, so sánh trước và sau khi xử lý
-- [ ] Sổ tay ghi điều đã quan sát, không ghi sẵn đáp án
+Mẫu và dụng cụ trong `scripts/lab/`, test: `science_test`. Maya trong `scripts/story/`, test: `maya_test`.
+- [x] Bàn thí nghiệm, lấy mẫu nước, đất, thực phẩm
+- [x] Xem và đo mẫu, so sánh trước và sau khi xử lý
+- [x] Sổ tay ghi điều đã quan sát, không ghi sẵn đáp án
+- [x] Maya hướng dẫn từng bài bằng hội thoại chữ, bắn yểm trợ, dựng trại trong hai đêm đầu, mất trong đêm trăng máu thứ hai
+- [ ] Chơi thử để chỉnh nhịp các bài của Maya, sức bắn của Maya và lượng giấy thử lục được
 
 ### 7.5 Môi trường và chuỗi nhân quả
 - [ ] Mưa, nắng nóng, bão cát đổi chất lượng và lượng nước

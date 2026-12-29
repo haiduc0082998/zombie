@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="SoilData" format=3]
+
+[ext_resource type="Script" path="res://scripts/lab/soil_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/items/soil_sample_mesh.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"soil_sample"
+display_name = "Lọ đất"
+description = "Đất lấy ngoài trời bằng chai rỗng. Mang tới bàn thí nghiệm để đo độ ẩm, độ chua, hóa chất và vi khuẩn."
+max_stack = 1
+mesh = ExtResource("2")

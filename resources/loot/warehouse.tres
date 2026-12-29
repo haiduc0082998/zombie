@@ -22,6 +22,7 @@
 [ext_resource type="Resource" path="res://resources/items/soda.tres" id="soda"]
 [ext_resource type="Resource" path="res://resources/items/rust_remover.tres" id="rust_remover"]
 [ext_resource type="Resource" path="res://resources/items/water_filter.tres" id="water_filter"]
+[ext_resource type="Resource" path="res://resources/items/test_strips.tres" id="test_strips"]
 
 [sub_resource type="Resource" id="r_wood"]
 script = ExtResource("e")
@@ -163,9 +164,16 @@ weight = 4
 min_count = 1
 max_count = 2
 
+[sub_resource type="Resource" id="r_test_strips"]
+script = ExtResource("e")
+item = ExtResource("test_strips")
+weight = 2
+min_count = 1
+max_count = 3
+
 [resource]
 script = ExtResource("t")
-entries = Array[ExtResource("e")]([SubResource("r_wood"), SubResource("r_scrap"), SubResource("r_gas_can"), SubResource("r_canned_food"), SubResource("r_boots"), SubResource("r_backpack"), SubResource("r_axe"), SubResource("r_sledgehammer"), SubResource("r_shotgun"), SubResource("r_hard_hat"), SubResource("r_hiking_pack"), SubResource("r_work_gloves"), SubResource("r_work_boots"), SubResource("r_tool_belt"), SubResource("r_crowbar"), SubResource("r_instant_noodles"), SubResource("r_energy_drink"), SubResource("r_soda"), SubResource("r_rust_remover"), SubResource("r_water_filter")])
+entries = Array[ExtResource("e")]([SubResource("r_wood"), SubResource("r_scrap"), SubResource("r_gas_can"), SubResource("r_canned_food"), SubResource("r_boots"), SubResource("r_backpack"), SubResource("r_axe"), SubResource("r_sledgehammer"), SubResource("r_shotgun"), SubResource("r_hard_hat"), SubResource("r_hiking_pack"), SubResource("r_work_gloves"), SubResource("r_work_boots"), SubResource("r_tool_belt"), SubResource("r_crowbar"), SubResource("r_instant_noodles"), SubResource("r_energy_drink"), SubResource("r_soda"), SubResource("r_rust_remover"), SubResource("r_water_filter"), SubResource("r_test_strips")])
 min_rolls = 1
 max_rolls = 4
 empty_chance = 0.15

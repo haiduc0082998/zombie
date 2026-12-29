@@ -146,6 +146,23 @@ func _chemistry() -> void:
 	acid.loft([[0.153, 0.021, 0.021], [0.176, 0.02, 0.02]], Color(0.75, 0.15, 0.12), 12)
 	_save_merged("items/rust_remover_mesh", acid)
 
+	# Hộp giấy thử với vài tờ thò ra, mỗi tờ một nấc màu.
+	var strips := MeshMerger.new()
+	strips.box(Vector3(0.05, 0.07, 0.022), Vector3(0, 0.035, 0), white)
+	strips.box(Vector3(0.0505, 0.02, 0.0225), Vector3(0, 0.045, 0), Color(0.55, 0.25, 0.6))
+	for i in 4:
+		strips.box(Vector3(0.007, 0.05, 0.002), Vector3(-0.0165 + i * 0.011, 0.075 + 0.004 * (i % 2), 0), white.darkened(0.04))
+		strips.box(Vector3(0.0074, 0.012, 0.0024), Vector3(-0.0165 + i * 0.011, 0.092 + 0.004 * (i % 2), 0),
+				[Color(0.9, 0.8, 0.2), Color(0.55, 0.7, 0.25), Color(0.2, 0.55, 0.5), Color(0.55, 0.2, 0.5)][i])
+	_save_merged("items/test_strips_mesh", strips)
+	var soil := MeshMerger.new()
+	soil.loft([[0.0, 0.028, 0.028], [0.006, 0.034, 0.034], [0.095, 0.034, 0.034]], Color(0.32, 0.21, 0.12), 12)
+	soil.loft([[0.094, 0.0342, 0.0342], [0.14, 0.034, 0.034], [0.18, 0.014, 0.014], [0.195, 0.013, 0.013]], plastic, 12)
+	soil.loft([[0.03, 0.0348, 0.0348], [0.065, 0.0348, 0.0348]], white, 12)
+	soil.loft([[0.192, 0.017, 0.017], [0.212, 0.0165, 0.0165]], Color(0.75, 0.15, 0.12), 12)
+	_save_merged("items/soil_sample_mesh", soil)
+	_lab_bench()
+
 	# Thùng gỗ đai sắt, miệng hở để thấy mực nước.
 	var barrel := MeshMerger.new()
 	var staves := 14
@@ -163,6 +180,47 @@ func _chemistry() -> void:
 	var surface := MeshMerger.new()
 	surface.loft([[-0.004, 0.345, 0.345], [0.0, 0.345, 0.345]], Color(0.24, 0.4, 0.47), 14)
 	_save_merged("buildings/rain_barrel_water_mesh", surface)
+
+
+# Bàn thí nghiệm: mặt bàn sáng, kính hiển vi, giá ống nghiệm, bình tam giác, đèn cồn. Mặt trước hướng +Z.
+func _lab_bench() -> void:
+	var bench := MeshMerger.new()
+	var top := Color(0.8, 0.82, 0.82)
+	bench.box(Vector3(1.6, 0.05, 0.75), Vector3(0, 0.875, 0), top)
+	bench.box(Vector3(1.5, 0.07, 0.65), Vector3(0, 0.815, 0), PLANK)
+	bench.box(Vector3(1.44, 0.03, 0.6), Vector3(0, 0.25, 0), PLANK.darkened(0.15))
+	for x: float in [-0.72, 0.72]:
+		for z: float in [-0.3, 0.3]:
+			bench.box(Vector3(0.07, 0.8, 0.07), Vector3(x, 0.4, z), PLANK.darkened(0.25))
+	# Kính hiển vi.
+	var at := Vector3(-0.45, 0.9, 0.02)
+	bench.box(Vector3(0.15, 0.022, 0.2), at + Vector3(0, 0.011, 0), BLACK)
+	bench.box(Vector3(0.045, 0.24, 0.04), at + Vector3(0, 0.13, -0.075), Color(0.86, 0.87, 0.88))
+	bench.box(Vector3(0.12, 0.012, 0.11), at + Vector3(0, 0.1, 0.01), BLACK)
+	bench.box(Vector3(0.05, 0.045, 0.11), at + Vector3(0, 0.25, -0.03), Color(0.86, 0.87, 0.88))
+	bench.loft([[0.115, 0.009, 0.009], [0.14, 0.016, 0.016], [0.24, 0.018, 0.018]], SILVER, 10, Transform3D(Basis.IDENTITY, at + Vector3(0, 0, 0.015)))
+	bench.loft([[0.0, 0.017, 0.017], [0.1, 0.017, 0.017], [0.125, 0.023, 0.023]], BLACK, 10, Transform3D(Basis(Vector3.RIGHT, 0.6), at + Vector3(0, 0.26, 0.0)))
+	# Giá ống nghiệm, mỗi ống một màu.
+	for y: float in [0.92, 0.985]:
+		bench.box(Vector3(0.3, 0.012, 0.07), Vector3(0.02, y, -0.16), PLANK.lightened(0.15))
+	for x: float in [-0.14, 0.18]:
+		bench.box(Vector3(0.014, 0.1, 0.07), Vector3(x, 0.95, -0.16), PLANK.lightened(0.15))
+	for i in 5:
+		var tube := Transform3D(Basis.IDENTITY, Vector3(-0.09 + i * 0.055, 0.925, -0.16))
+		bench.loft([[0.0, 0.006, 0.006], [0.008, 0.011, 0.011], [0.06, 0.011, 0.011]],
+				[Color(0.75, 0.3, 0.25), Color(0.85, 0.7, 0.25), Color(0.35, 0.65, 0.35), Color(0.3, 0.5, 0.8), Color(0.5, 0.42, 0.28)][i], 8, tube)
+		bench.loft([[0.06, 0.0112, 0.0112], [0.125, 0.0112, 0.0112]], Color(0.8, 0.88, 0.92), 8, tube)
+	var flask := Transform3D(Basis.IDENTITY, Vector3(0.36, 0.9, 0.02))
+	bench.loft([[0.0, 0.055, 0.055], [0.045, 0.043, 0.043]], Color(0.25, 0.55, 0.75), 14, flask)
+	bench.loft([[0.045, 0.043, 0.043], [0.11, 0.017, 0.017], [0.15, 0.016, 0.016], [0.155, 0.02, 0.02]], Color(0.8, 0.88, 0.92), 14, flask)
+	var burner := Transform3D(Basis.IDENTITY, Vector3(0.58, 0.9, -0.08))
+	bench.loft([[0.0, 0.035, 0.035], [0.03, 0.045, 0.045], [0.06, 0.02, 0.02], [0.075, 0.018, 0.018]], Color(0.45, 0.4, 0.7), 12, burner)
+	bench.loft([[0.075, 0.014, 0.014], [0.095, 0.007, 0.007]], SILVER, 8, burner)
+	# Sổ ghi chép mở sẵn và cây bút.
+	for side: float in [-1.0, 1.0]:
+		_turned_box(bench, Vector3(0.11, 0.008, 0.15), Vector3(0.02 + side * 0.055, 0.905, 0.2), Color(0.93, 0.91, 0.84), Vector3(0, 0, side * 4.0))
+	_turned_box(bench, Vector3(0.008, 0.008, 0.13), Vector3(0.16, 0.905, 0.2), Color(0.7, 0.2, 0.18), Vector3(0, 25, 0))
+	_save_merged("buildings/lab_bench_mesh", bench)
 
 
 func _turned_box(merger: MeshMerger, size: Vector3, at: Vector3, color: Color, degrees: Vector3) -> void:

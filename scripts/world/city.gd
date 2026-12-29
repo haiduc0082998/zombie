@@ -96,6 +96,9 @@ func _start_clock(save: SaveGame) -> void:
 	aging.setup(clock)
 	add_child(aging)
 	WaterSource.place_all(self, layout)
+	var story := MayaStory.new()
+	story.setup(self, clock, get_node_or_null("ZombieSpawner"))
+	add_child(story)
 	clock.hour_passed.connect(save.on_hour_passed)
 
 

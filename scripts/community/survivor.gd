@@ -86,6 +86,10 @@ func _ready() -> void:
 	illness.worsened.connect(func(message: String) -> void: _notify("%s: %s (N: khám)" % [display_name, message.to_lower()]))
 	illness.recovered.connect(func(message: String) -> void: _notify("%s: %s" % [display_name, message.to_lower()]))
 	illness.coughed.connect(_on_coughed)
+	_dress()
+
+
+func _dress() -> void:
 	CharacterLook.apply($Model, [scene_file_path], Color(0.8, 0.62, 0.48), shirt_color, Color(0.2, 0.22, 0.27))
 
 

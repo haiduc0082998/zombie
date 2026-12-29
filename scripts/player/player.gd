@@ -31,6 +31,7 @@ const KICK_DISTANCE := 0.98
 const KICK_STEP_SPEED := 4.0
 const THROW_COOLDOWN := 0.7
 const THERMOMETER := &"thermometer"
+const EMPTY_BOTTLE := &"empty_bottle"
 const RISKY_MSEC := 6000
 const OVERDOSE_WARNING := "Trong người còn nhiều %s, dùng thêm là quá liều. Nhấn lần nữa nếu vẫn muốn"
 
@@ -70,6 +71,7 @@ var _risky_item: ItemData
 var _risky_until := 0
 ## Dấu tự đặt trên bản đồ, xem MapMarks.
 var marks: Array[Dictionary] = []
+var notebook := LabNotebook.new()
 
 @onready var stats: SurvivalStats = $Stats
 @onready var inventory: Inventory = $Inventory
@@ -107,6 +109,8 @@ func _ready() -> void:
 	stats.hurt.connect(Sfx.play.bind(self, "hurt", 0.0, 0.08))
 	stats.illness.worsened.connect(func(message: String) -> void: notified.emit(message + " (J: khám)"))
 	stats.illness.recovered.connect(notified.emit)
+	stats.illness.worsened.connect(_log_illness)
+	stats.illness.recovered.connect(func(message: String) -> void: notebook.add_event(message, time_text()))
 	stats.noticed.connect(notified.emit)
 	stats.illness.coughed.connect(_on_coughed)
 	grapple.changed.connect(_on_grapple_changed)
@@ -125,6 +129,16 @@ func _input(event: InputEvent) -> void:
 		# Đang giằng co thì chưa làm được việc khác.
 		if event is InputEventKey and event.physical_keycode != KEY_ESCAPE:
 			get_viewport().set_input_as_handled()
+		return
+	# Đang gõ chữ trong sổ thì phím nào cũng là chữ, trừ Esc.
+	if _hud.notebook_panel.is_typing() and not (event is InputEventKey and event.physical_keycode == KEY_ESCAPE):
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_L:
+		if _hud.notebook_panel.visible:
+			_close_menus()
+		else:
+			open_notebook()
+		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("build") and vehicle == null:
 		_toggle_build_menu()
@@ -252,6 +266,10 @@ func use_slot(slot: int) -> void:
 		_attach_from_bag(slot)
 	elif item is WaterData:
 		open_water(slot)
+	elif item.id == EMPTY_BOTTLE:
+		take_soil(slot)
+	elif item is SoilData or item.id == LabTools.STRIPS:
+		notified.emit("Mang tới bàn thí nghiệm để dùng")
 	elif item.id == THERMOMETER:
 		open_exam()
 	elif item.rust_removal > 0.0 or item.oil_hours > 0.0:
@@ -260,6 +278,42 @@ func use_slot(slot: int) -> void:
 		notified.emit("Thứ này không dùng trực tiếp được")
 	elif is_dose_accepted(item, stats.illness) and not eat_from(slot):
 		notified.emit("Bạn chưa cần dùng thứ này")
+
+
+## Dùng chai rỗng xúc một ít đất dưới chân.
+func take_soil(slot: int) -> bool:
+	var city: City = get_tree().get_first_node_in_group(City.GROUP)
+	if vehicle or not is_on_floor() or absf(global_position.y) > 0.6 or WorldClock.has_roof(self):
+		notified.emit("Muốn lấy đất thì ra ngoài trời, đứng trên mặt đất. Muốn lấy nước thì nhìn vào mặt nước và nhấn E")
+		return false
+	inventory.remove_at(slot)
+	var cell := WorldLayout.cell_of(global_position)
+	var area := WorldLayout.area_of(city.layout.source_of(cell)) if city else Vector2i.ZERO
+	var clock: WorldClock = get_tree().get_first_node_in_group(WorldClock.GROUP)
+	var soil := (load("res://resources/items/soil_sample.tres") as SoilData).from_area(area, clock != null and clock.is_raining())
+	give(soil, 1)
+	Sfx.play(self, "pickup")
+	notified.emit("Lấy được một lọ đất. %s. Mang tới bàn thí nghiệm để đo" % soil.state_text())
+	return true
+
+
+## Để ghi sổ, ví dụ "Ngày 2, 14 giờ".
+func time_text() -> String:
+	var clock: WorldClock = get_tree().get_first_node_in_group(WorldClock.GROUP)
+	return "Ngày %d, %d giờ:" % [clock.day, int(clock.hour)] if clock else "Hôm nay:"
+
+
+# Chép kèm chuyện vừa xảy ra để sau này tự nối nguyên nhân với hậu quả.
+func _log_illness(message: String) -> void:
+	var before := stats.illness.notes()
+	notebook.add_event(message + (". Trước đó: " + "; ".join(before.slice(0, 2)).to_lower() if before else ""), time_text())
+
+
+## Điểm này đang nằm trong tầm mắt, không bị che.
+func can_see(point: Vector3) -> bool:
+	var camera := get_viewport().get_camera_3d()
+	return (camera != null and camera.is_position_in_frustum(point) and get_world_3d().direct_space_state.intersect_ray(
+			PhysicsRayQueryParameters3D.create(camera.global_position, point, 1)).is_empty())
 
 
 ## Sắp quá liều thì cảnh báo và trả về false; nhấn lần nữa trong ít giây là tự chịu.
@@ -453,7 +507,8 @@ func pack() -> Dictionary:
 		var spot := vehicle.exit_point()
 		place.origin = spot if spot.is_finite() else vehicle.global_position + Vector3.UP * 1.6
 	return {"transform": place, "pitch": _camera.rotation.x, "stats": values, "worn": worn, "held": held,
-			"bag": inventory.pack(), "throwable": SaveGame.pack_item(throwable), "light": flashlight.visible, "marks": marks.duplicate(true)}
+			"bag": inventory.pack(), "throwable": SaveGame.pack_item(throwable), "light": flashlight.visible, "marks": marks.duplicate(true),
+			"notebook": notebook.pack()}
 
 
 func unpack(state: Dictionary) -> void:
@@ -461,6 +516,7 @@ func unpack(state: Dictionary) -> void:
 	_camera.rotation.x = state["pitch"]
 	flashlight.visible = state["light"]
 	marks.assign(state.get("marks", []))
+	notebook.unpack(state.get("notebook", []))
 	throwable = SaveGame.unpack_item(state["throwable"]) as ThrowableData
 	weapon.holster()
 	inventory.unpack([])
@@ -671,6 +727,27 @@ func open_water(slot: int) -> void:
 func open_body() -> void:
 	_close_menus()
 	_hud.body_panel.open(stats)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func open_lab() -> void:
+	_close_menus()
+	_hud.lab_panel.open(self)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func open_notebook() -> void:
+	_close_menus()
+	_hud.notebook_panel.open(self)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func open_talk() -> void:
+	var story: MayaStory = get_tree().get_first_node_in_group(MayaStory.GROUP)
+	if story == null or not story.is_alive():
+		return
+	_close_menus()
+	_hud.talk_panel.open(self, story)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 

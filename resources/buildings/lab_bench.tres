@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BuildingData" format=3]
+
+[ext_resource type="Script" path="res://scripts/building/building_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/lab_bench.tscn" id="2"]
+[ext_resource type="ArrayMesh" path="res://assets/buildings/lab_bench_mesh.tres" id="3"]
+[ext_resource type="Script" path="res://scripts/inventory/item_data.gd" id="4"]
+[ext_resource type="Resource" path="res://resources/items/wood.tres" id="5"]
+[ext_resource type="Resource" path="res://resources/items/scrap.tres" id="6"]
+
+[resource]
+script = ExtResource("1")
+id = &"lab_bench"
+display_name = "Bàn thí nghiệm"
+description = "Soi kính hiển vi, đo độ đục, hóa chất, độ chua của nước, đất và thức ăn. So sánh trước và sau khi xử lý."
+scene = ExtResource("2")
+mesh = ExtResource("3")
+size = Vector3(1.6, 0.9, 0.75)
+cost = Dictionary[ExtResource("4"), int]({ExtResource("5"): 5, ExtResource("6"): 4})

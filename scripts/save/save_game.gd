@@ -214,6 +214,7 @@ func capture() -> Dictionary:
 		"buildings": _pack_buildings(),
 		"moved": _pack_moved(),
 		"members": _pack_members(),
+		"maya": (tree.get_first_node_in_group(MayaStory.GROUP) as MayaStory).pack(),
 	}
 
 
@@ -228,6 +229,7 @@ func restore(data: Dictionary) -> void:
 	_unpack_buildings(data["buildings"])
 	_unpack_moved(data.get("moved", []))
 	_unpack_members(data["members"])
+	(tree.get_first_node_in_group(MayaStory.GROUP) as MayaStory).unpack(data.get("maya", {}))
 	(tree.get_first_node_in_group(MilitaryBase.GROUP) as MilitaryBase).unpack(data["base"])
 	# Bản lưu cũ chưa có hòm kỹ thuật.
 	for state: Dictionary in data.get("tech_crates", []):

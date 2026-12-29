@@ -139,6 +139,13 @@ func chemical_dose() -> float:
 	return 0.0
 
 
+## Tính chất đo được ở bàn thí nghiệm, xem LabTools; rỗng nếu không phải thứ để làm mẫu.
+func sample() -> Dictionary:
+	if hunger_restore <= 0.0 and thirst_restore <= 0.0:
+		return {}
+	return {"microbes": microbe_dose() * 100.0, "chemicals": chemical_dose() * 100.0}
+
+
 ## Nhân vào giá bán.
 func value_factor() -> float:
 	return 1.0

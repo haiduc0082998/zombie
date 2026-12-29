@@ -13,7 +13,7 @@ const BACKGROUND := Color(0.1, 0.12, 0.13, 0.75)
 const BLIPS: Dictionary[StringName, Color] = {
 	&"storages": Color(0.55, 0.85, 0.45), &"beds": Color(0.55, 0.85, 0.45),
 	&"generators": Color(0.95, 0.75, 0.3), &"survivors": Color(0.4, 0.75, 1.0),
-	&"trade_posts": Color(1.0, 0.6, 0.2),
+	&"trade_posts": Color(1.0, 0.6, 0.2), &"maya": Color(1.0, 0.55, 0.75),
 }
 
 var player: Node3D

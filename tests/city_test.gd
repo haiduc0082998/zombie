@@ -175,7 +175,7 @@ func _test_loot() -> void:
 			missing.append(file.get_basename())
 	# Dao có sẵn lúc đầu; đồ vô hạn ở trong két; Javelin do xe tăng rơi ra; dao CO2 chỉ đặc công zombie có; nước thì tự múc.
 	_check("mọi loại đồ khác đều tìm được ở đâu đó: [%s]" % " ".join(missing), missing == PackedStringArray([
-			"ammo_javelin", "co2_knife", "infinite_bandage", "infinite_bread", "infinite_water", "javelin", "knife", "raw_water"]))
+			"ammo_javelin", "co2_knife", "infinite_bandage", "infinite_bread", "infinite_water", "javelin", "knife", "raw_water", "soil_sample"]))
 	print("     ", found)
 
 	var first: Node3D = _containers()[0]

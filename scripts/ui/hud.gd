@@ -23,6 +23,9 @@ var _notice_tween: Tween
 @onready var water_panel: WaterPanel = $WaterPanel
 @onready var body_panel: BodyPanel = $BodyPanel
 @onready var exam_panel: ExamPanel = $ExamPanel
+@onready var lab_panel: LabPanel = $LabPanel
+@onready var notebook_panel: NotebookPanel = $NotebookPanel
+@onready var talk_panel: TalkPanel = $TalkPanel
 @onready var war_view: WarView = $WarView
 @onready var hazard_view: HazardView = $HazardView
 @onready var game_menu: GameMenu = $GameMenu
@@ -66,6 +69,10 @@ func bind(player: Player) -> void:
 	weapon.changed.connect(_refresh_weapon)
 	weapon.hit_target.connect(_flash_crosshair)
 	weapon.notified.connect(_on_player_notified)
+	# Lời thoại nằm chỗ các thanh chỉ số.
+	talk_panel.visibility_changed.connect(func() -> void:
+		($Stats as Control).visible = not talk_panel.visible
+		($HealthValue as Control).visible = not talk_panel.visible)
 	_refresh_stats()
 	_refresh_weapon()
 
@@ -73,7 +80,8 @@ func bind(player: Player) -> void:
 func is_menu_open() -> bool:
 	return inventory_panel.visible or build_menu.visible or community_panel.visible or keypad.visible \
 			or trade_panel.visible or map_panel.visible or crafting_panel.visible or game_menu.visible \
-			or body_panel.visible or water_panel.visible or exam_panel.visible
+			or body_panel.visible or water_panel.visible or exam_panel.visible \
+			or lab_panel.visible or notebook_panel.visible or talk_panel.visible
 
 
 func close_menus() -> void:
@@ -86,6 +94,9 @@ func close_menus() -> void:
 	body_panel.hide()
 	water_panel.hide()
 	exam_panel.hide()
+	lab_panel.hide()
+	notebook_panel.hide()
+	talk_panel.hide()
 	if crafting_panel.visible:
 		crafting_panel.close()
 	if game_menu.visible:

@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/npcs/survivor.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/story/maya.gd" id="2"]
+
+[node name="Maya" instance=ExtResource("1")]
+script = ExtResource("2")
+display_name = "Maya"
+walk_speed = 3.3
+run_speed = 5.3

@@ -20,6 +20,7 @@ Mở `project.godot` bằng Godot 4.8 rồi nhấn F5.
 | 1 2 3 4 | Rút / cất súng chính 1, súng chính 2, súng lục, dao |
 | B | Bảng xây dựng. Khi đang đặt: chuột trái đặt, R xoay, chuột phải thôi |
 | J | Bảng Cơ thể: chỉ số, đang bị gì, vì sao và nên làm gì; có nút Khám |
+| L | Sổ tay: số đo ở bàn thí nghiệm, chuyện cơ thể đã gặp, điều tự ghi, lời dặn của Maya |
 | N | Bảng cộng đồng: xem và giao việc cho thành viên |
 | T | Bật / tắt đèn pin |
 | M | Mở / đóng bản đồ lớn. Chọn loại dấu rồi nhấn chuột trái để đặt, chuột phải để xóa, lăn để phóng to, kéo để xem chỗ khác. Dấu căn cứ và điểm đến chỉ hướng trên la bàn và bản đồ nhỏ |
@@ -40,6 +41,14 @@ Khi mở rương: chuột trái chuyển cả ô giữa túi và kho, chuột ph
 ## Cách chơi
 
 Bắt đầu với một con dao trong căn hộ rộng ở tầng 4; trên bàn có balo (20 ô), áo dài tay và túi đeo chéo (4 ô). Ngoài hành lang có một cảnh sát zombie: hạ nó để lấy súng lục, hoặc trèo cửa sổ ra ban công rồi buông xuống từng tầng. Trong căn hộ còn có một két sắt khóa mã: nhập 05112012 để lấy khẩu M4A1 vô hạn đạn gắn đủ phụ kiện, bánh mì, chai nước và băng gạc dùng mãi không hết. Lục nhà, tủ, xe hỏng để tìm đồ; chốt quân sự, xác xe tăng và nửa chiếc máy bay rơi trong thành phố có súng tốt nhất nhưng zombie lính canh dày. Tháp đồng hồ và tháp phát sóng giúp định hướng.
+
+### Maya
+
+Maya ở sẵn trong căn hộ, đi theo và chỉ dẫn từng bài. Lời cô nói hiện ở dưới màn hình, việc cần làm ở góc phải trên. Nhấn E để nói chuyện, chọn câu bằng phím số hoặc chuột: hỏi thêm, bỏ qua bài, bảo cô đợi, hoặc bảo cô thôi chỉ. Phím E hoặc Space để hiện hết chữ, nhấn lần nữa để đóng.
+
+- Cô bắn yểm trợ, kể cả con cảnh sát ngoài hành lang, nhưng chỉ bắn con đang đuổi hoặc đã tới gần.
+- Tối ngày 1 và 2 cô dựng trại ở sân bên hông chung cư, mỗi giờ một ít: rào, cổng, bếp lửa, giường, rương có đồ, thùng hứng mưa, bàn chế tạo, bàn thí nghiệm. Bạn ngủ hay đi xa thì trại vẫn lên. Chỗ nào vướng thì giờ sau làm bù.
+- Cô không ở với bạn mãi. Lời dặn của cô còn trong sổ tay (L).
 
 Mỗi lần chơi là một bản đồ khác: các khu phố đổi chỗ cho nhau, tám vùng quanh thành phố đổi chỗ và xoay hướng, đồ lục, cửa kẹt và zombie cũng khác. Một nửa bản đồ là sa mạc, nửa kia là đồng bằng; biển gỗ ở mép vùng cho biết sắp vào đâu.
 
@@ -98,6 +107,22 @@ Vi khuẩn không nhìn thấy được, nên nước trong chưa chắc đã s�
 **Vũ khí.** Kim loại gỉ dần, dính mưa thì rất nhanh. Dao rìu gỉ đánh yếu đi, súng gỉ quá 25% thì hay kẹt (nhấn R để gỡ). Dầu lau súng bớt gỉ và chống gỉ hai ngày; axit tẩy hết gỉ nhưng sau đó phải tra dầu.
 
 **Hóa chất.** Xem nhãn ⚠. Đừng để chung trên bàn chế tạo chất oxy hóa với axit hay chất dễ cháy: có 5 giây để gỡ ra.
+
+### Bàn thí nghiệm và sổ tay
+
+Maya dựng sẵn một bàn ở trại, hoặc tự xây (B, 5 gỗ và 4 sắt vụn). Nhấn E, chọn mẫu trong túi rồi chọn dụng cụ:
+
+| Dụng cụ | Đo gì | Mẫu |
+|---|---|---|
+| Kính hiển vi | Số vi khuẩn trong một ô nhìn | Nước, đất, thức ăn |
+| Ống so độ đục | Độ đục | Nước tự lấy |
+| Giấy thử | Hóa chất; mỗi lần tốn một tờ | Nước, đất, thức ăn |
+| Cân và lò sấy | Độ ẩm | Đất |
+| Giấy quỳ | Độ chua | Đất |
+
+Đo không làm mất mẫu. Muốn lấy đất thì ra ngoài trời, mở túi và nhấn vào chai rỗng; mỗi vùng đất một khác. Muốn biết một cách xử lý có tác dụng gì thì đo trước, xử lý, rồi đo lại: bảng đặt hai lần đo cạnh nhau.
+
+Sổ tay (L) chép lại số đo và những lần đổ bệnh kèm việc xảy ra trước đó. Sổ không nói tốt hay xấu: bạn tự đánh dấu và tự ghi.
 
 ### Bệnh và thuốc
 
@@ -183,6 +208,8 @@ godot --headless --fixed-fps 60 --path . --script res://tests/illness_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/body_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/resource_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/medicine_test.gd
+godot --headless --fixed-fps 60 --path . --script res://tests/science_test.gd
+godot --headless --fixed-fps 60 --path . --script res://tests/maya_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/mutant_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/look_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/blood_moon_test.gd

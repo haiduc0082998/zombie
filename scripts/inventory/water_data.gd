@@ -125,6 +125,10 @@ func state_level() -> int:
 	return 2 if turbidity >= MURKY or chemicals >= CHEMICAL_SMELL else 0 if is_disinfected() else 1
 
 
+func sample() -> Dictionary:
+	return {"microbes": microbes, "turbidity": turbidity, "chemicals": chemicals}
+
+
 func microbe_dose() -> float:
 	return microbes / 100.0 if microbes > SAFE_MICROBES else 0.0
 

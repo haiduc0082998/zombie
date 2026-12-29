@@ -32,6 +32,7 @@ const TIPS: Array[String] = [
 	"Ngủ một giấc bằng cả nồi cà phê. Đóng cửa, dọn sạch quanh nhà rồi hãy nằm.",
 	"Sốt có thể do vết thương, phổi hoặc bụng. Khám kỹ rồi hãy uống thuốc.",
 	"Ai ho thì cho nằm riêng, xa giường người khác vài bước.",
+	"Muốn biết nước đã sạch chưa thì đo trước, xử lý, rồi đo lại. Đừng đoán.",
 	"Ống giảm thanh giúp bạn không gọi cả khu phố tới.",
 ]
 
