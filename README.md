@@ -30,13 +30,26 @@ Mở `project.godot` bằng Godot 4.8 rồi nhấn F5.
 | Tab | Mở / đóng túi đồ (chuột trái: dùng, mặc, tháo; chuột phải: bỏ ra) |
 | F5 / F9 | Lưu / tải bản lưu mới nhất |
 | F11 | Đổi giữa toàn màn hình và cửa sổ |
-| Esc | Bảng tạm dừng: lưu, tải, chơi mới, thoát |
+| Esc | Bảng tạm dừng: lưu, tải, mức đồ họa, hiện FPS, chơi mới, thoát |
 
 Khi lái xe: W S ga và lùi, A D bẻ lái, Space phanh, V đổi góc nhìn, E xuống xe. Vẫn bắn súng được.
 
 Gắn phụ kiện súng: mở túi (Tab), nhấn chuột trái vào phụ kiện để gắn lên khẩu đang cầm; nhấn vào ô phụ kiện để tháo.
 
 Khi mở rương: chuột trái chuyển cả ô giữa túi và kho, chuột phải chuyển 1 món.
+
+## Máy yếu
+
+Nhấn Esc, bấm "Đồ họa" để đổi mức. Mặc định là Tự động: máy đuối thì tự hạ một mức, dư sức lâu thì thử nâng lại; game nhớ mức đã chọn. Bấm "Hiện FPS" để xem số khung hình mỗi giây.
+
+| Mức | Khung 3D | Bóng nắng | Zombie tối đa |
+|---|---|---|---|
+| Rất thấp | 540 hàng điểm ảnh | Tắt | Một nửa |
+| Thấp | 720 hàng | Gần (20 m) | 65% |
+| Vừa | 900 hàng | 32 m | 80% |
+| Cao | Theo màn hình | 45 m | Đủ |
+
+Chữ và giao diện luôn nét ở mọi mức. Nên cắm sạc khi chơi, và đóng Godot editor nếu máy chỉ có 8 GB RAM.
 
 ## Cách chơi
 
@@ -221,6 +234,7 @@ godot --headless --fixed-fps 60 --path . --script res://tests/base_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/lab_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/crafting_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/save_test.gd
+godot --headless --fixed-fps 60 --path . --script res://tests/graphics_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/region_test.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/layout_test.gd
 ```

@@ -90,6 +90,8 @@ func _test_versus_zombie() -> void:
 	# Nãy giờ nó đi lang thang, có thể đang đứng sau lưng con sắp thả.
 	raider.global_position = Vector3(8, 0, -8)
 	zombie = await _spawn_zombie("zombie", Vector3(8, 0, -11))
+	zombie.rotation.y = PI
+	zombie._wait_left = INF
 	await _frames(300)
 	_check("zombie cũng tấn công kẻ cướp", raider._health < raider.max_health)
 	zombie.free()

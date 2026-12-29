@@ -107,6 +107,9 @@ func fade(middle: Callable) -> void:
 
 
 func _process(delta: float) -> void:
+	# Lớp phủ kín màn hình dù trong suốt vẫn tốn sức vẽ, nên ẩn hẳn khi không dùng.
+	_flash.visible = _flash.color.a > 0.0
+	_fade.visible = _fade.color.a > 0.0
 	_refresh_left -= delta
 	if player and _refresh_left <= 0.0:
 		_refresh_left = REFRESH_INTERVAL

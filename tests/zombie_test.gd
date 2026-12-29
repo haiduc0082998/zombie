@@ -25,7 +25,7 @@ func _test_far_away() -> void:
 	var from := zombie.position
 	await _frames(120)
 	var walked := zombie.position.distance_to(from)
-	_check("zombie ở xa vẫn đi đúng tốc độ (%.2f m trong 2 giây)" % walked, zombie._is_far and absf(walked - zombie.wander_speed * 2.0) < 0.2)
+	_check("zombie ở xa vẫn đi đúng tốc độ (%.2f m trong 2 giây)" % walked, zombie._step_stride > 1 and absf(walked - zombie.wander_speed * 2.0) < 0.2)
 	zombie.free()
 
 

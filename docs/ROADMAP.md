@@ -147,6 +147,7 @@ Mẫu và dụng cụ trong `scripts/lab/`, test: `science_test`. Maya trong `sc
 - [ ] Mưa, nắng nóng, bão cát đổi chất lượng và lượng nước
 - [ ] Sức khỏe cư dân ảnh hưởng việc làm ở căn cứ; rác và xác gần căn cứ làm bẩn nguồn nước
 - [ ] Test chuỗi nhiều ngày: cùng số bản đồ và cùng việc làm thì ra cùng kết quả
+- [x] Mức đồ họa tự chỉnh theo máy (`Graphics`), zombie xa và khuất tính thưa nhịp; test: `graphics_test`
 - [ ] Cân bằng, đo hiệu năng trên máy 8 GB RAM
 
 ### Xong giai đoạn khi

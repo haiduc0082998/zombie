@@ -129,6 +129,8 @@ func _test_zombie_attack() -> void:
 	_player.position = Vector3(-15, 0, -15)
 	var stranger := await _spawn("Hà", Survivor.Personality.FRIENDLY, Vector3(12, 0, 8))
 	var zombie := await _spawn_zombie(Vector3(12, 0, 13))
+	# Đừng để nó tự đi lang thang chỗ khác trước khi thấy ai.
+	zombie._wait_left = INF
 	await _frames(60)
 	_check("zombie bỏ qua người chưa gia nhập", zombie.prey() == null and stranger.health == 100.0)
 	stranger.free()

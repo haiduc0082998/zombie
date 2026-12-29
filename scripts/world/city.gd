@@ -99,6 +99,9 @@ func _start_clock(save: SaveGame) -> void:
 	var story := MayaStory.new()
 	story.setup(self, clock, get_node_or_null("ZombieSpawner"))
 	add_child(story)
+	var graphics := Graphics.new()
+	graphics.setup($Sun, get_node_or_null("ZombieSpawner"))
+	add_child(graphics)
 	clock.hour_passed.connect(save.on_hour_passed)
 
 

@@ -7,6 +7,8 @@ var player: Player
 var _message := Label.new()
 var _load := Button.new()
 var _new_game := Button.new()
+var _quality := Button.new()
+var _fps := Button.new()
 var _is_new_game_armed := false
 
 
@@ -30,6 +32,8 @@ func _init() -> void:
 	_add_button(rows, Button.new(), "Lưu game (F5)", _on_save)
 	_add_button(rows, _load, "Tải bản lưu (F9)", _on_load)
 	_add_button(rows, Button.new(), "Toàn màn hình / cửa sổ (F11)", toggle_fullscreen)
+	_add_button(rows, _quality, "", _on_quality)
+	_add_button(rows, _fps, "", _on_fps)
 	_add_button(rows, _new_game, "", _on_new_game)
 	_add_button(rows, Button.new(), "Thoát game", func() -> void: get_tree().quit())
 	_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -49,6 +53,7 @@ func open() -> void:
 	_message.text = ""
 	_load.disabled = not SaveGame.has_save()
 	_arm_new_game(false)
+	_refresh_graphics()
 	show()
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -81,6 +86,27 @@ func toggle_fullscreen() -> void:
 func _on_save() -> void:
 	_message.text = "Đã lưu" if SaveGame.save_from(player) else "Không lưu được lúc này"
 	_load.disabled = not SaveGame.has_save()
+
+
+func _on_quality() -> void:
+	(get_tree().get_first_node_in_group(Graphics.GROUP) as Graphics).cycle()
+	_refresh_graphics()
+
+
+func _on_fps() -> void:
+	var graphics: Graphics = get_tree().get_first_node_in_group(Graphics.GROUP)
+	graphics.show_fps(not graphics.is_fps_shown)
+	_refresh_graphics()
+
+
+# Phòng thử không có City thì không có phần này.
+func _refresh_graphics() -> void:
+	var graphics: Graphics = get_tree().get_first_node_in_group(Graphics.GROUP)
+	_quality.visible = graphics != null
+	_fps.visible = graphics != null
+	if graphics:
+		_quality.text = "Đồ họa: " + graphics.text()
+		_fps.text = "Hiện FPS: " + ("bật" if graphics.is_fps_shown else "tắt")
 
 
 func _on_load() -> void:

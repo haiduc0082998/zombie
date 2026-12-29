@@ -26,9 +26,13 @@ const SHOVE_SECONDS := 1.3
 const DETOUR_RATIO := 2.0
 const DETOUR_EXTRA := 4.0
 const SMASH_LOOKAHEAD := 12.0
-## Con đang lang thang ở xa hơn chừng này chỉ tính một trong FAR_STRIDE bước vật lý.
+## Càng xa người chơi thì càng tính thưa bước vật lý, xem _choose_stride().
+const MID_DISTANCE := 14.0
 const FAR_DISTANCE := 26.0
+const MID_STRIDE := 2
 const FAR_STRIDE := 3
+## Con khuất sau lưng người chơi thì động tác chỉ cập nhật một trong chừng này lần.
+const HIDDEN_ANIMATION_STRIDE := 6
 const GROAN_REACH := 28.0
 ## Con vừa thấy mồi thì những con trong khoảng này cũng biết.
 const PACK_ALERT := 7.0
@@ -136,7 +140,10 @@ var _scream_left := 0.0
 var _dazed_left := 0.0
 var _groan_left := randf_range(1.0, 14.0)
 var _steer_left := 0.0
-var _is_far := false
+var _step_stride := 1
+var _animation_stride := 1
+var _animation_seconds := 0.0
+var _animation_skips := 0
 var _skipped_seconds := 0.0
 ## Bù quãng đường cho các bước bị bỏ, vì move_and_slide() luôn tính theo một bước.
 var _stride := 1.0
@@ -216,9 +223,9 @@ func _physics_process(delta: float) -> void:
 	if state == State.DEAD:
 		return
 	_stride = 1.0
-	if _is_far and state == State.WANDER:
+	if _step_stride > 1:
 		_skipped_seconds += delta
-		if (Engine.get_physics_frames() + get_instance_id()) % FAR_STRIDE != 0:
+		if (Engine.get_physics_frames() + get_instance_id()) % _step_stride != 0:
 			return
 		_stride = _skipped_seconds / delta
 		delta = _skipped_seconds
@@ -262,8 +269,10 @@ func _physics_process(delta: float) -> void:
 	else:
 		_steer_left -= delta
 		if _steer_left <= 0.0:
+			# Tính thưa nhịp thì quá giờ một chút; cộng cả phần đó để không chờ lâu hơn thật.
+			var elapsed := STEER_INTERVAL - _steer_left
 			_steer_left = STEER_INTERVAL
-			_steer_direction = _next_direction(STEER_INTERVAL)
+			_steer_direction = _next_direction(elapsed)
 		direction = _steer_direction
 		# Đứng ngó quanh lúc lùng; tầm nhìn quay theo nên có thể thấy con mồi thật.
 		if direction == Vector3.ZERO and state == State.SEARCH and _gaze != Vector3.ZERO:
@@ -357,8 +366,6 @@ func prey() -> Node3D:
 
 
 func _perceive() -> void:
-	_is_far = (is_instance_valid(_player)
-			and global_position.distance_squared_to(_player.global_position) > FAR_DISTANCE * FAR_DISTANCE)
 	var seen := _find_prey()
 	if seen:
 		var is_new := state != State.CHASE
@@ -374,6 +381,23 @@ func _perceive() -> void:
 		_investigate(_open_point(_target.global_position, _target.global_position + _prey_velocity) if _target else _agent.target_position)
 	elif state == State.SEARCH:
 		_join_pack()
+	_choose_stride()
+
+
+# Con đang ở sát hay đang đánh thì tính đủ bước; con đuổi từ xa vẫn phải mượt hơn con đi lang thang.
+func _choose_stride() -> void:
+	_step_stride = 1
+	_animation_stride = 1
+	if not is_instance_valid(_player) or _windup_left > 0.0:
+		return
+	var distance := global_position.distance_to(_player.global_position)
+	if distance > FAR_DISTANCE:
+		_step_stride = FAR_STRIDE if state == State.WANDER else MID_STRIDE
+	elif distance > MID_DISTANCE and state == State.WANDER:
+		_step_stride = MID_STRIDE
+	var camera := get_viewport().get_camera_3d()
+	if camera and distance > 4.0 and camera.is_position_behind(global_position + Vector3.UP):
+		_animation_stride = HIDDEN_ANIMATION_STRIDE
 
 
 func _velocity_of(body: Node3D) -> Vector3:
@@ -793,4 +817,9 @@ func _animate(delta: float) -> void:
 		pass
 	else:
 		_body.move(speed, is_crawling)
-	_body.advance(delta)
+	_animation_seconds += delta
+	_animation_skips += 1
+	if _animation_skips >= _animation_stride:
+		_body.advance(_animation_seconds)
+		_animation_seconds = 0.0
+		_animation_skips = 0
