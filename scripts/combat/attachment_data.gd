@@ -23,3 +23,5 @@ const SLOT_NAMES: Dictionary[Slot, String] = {
 @export var reload_scale := 1.0
 @export var magazine_scale := 1.0
 @export var hides_flash := false
+## Chiếu tia laser tới chỗ sẽ bắn trúng.
+@export var has_laser := false

@@ -32,6 +32,7 @@ const KICK_STEP_SPEED := 4.0
 const THROW_COOLDOWN := 0.7
 const THERMOMETER := &"thermometer"
 const EMPTY_BOTTLE := &"empty_bottle"
+const FLY_SPEED := 12.0
 const RISKY_MSEC := 6000
 const OVERDOSE_WARNING := "Trong người còn nhiều %s, dùng thêm là quá liều. Nhấn lần nữa nếu vẫn muốn"
 
@@ -72,6 +73,9 @@ var _risky_until := 0
 ## Dấu tự đặt trên bản đồ, xem MapMarks.
 var marks: Array[Dictionary] = []
 var notebook := LabNotebook.new()
+## Mã gian lận, xem Cheats.
+var is_flying := false
+var speed_cheat := 1.0
 
 @onready var stats: SurvivalStats = $Stats
 @onready var inventory: Inventory = $Inventory
@@ -90,6 +94,8 @@ var notebook := LabNotebook.new()
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_base_fov = _camera.fov
+	# Biến chung của mọi zombie, tải lại game thì phải tự tắt.
+	Zombie.is_frozen = false
 	_pocket_slots = inventory.capacity
 	weapon.bind(self, inventory, equipment)
 	weapon.fired.connect(_on_weapon_fired)
@@ -130,8 +136,15 @@ func _input(event: InputEvent) -> void:
 		if event is InputEventKey and event.physical_keycode != KEY_ESCAPE:
 			get_viewport().set_input_as_handled()
 		return
-	# Đang gõ chữ trong sổ thì phím nào cũng là chữ, trừ Esc.
-	if _hud.notebook_panel.is_typing() and not (event is InputEventKey and event.physical_keycode == KEY_ESCAPE):
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F1:
+		if _hud.cheat_panel.visible:
+			_close_menus()
+		else:
+			open_cheats()
+		get_viewport().set_input_as_handled()
+		return
+	# Đang gõ chữ trong sổ hay bảng gian lận thì phím nào cũng là chữ, trừ Esc.
+	if (_hud.notebook_panel.is_typing() or _hud.cheat_panel.is_typing()) and not (event is InputEventKey and event.physical_keycode == KEY_ESCAPE):
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_L:
 		if _hud.notebook_panel.visible:
@@ -454,6 +467,7 @@ func sleep_behind_fade(sleep: Callable) -> void:
 
 func set_seated(jeep: Jeep) -> void:
 	vehicle = jeep
+	is_flying = false
 	velocity = Vector3.ZERO
 	# Ngồi trong xe vẫn bắn súng được, còn dao rìu thì cất đi.
 	if jeep and weapon.equipped and weapon.equipped.is_melee:
@@ -742,6 +756,12 @@ func open_notebook() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
+func open_cheats() -> void:
+	_close_menus()
+	_hud.cheat_panel.open(self)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
 func open_talk() -> void:
 	var story: MayaStory = get_tree().get_first_node_in_group(MayaStory.GROUP)
 	if story == null or not story.is_alive():
@@ -830,7 +850,30 @@ func _on_died() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
+func set_flying(value: bool) -> void:
+	is_flying = value
+	velocity = Vector3.ZERO
+	($Collision as CollisionShape3D).set_deferred("disabled", value or vehicle != null)
+
+
+## Bay theo hướng nhìn, xuyên qua mọi thứ.
+func _fly(delta: float) -> void:
+	velocity = Vector3.ZERO
+	stats.is_sprinting = false
+	if not _has_control():
+		return
+	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var direction := _camera.global_basis * Vector3(input.x, 0.0, input.y)
+	if Input.is_action_pressed("jump"):
+		direction.y += 1.0
+	var speed := FLY_SPEED * speed_cheat * (2.5 if Input.is_action_pressed("sprint") else 1.0)
+	global_position += direction.limit_length() * speed * delta
+
+
 func _move(delta: float) -> void:
+	if is_flying:
+		_fly(delta)
+		return
 	if climber.is_active():
 		stats.is_sprinting = false
 		climber.advance(delta)
@@ -849,7 +892,7 @@ func _move(delta: float) -> void:
 		input = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	stats.is_sprinting = Input.is_action_pressed("sprint") and not input.is_zero_approx() and stats.can_sprint()
 	var speed := (sprint_speed if stats.is_sprinting else walk_speed) * stats.speed_multiplier()
-	speed *= 1.0 + equipment.speed_bonus()
+	speed *= (1.0 + equipment.speed_bonus()) * speed_cheat
 	var target := global_basis * Vector3(input.x, 0.0, input.y) * speed
 	var accel := acceleration if is_on_floor() else air_acceleration
 	var horizontal := Vector3(velocity.x, 0.0, velocity.z).move_toward(target, accel * delta)

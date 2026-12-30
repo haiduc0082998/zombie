@@ -68,6 +68,7 @@ var _swing_position := Vector3.ZERO
 var _swing_rotation := Vector3.ZERO
 var _swing_tween: Tween
 var _gas_left := 0.0
+var _laser := LaserBeam.new()
 
 @onready var _hold: Node3D = $Hold
 @onready var _model: MeshInstance3D = $Hold/Model
@@ -84,6 +85,10 @@ func bind(shooter: Node3D, inventory: Inventory, equipment: Equipment) -> void:
 	_equipment = equipment
 	inventory.changed.connect(changed.emit)
 	equipment.changed.connect(_on_equipment_changed)
+
+
+func _ready() -> void:
+	add_child(_laser)
 
 
 func _physics_process(delta: float) -> void:
@@ -118,6 +123,10 @@ func _process(delta: float) -> void:
 	_hold.position = sway_position + _swing_position + Vector3(0.0, 0.0, _kick)
 	_hold.rotation = sway_rotation + _swing_rotation
 	_hold.visible = climb_progress <= 0.0 and not is_scoped
+	if equipped and equipped.shows_laser() and _hold.visible and not is_reloading and is_visible_in_tree():
+		_laser.aim(_model.global_transform * equipped.laser_origin(), get_parent())
+	else:
+		_laser.hide()
 	if climb_progress > 0.0:
 		_pose_climbing_arm(_free_left, -1.0)
 		_pose_climbing_arm(_free_right, 1.0)

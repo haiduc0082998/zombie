@@ -7,8 +7,9 @@
 script = ExtResource("1")
 id = &"laser_sight"
 display_name = "Đèn laser"
-description = "Phụ kiện tay cầm: bắn từ hông gọn hơn 50%. Bấm trong túi để gắn."
+description = "Phụ kiện tay cầm: chiếu tia tới chỗ sẽ trúng, bắn từ hông gọn hơn 50%. Bấm trong túi để gắn."
 max_stack = 3
 mesh = ExtResource("2")
 slot = 2
 spread_scale = 0.5
+has_laser = true

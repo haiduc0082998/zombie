@@ -29,6 +29,7 @@ Mở `project.godot` bằng Godot 4.8 rồi nhấn F5.
 | C | Dời tủ, kệ, bàn, giường, két... đang nhìn, kể cả công trình đã xây: chuột trái đặt, R xoay, chuột phải thôi. Đồ bên trong đi theo; đồ nằm bên trên thì phải lấy ra trước |
 | Tab | Mở / đóng túi đồ (chuột trái: dùng, mặc, tháo; chuột phải: bỏ ra) |
 | F5 / F9 | Lưu / tải bản lưu mới nhất |
+| F1 | Bảng mã gian lận để thử game |
 | F11 | Đổi giữa toàn màn hình và cửa sổ |
 | Esc | Bảng tạm dừng: lưu, tải, mức đồ họa, hiện FPS, chơi mới, thoát |
 
@@ -53,7 +54,7 @@ Chữ và giao diện luôn nét ở mọi mức. Nên cắm sạc khi chơi, v�
 
 ## Cách chơi
 
-Bắt đầu với một con dao trong căn hộ rộng ở tầng 4; trên bàn có balo (20 ô), áo dài tay và túi đeo chéo (4 ô). Ngoài hành lang có một cảnh sát zombie: hạ nó để lấy súng lục, hoặc trèo cửa sổ ra ban công rồi buông xuống từng tầng. Trong căn hộ còn có một két sắt khóa mã: nhập 05112012 để lấy khẩu M4A1 vô hạn đạn gắn đủ phụ kiện, bánh mì, chai nước và băng gạc dùng mãi không hết. Lục nhà, tủ, xe hỏng để tìm đồ; chốt quân sự, xác xe tăng và nửa chiếc máy bay rơi trong thành phố có súng tốt nhất nhưng zombie lính canh dày. Tháp đồng hồ và tháp phát sóng giúp định hướng.
+Bắt đầu với một con dao trong căn hộ rộng ở tầng 4; trên bàn có balo (20 ô), áo dài tay và túi đeo chéo (4 ô). Ngoài hành lang có một cảnh sát zombie: hạ nó để lấy súng lục, hoặc trèo cửa sổ ra ban công rồi buông xuống từng tầng. Trong căn hộ còn có một két sắt khóa mã: nhập 05112012 để lấy khẩu M4A1 vô hạn đạn gắn đủ phụ kiện, khẩu AKM Huyền Thoại nạm vàng (vô hạn đạn, đủ phụ kiện, có laser, không bao giờ gỉ), bánh mì, chai nước và băng gạc dùng mãi không hết. Lục nhà, tủ, xe hỏng để tìm đồ; chốt quân sự, xác xe tăng và nửa chiếc máy bay rơi trong thành phố có súng tốt nhất nhưng zombie lính canh dày. Tháp đồng hồ và tháp phát sóng giúp định hướng.
 
 ### Maya
 
@@ -178,6 +179,23 @@ Dưới 25 máu thì màn hình mờ, nhạt màu, máu loang dần từ mép v�
 Đêm và mưa bão làm bạn mất thân nhiệt. Lạnh quá thì run (thể lực hồi chậm, máu không tự hồi), cạn hẳn thì mất máu. Giữ ấm bằng áo khoác, quần dài, giày, vào trong nhà, hoặc dựng đống lửa (B, 3 gỗ) và thêm gỗ cho cháy tiếp; mưa làm lửa ngoài trời mau tàn.
 
 Trạm buôn của The Scavengers nằm gần chỗ bạn bắt đầu (chấm cam trên bản đồ). Bán đồ lục được lấy điểm đổi rồi mua thứ mình cần; hàng mới về lúc 6 giờ sáng. Lúc 9 và 14 giờ radio giao việc nếu bạn đang rảnh, hoặc tới trạm bấm "Xin việc": tìm đồ mang về, dọn sạch một khu, hoặc cứu người bị zombie vây. Chỗ cần tới là hình thoi vàng trên bản đồ. Mỗi việc xong được điểm đổi và 1 uy tín, mỗi uy tín giảm giá 5% (tối đa 25%).
+
+## Mã gian lận
+
+Nhấn F1, bấm nút hoặc gõ mã rồi Enter (rê chuột lên nút để xem mã). Tải lại game thì các công tắc tự tắt. Nên lưu bằng F5 trước khi thử.
+
+| Mã | Tác dụng |
+|---|---|
+| `batu`, `tanghinh`, `bay`, `nhanh` | Bật / tắt: bất tử, địch không thấy, bay xuyên tường, chạy nhanh gấp 3 |
+| `hoi` | Đầy mọi chỉ số, hết bệnh |
+| `akm`, `dan`, `thuoc`, `vatlieu` | AKM Huyền Thoại; súng đang cầm thành vô hạn đạn; thuốc và đồ ăn; gỗ và phế liệu |
+| `gio`, `sang`, `toi`, `trangmau` | Thêm 1 giờ; tới 7 giờ; tới 19 giờ; tới đêm trăng máu |
+| `quang`, `suong`, `mua`, `bao` | Đổi thời tiết |
+| `diet`, `dongbang`, `bay30`, `tructhang`, `tiepte` | Diệt địch quanh đây; zombie đứng im; gọi bầy; gọi trực thăng; thả thùng tiếp tế |
+| `goi bomber 3` | Thả zombie: tên file trong `scenes/zombies/` và số con |
+| `ammo_762 90` | Lấy đồ: tên file trong `resources/items/` và số lượng |
+| `nha`, `trai`, `tram`, `ham`, `lab` | Tới chung cư, trại Maya, trạm buôn, hầm, phòng thí nghiệm |
+| `quansu`, `sanbay`, `congnghiep`, `moda`, `rung`, `damlay`, `nongtrai`, `ngoaio` | Tới từng vùng |
 
 Game tự lưu lúc 6 giờ sáng, riêng với bản lưu tay bằng F5. Chết thì tải lại được bản lưu mới nhất. File lưu nằm trong thư mục `saves` của dữ liệu game (`%APPDATA%/Godot/app_userdata/`).
 

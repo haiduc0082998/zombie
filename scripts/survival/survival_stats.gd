@@ -117,6 +117,9 @@ var body_state: Array:
 var is_sprinting := false
 var is_asleep := false
 var is_dead := false
+## Mã gian lận, xem Cheats: không mất máu, đói, khát; và zombie, cướp, xe địch không thấy.
+var is_invincible := false
+var is_unseen := false
 var is_exhausted := false
 var bleed_left := 0.0
 var poison_left := 0.0
@@ -157,6 +160,10 @@ func _physics_process(delta: float) -> void:
 ## Cho chỉ số trôi qua `delta` giây.
 func advance(delta: float) -> void:
 	if is_dead:
+		return
+	if is_invincible:
+		restore()
+		_advance_report(delta)
 		return
 	var effort := ASLEEP_EFFORT if is_asleep else sprint_drain_multiplier if is_sprinting else 1.0
 	nutrition.advance(delta, effort)
@@ -300,7 +307,7 @@ func _use_stamina(amount: float) -> void:
 
 ## `ignores_armor`: giáp không đỡ được, ví dụ khi ngã. `is_hit`: false với khói độc và lửa.
 func take_damage(amount: float, ignores_armor := false, is_hit := true) -> void:
-	if is_dead:
+	if is_dead or is_invincible:
 		return
 	_set_health(health - amount * (1.0 if ignores_armor else 1.0 - protection))
 	changed.emit()
@@ -371,6 +378,32 @@ func speed_multiplier() -> float:
 ## Tay run vì thiếu ngủ, 0 tới 1: súng lắc và đạn tản ra.
 func tremor() -> float:
 	return rest.tremor(is_energized())
+
+
+## Đầy mọi chỉ số, hết bệnh, hết chảy máu.
+func restore() -> void:
+	if is_dead:
+		return
+	nutrition.energy = MAX_VALUE
+	nutrition.protein = MAX_VALUE
+	nutrition.vitamins = MAX_VALUE
+	hydration.water = MAX_VALUE
+	hydration.salt = MAX_VALUE
+	temperature.warmth = MAX_VALUE
+	temperature.heat = 0.0
+	rest.value = MAX_VALUE
+	illness.state = []
+	bleed_left = 0.0
+	poison_left = 0.0
+	is_exhausted = false
+	stamina = MAX_VALUE
+	_set_health(MAX_VALUE)
+	changed.emit()
+
+
+## Kẻ địch có nhắm vào người chơi được không.
+func is_target() -> bool:
+	return not is_dead and not is_unseen
 
 
 func _set_health(value: float) -> void:

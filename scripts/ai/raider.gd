@@ -250,7 +250,7 @@ func _take_role(prey: Node3D) -> void:
 func _find_target() -> Node3D:
 	var best: Node3D = null
 	var best_distance := INF
-	if is_instance_valid(_player) and not _player.stats.is_dead and _sees(_player, sight_range):
+	if is_instance_valid(_player) and _player.stats.is_target() and _sees(_player, sight_range):
 		best = _player
 		best_distance = global_position.distance_to(_player.global_position)
 	for zombie: Node3D in get_tree().get_nodes_in_group("zombies"):

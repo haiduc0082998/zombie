@@ -73,7 +73,7 @@ func _test_safe() -> void:
 	var ids: PackedStringArray = []
 	var inside := AABB(Vector3(-0.36, 0.04, -0.22), Vector3(0.72, 1.38, 0.55))
 	var stray: PackedStringArray = []
-	var gun: WeaponData
+	var guns: Array[WeaponData] = []
 	for pickup: Pickup in safe.find_children("*", "Pickup", true, false):
 		ids.append(pickup.item.id)
 		var mesh: MeshInstance3D = pickup.get_node("Mesh")
@@ -81,11 +81,30 @@ func _test_safe() -> void:
 		if not inside.encloses(box):
 			stray.append("%s %s" % [pickup.item.id, box])
 		if pickup.item is WeaponData:
-			gun = pickup.item
-	_check("trong két có súng, bánh mì, nước, băng gạc, nước ngọt, sô-cô-la",
-			" ".join(ids) == "m4a1 infinite_bread infinite_water infinite_bandage soda chocolate")
+			guns.append(pickup.item)
+	_check("trong két có hai khẩu súng, bánh mì, nước, băng gạc, nước ngọt, sô-cô-la",
+			" ".join(ids) == "m4a1 akm infinite_bread infinite_water infinite_bandage soda chocolate")
 	_check("mọi món nằm gọn trong két [%s]" % " ".join(stray), stray.is_empty())
-	_check("M4A1 vô hạn đạn, gắn đủ bốn phụ kiện", gun.infinite_ammo and gun.attachments.size() == 4 and gun.hides_flash())
+	_check("cả hai vô hạn đạn, gắn đủ bốn phụ kiện", guns.all(func(gun: WeaponData) -> bool:
+		return gun.infinite_ammo and gun.attachments.size() == 4 and gun.hides_flash()))
+	var akm := guns[1]
+	akm.age(500.0, 1.0, 1.0)
+	for i in 500:
+		akm.count_shot()
+	_check("AKM dầm mưa, bắn mãi vẫn không gỉ, không kẹt", akm.rust == 0.0 and not akm.is_jammed)
+	var copy: WeaponData = SaveGame.unpack_item(SaveGame.pack_item(akm))
+	_check("lưu rồi tải AKM vẫn vô hạn đạn, đủ phụ kiện, có laser", copy.id == &"akm" and copy.infinite_ammo
+			and copy.attachments.size() == 4 and copy.shows_laser() and not copy.can_rust)
+	var old_safe: CodeSafe = load("res://scenes/buildings/code_safe.tscn").instantiate()
+	_room.add_child(old_safe)
+	old_safe.load_state({})
+	_check("két đã mở từ bản lưu cũ vẫn cho AKM", old_safe.find_children("*", "Pickup", true, false).size() == 1)
+	old_safe.free()
+	var new_safe: CodeSafe = load("res://scenes/buildings/code_safe.tscn").instantiate()
+	_room.add_child(new_safe)
+	new_safe.load_state(safe.save_state())
+	_check("tải lại không cho thêm khẩu nữa", new_safe.find_children("*", "Pickup", true, false).is_empty())
+	new_safe.free()
 	safe.free()
 	await _frames(2)
 

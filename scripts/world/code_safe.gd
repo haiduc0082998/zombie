@@ -9,7 +9,9 @@ const DOOR_DEGREES := -118.0
 @export var code := "05112012"
 ## Khẩu súng trong két, được cho đạn vô hạn.
 @export var prize: WeaponData
-## Phụ kiện gắn sẵn trên súng.
+## Khẩu huyền thoại dựng cạnh khẩu đầu, cũng vô hạn đạn.
+@export var legend: WeaponData
+## Phụ kiện gắn sẵn trên cả hai khẩu.
 @export var parts: Array[AttachmentData] = []
 ## Đồ bày trên sàn két, theo thứ tự các chỗ trong SPOTS.
 @export var extras: Array[ItemData] = []
@@ -58,22 +60,30 @@ func _unlock() -> void:
 
 ## Đồ bên trong là Pickup nên được lưu riêng, xem SaveGame.
 func save_state() -> Variant:
-	return {} if is_open else null
+	return {"legend": true} if is_open else null
 
 
-func load_state(_state: Dictionary) -> void:
+func load_state(state: Dictionary) -> void:
 	_unlock()
 	_door.rotation.y = deg_to_rad(DOOR_DEGREES)
+	# Két đã mở từ bản lưu cũ, hồi chưa có khẩu này: vẫn được nhận.
+	if not state.has("legend"):
+		_place_gun(legend, $LegendRack)
 
 
 # Súng dựng đứng, nòng hướng lên, tựa vào vách sau của két; đồ dùng mãi không hết bày dưới sàn.
 func _place_prize() -> void:
-	var gun: WeaponData = prize.make_instance()
-	for part in parts:
-		gun.attach(part)
-	gun.make_endless()
-	var pickup := Pickup.spawn(self, gun, 1, $Rack.global_position)
-	pickup.global_transform = $Rack.global_transform
+	_place_gun(prize, $Rack)
+	_place_gun(legend, $LegendRack)
 	for i in extras.size():
 		var extra := Pickup.spawn(self, extras[i], 1, global_transform * SPOTS[i])
 		extra.global_rotation.y = global_rotation.y
+
+
+func _place_gun(kind: WeaponData, rack: Node3D) -> void:
+	var gun: WeaponData = kind.make_instance()
+	for part in parts:
+		gun.attach(part)
+	gun.make_endless()
+	var pickup := Pickup.spawn(self, gun, 1, rack.global_position)
+	pickup.global_transform = rack.global_transform

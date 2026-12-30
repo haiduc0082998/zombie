@@ -175,6 +175,27 @@ func _on_lab_up(by: Node3D) -> void:
 					return (bunker.get_node("LabArrival") as Node3D).global_transform)
 
 
+## Mã dịch chuyển: tới thẳng hầm hoặc phòng thí nghiệm, không cần thang máy.
+func bring(player: Player, to_lab: bool) -> void:
+	player.travel(func() -> void:
+		_open_bunker()
+		_show_bunker(not to_lab)
+		if to_lab:
+			lab.open()
+		else:
+			lab.close(),
+			func() -> Transform3D: return ((lab if to_lab else bunker).get_node("Arrival") as Node3D).global_transform)
+
+
+## Mã dịch chuyển: người chơi rời khỏi lòng đất.
+func leave_at_once() -> void:
+	if not is_player_inside:
+		return
+	is_player_inside = false
+	_show_bunker(false)
+	lab.close()
+
+
 func _show_bunker(is_shown: bool) -> void:
 	bunker.visible = is_shown
 	bunker.process_mode = Node.PROCESS_MODE_INHERIT if is_shown else Node.PROCESS_MODE_DISABLED

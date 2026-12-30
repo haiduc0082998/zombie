@@ -12,6 +12,7 @@ func _run() -> void:
 	await _test_magazine()
 	await _test_named_guns()
 	await _test_infinite()
+	await _test_laser()
 
 
 func _test_ammo() -> void:
@@ -121,6 +122,26 @@ func _test_infinite() -> void:
 		await physics_frame
 	_check("súng vô hạn bắn %d phát không cần nạp" % shots, shots > 80 and gun.rounds_loaded == 0)
 	_check("HUD hiện dấu vô hạn", _player.get_node("HUD/Ammo").text == "∞" and ThemeDB.fallback_font.has_char("∞".unicode_at(0)))
+
+
+func _test_laser() -> void:
+	var beam: LaserBeam = _player.weapon._laser
+	_player.weapon.holster()
+	await _frames(3)
+	_check("cất súng thì không có tia laser", not beam.visible)
+	var gun := _item("akm") as WeaponData
+	gun.make_endless()
+	_player.equipment.put(Equipment.Slot.PRIMARY_1, gun)
+	_player.weapon.toggle(gun)
+	await _look_at(_player.global_position + Vector3(0.0, 0.0, -2.0))
+	var camera: Camera3D = _player.get_node("Camera")
+	var to_dot := beam._dot.global_position - camera.global_position
+	_check("cầm AKM thì tia chiếu đúng giữa màn hình", beam.visible and beam._dot.visible
+			and (-camera.global_basis.z).angle_to(to_dot) < 0.01)
+	var other := _item("m4a1") as WeaponData
+	_check("M4A1 trần không có laser", not other.shows_laser())
+	other.attach(_item("laser_sight"))
+	_check("gắn đèn laser rời thì cũng có tia", other.shows_laser())
 
 
 func _item(id: String) -> ItemData:

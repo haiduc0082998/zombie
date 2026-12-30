@@ -57,6 +57,8 @@ const BLOOD_DAMAGE := 1.2
 const BLOOD_SIGHT := 1.4
 
 ## Trời tối và thời tiết đổi các hệ số này, xem WorldClock.
+## Mã gian lận: mọi zombie đứng im.
+static var is_frozen := false
 static var sight_scale := 1.0
 static var hearing_scale := 1.0
 static var speed_scale := 1.0
@@ -220,7 +222,7 @@ func _build_look() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if state == State.DEAD:
+	if state == State.DEAD or is_frozen:
 		return
 	_stride = 1.0
 	if _step_stride > 1:
@@ -484,7 +486,7 @@ func _is_prey(body: Node3D) -> bool:
 	if body == quarry and is_instance_valid(quarry):
 		return true
 	if body is Player:
-		return not (body as Player).stats.is_dead
+		return (body as Player).stats.is_target()
 	if body is Raider:
 		return (body as Raider).state != Raider.State.DEAD
 	return body is Survivor and (body as Survivor).is_member()

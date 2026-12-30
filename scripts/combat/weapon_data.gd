@@ -42,6 +42,12 @@ extends ItemData
 ## Súng có sẵn kính ngắm liền thân: ngắm thì hiện vòng kính.
 @export var has_lens := false
 
+@export_group("Laser")
+## Đèn laser liền thân, không chiếm chỗ phụ kiện nào.
+@export var has_laser := false
+## Chỗ phát tia khi đèn liền thân; đèn gắn rời thì phát ở `grip_mount`.
+@export var laser_position := Vector3.ZERO
+
 @export_group("Bệ phóng")
 ## Bắn ra quả đạn nổ bán kính chừng này thay vì tia đạn. 0 = súng thường.
 @export var blast_radius := 0.0
@@ -248,6 +254,14 @@ func looks_through_lens() -> bool:
 
 func hides_flash() -> bool:
 	return attachments.values().any(func(item: AttachmentData) -> bool: return item.hides_flash)
+
+
+func shows_laser() -> bool:
+	return has_laser or attachments.values().any(func(item: AttachmentData) -> bool: return item.has_laser)
+
+
+func laser_origin() -> Vector3:
+	return laser_position if has_laser else grip_mount + Vector3(0.0, -0.013, -0.04)
 
 
 func _scale(property: StringName) -> float:

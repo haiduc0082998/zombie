@@ -11,6 +11,11 @@ const RED := Color(0.72, 0.12, 0.1)
 
 func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute("res://assets/war")
+	_akm()
+	# Chỉ dựng lại khẩu AKM: thêm `-- akm` vào cuối.
+	if OS.get_cmdline_user_args().has("akm"):
+		quit()
+		return
 	_food()
 	_new_guns()
 	_launchers()
@@ -71,6 +76,40 @@ func _food() -> void:
 		Color(0.96, 0.58, 0.12): [[Vector3(0.065, 0.13, 0.045), Vector3(0, 0.065, 0)]],
 		Color(0.3, 0.6, 0.2): [[Vector3(0.067, 0.035, 0.047), Vector3(0, 0.1, 0)]],
 		Color(0.96, 0.96, 0.96): [[_tube(0.003, 0.06, 6), Vector3(0.018, 0.155, 0), Vector3(0, 0, -12)]],
+	})
+
+
+## Khẩu huyền thoại trong két: gỗ óc chó, viền vàng, đèn laser kẹp bên trái ốp lót tay.
+func _akm() -> void:
+	var walnut := Color(0.4, 0.17, 0.08)
+	var gold := Color(0.95, 0.68, 0.2, 0.5)
+	var grooves := []
+	for i in 4:
+		grooves.append([Vector3(0.0275, 0.004, 0.05), Vector3(0, -0.055 - i * 0.03, -0.072 - i * 0.012), Vector3(14 + i * 6, 0, 0)])
+	for i in 3:
+		grooves.append([Vector3(0.05, 0.006, 0.03), Vector3(0, 0.004, -0.2 - i * 0.045)])
+	_save("items/akm_mesh", {
+		walnut: [
+			[Vector3(0.048, 0.04, 0.17), Vector3(0, -0.008, -0.245)], [Vector3(0.038, 0.024, 0.15), Vector3(0, 0.032, -0.235)],
+			[Vector3(0.036, 0.05, 0.2), Vector3(0, -0.02, 0.24), Vector3(6, 0, 0)], [Vector3(0.036, 0.09, 0.07), Vector3(0, -0.036, 0.325), Vector3(6, 0, 0)],
+			[Vector3(0.031, 0.092, 0.04), Vector3(0, -0.078, 0.095), Vector3(-18, 0, 0)],
+		],
+		BLACK: [
+			[Vector3(0.026, 0.075, 0.062), Vector3(0, -0.07, -0.075), Vector3(12, 0, 0)], [Vector3(0.026, 0.07, 0.058), Vector3(0, -0.128, -0.096), Vector3(24, 0, 0)],
+			[Vector3(0.026, 0.05, 0.054), Vector3(0, -0.172, -0.122), Vector3(36, 0, 0)],
+			[Vector3(0.02, 0.026, 0.07), Vector3(-0.034, 0.008, -0.262)], [Vector3(0.006, 0.006, 0.05), Vector3(0, -0.058, 0.035)],
+		],
+		GUNMETAL: [
+			[Vector3(0.04, 0.052, 0.28), Vector3(0, 0, 0)], _barrel(0.0085, 0.22, Vector3(0, 0.008, -0.43)), _barrel(0.0095, 0.13, Vector3(0, 0.032, -0.36)),
+			[Vector3(0.014, 0.05, 0.016), Vector3(0, 0.03, -0.49)], [Vector3(0.05, 0.01, 0.01), Vector3(0.025, 0.012, 0.02)],
+		],
+		gold: [
+			[Vector3(0.035, 0.02, 0.24), Vector3(0, 0.032, 0.01)], [Vector3(0.05, 0.05, 0.01), Vector3(0, -0.004, -0.158)], [Vector3(0.05, 0.05, 0.01), Vector3(0, -0.004, -0.334)],
+			[Vector3(0.038, 0.1, 0.012), Vector3(0, -0.04, 0.366), Vector3(6, 0, 0)], [Vector3(0.0415, 0.012, 0.05), Vector3(0, -0.012, 0.09)],
+			_barrel(0.0135, 0.04, Vector3(0, 0.008, -0.54)), [Vector3(0.005, 0.016, 0.006), Vector3(0, 0.06, -0.49)], [Vector3(0.02, 0.014, 0.03), Vector3(0, 0.044, -0.13)],
+		] + grooves,
+		# Mắt đèn tự phát sáng.
+		Color(1.0, 0.12, 0.08, 0.0): [[Vector3(0.01, 0.01, 0.004), Vector3(-0.034, 0.008, -0.298)]],
 	})
 
 

@@ -79,7 +79,7 @@ func _physics_process(delta: float) -> void:
 	_sense_left -= delta
 	if _sense_left <= 0.0:
 		_sense_left = SENSE_INTERVAL
-		_sees = not _player.stats.is_dead and can_see_player()
+		_sees = _player.stats.is_target() and can_see_player()
 		if _sees:
 			last_seen = _player.global_position
 			if is_boss:

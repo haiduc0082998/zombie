@@ -24,6 +24,7 @@
 [ext_resource type="Script" path="res://scripts/ui/exam_panel.gd" id="exam"]
 [ext_resource type="Script" path="res://scripts/ui/lab_panel.gd" id="lab"]
 [ext_resource type="Script" path="res://scripts/ui/notebook_panel.gd" id="notebook"]
+[ext_resource type="Script" path="res://scripts/ui/cheat_panel.gd" id="cheat"]
 [ext_resource type="Script" path="res://scripts/ui/talk_panel.gd" id="talk"]
 [ext_resource type="Script" path="res://scripts/ui/story_view.gd" id="story"]
 
@@ -534,6 +535,17 @@ anchor_bottom = 0.5
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("notebook")
+
+[node name="CheatPanel" type="PanelContainer" parent="."]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("cheat")
 
 [node name="TalkPanel" type="Control" parent="."]
 visible = false

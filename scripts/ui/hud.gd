@@ -26,6 +26,7 @@ var _notice_tween: Tween
 @onready var lab_panel: LabPanel = $LabPanel
 @onready var notebook_panel: NotebookPanel = $NotebookPanel
 @onready var talk_panel: TalkPanel = $TalkPanel
+@onready var cheat_panel: CheatPanel = $CheatPanel
 @onready var war_view: WarView = $WarView
 @onready var hazard_view: HazardView = $HazardView
 @onready var game_menu: GameMenu = $GameMenu
@@ -81,7 +82,8 @@ func is_menu_open() -> bool:
 	return inventory_panel.visible or build_menu.visible or community_panel.visible or keypad.visible \
 			or trade_panel.visible or map_panel.visible or crafting_panel.visible or game_menu.visible \
 			or body_panel.visible or water_panel.visible or exam_panel.visible \
-			or lab_panel.visible or notebook_panel.visible or talk_panel.visible
+			or lab_panel.visible or notebook_panel.visible or talk_panel.visible \
+			or cheat_panel.visible
 
 
 func close_menus() -> void:
@@ -97,6 +99,7 @@ func close_menus() -> void:
 	lab_panel.hide()
 	notebook_panel.hide()
 	talk_panel.hide()
+	cheat_panel.hide()
 	if crafting_panel.visible:
 		crafting_panel.close()
 	if game_menu.visible:
